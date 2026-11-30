@@ -2,7 +2,7 @@ import { DatasetService } from '@/services/dataset.service';
 import { FactoryService } from '@/services/factory.service';
 import SparqlClient from 'sparql-http-client';
 
-export const GRAPH_SOURCE = 'https://qlever.internetofwater.app';
+export const GRAPH_SOURCE = 'https://graph.geoconnex.us';
 
 export const factoryService = new FactoryService();
 
