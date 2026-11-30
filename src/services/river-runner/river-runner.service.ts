@@ -642,25 +642,6 @@ export class RiverRunnerService {
             .map((a) => a.geometry.coordinates)
             .flat();
 
-        // let flowRates: number[] = [],
-        //     maxFlowRate: number;
-        // if (this.advanced) {
-        //     const flowRateFeatures = await this.addFlowRate(
-        //         flowlinesData.features
-        //     );
-        //     flowRates = flowRateFeatures.flatMap((d) =>
-        //         d.properties.flowRate ? [d.properties.flowRate] : []
-        //     );
-        //     // SL: Set max flowrate for gauge. Max defaults to 20,000 cubic feet/second, but will go up if there's a higher value in the current path's set
-        //     maxFlowRate = Math.max(...flowRates, 20000);
-        // }
-
-        // SL: Find the parent features of flowlines along the path
-        const totalLength =
-            flowlinesData.features[0].properties.lengthkm &&
-            flowlinesData.features[0].properties.lengthkm > 0
-                ? flowlinesData.features[0].properties.lengthkm
-                : undefined;
         const riverFeatures = getFeatureGroups(flowlinesData);
 
         // SL: Find start and end points
