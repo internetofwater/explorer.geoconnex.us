@@ -49,6 +49,7 @@ import {
     nearestPoint,
     nearestPointOnLine,
     point,
+    pointToLineDistance,
 } from '@turf/turf';
 import { getFeatureGroups } from '@/services/river-runner/utils/getFeatureGroups';
 import { determineStoppingFeature } from '@/services/river-runner/utils/determineStoppingFeature';
@@ -80,6 +81,7 @@ import { DEFAULT_DRIVER, TDriver } from '@/lib/state/river-runner/types';
 import { NOTIFICATION_TYPE } from '@/lib/state/notifications/types';
 import { MainstemData } from '@/app/types';
 import { clipLine } from './utils/clipLine';
+import { findClosestFeatureToPoint } from './utils/findClosestFeatureToPoint';
 
 export type TRiverRunnerDependencies = {
     loadingManager: LoadingManager;
@@ -466,26 +468,6 @@ export class RiverRunnerService {
         return data;
     }
 
-    private async createNLDIFeatures(
-        closestFeature: TNLDIFeature,
-        featureTypes:
-            | TRiverRunnerConfig['simple']['featureTypes']
-            | TRiverRunnerConfig['advanced']['featureTypes']
-    ) {
-        const [flowlinesData] = await Promise.all(
-            featureTypes.map((siteType) =>
-                this.deps.dataService.getSiteData(
-                    closestFeature.properties.navigation,
-                    siteType
-                )
-            )
-        );
-
-        // TODO: handling for additional feature types beyond flowlines (if needed)
-
-        return flowlinesData as TFlowlineFeatureCollection;
-    }
-
     private precalculateInitialCamera({
         cameraStart,
         initialElevation,
@@ -619,12 +601,20 @@ export class RiverRunnerService {
             return;
         }
 
-        const closestFeature = lineString(
-            clipLine(closestFeatureCollection.features[0], [
-                e.lngLat.lng,
-                e.lngLat.lat,
-            ]).geometry.coordinates,
-            closestFeatureCollection.features[0].properties
+        const closestFeature = findClosestFeatureToPoint(
+            [e.lngLat.lng, e.lngLat.lat],
+            closestFeatureCollection
+        );
+
+        if (!closestFeature) {
+            this.reset();
+            return;
+        }
+
+        const clippedFeature = lineString(
+            clipLine(closestFeature, [e.lngLat.lng, e.lngLat.lat]).geometry
+                .coordinates,
+            closestFeature.properties
         );
 
         // SL: Get downstream flowline path from origin point, as well as any data on NWIS Sites, Reference Gages, WQP Sites, WaDE Sites
@@ -632,7 +622,7 @@ export class RiverRunnerService {
             ? CONFIG.advanced.featureTypes
             : CONFIG.simple.featureTypes;
         const flowlinesData = await this.manage(() =>
-            this.createDownstreamFeatures(closestFeature)
+            this.createDownstreamFeatures(clippedFeature)
         );
 
         if (!flowlinesData) {
