@@ -123,8 +123,6 @@ export const Guide: React.FC = () => {
         riverRunnerService.setDriver({ altitudeMultiplier });
     };
 
-    console.log('HERE', weightedProgress, riverFeatures);
-
     return (
         <div className="absolute z-[99999] top-4 left-2 ">
             <Card className="relative w-[22rem] min-h- h-full flex-col !items-start !bg-[#ffffffbf] !bg-opacity-60 !p-2">
