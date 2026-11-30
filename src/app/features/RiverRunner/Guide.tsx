@@ -1,7 +1,10 @@
 import Card from '@/app/components/common/Card';
 import { Typography } from '@/app/components/common/Typography';
 import { useAppDispatch, useAppSelector } from '@/lib/state/hooks';
-import { STATUS_TYPE } from '@/lib/state/river-runner/types';
+import {
+    ALITITUDE_MULTIPLIER_RANGE,
+    STATUS_TYPE,
+} from '@/lib/state/river-runner/types';
 import { Title } from '../SidePanel/Title';
 import { MODE } from '@/lib/state/main/slice';
 import IconButton from '@/app/components/common/IconButton';
@@ -120,6 +123,8 @@ export const Guide: React.FC = () => {
         riverRunnerService.setDriver({ altitudeMultiplier });
     };
 
+    console.log('HERE', weightedProgress, riverFeatures);
+
     return (
         <div className="absolute z-[99999] top-4 left-2 ">
             <Card className="relative w-[22rem] min-h- h-full flex-col !items-start !bg-[#ffffffbf] !bg-opacity-60 !p-2">
@@ -223,14 +228,14 @@ export const Guide: React.FC = () => {
                                         invert
                                         className="w-full"
                                         value={altitudeMultiplier}
-                                        min={0.6}
-                                        max={5}
+                                        min={ALITITUDE_MULTIPLIER_RANGE.min}
+                                        max={ALITITUDE_MULTIPLIER_RANGE.max}
                                         step={0.01}
                                         onChange={handleAltitudeChange}
                                         labels={
                                             [
                                                 {
-                                                    value: 0.6,
+                                                    value: ALITITUDE_MULTIPLIER_RANGE.min,
                                                     label: (
                                                         <>
                                                             Low Detail /<br />
@@ -239,7 +244,7 @@ export const Guide: React.FC = () => {
                                                     ),
                                                 },
                                                 {
-                                                    value: 5,
+                                                    value: ALITITUDE_MULTIPLIER_RANGE.max,
                                                     label: (
                                                         <>
                                                             High Detail /<br />

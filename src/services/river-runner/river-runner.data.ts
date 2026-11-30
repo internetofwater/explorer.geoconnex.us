@@ -17,7 +17,16 @@ import { NOTIFICATION_TYPE } from '@/lib/state/notifications/types';
 import { round } from '@/services/river-runner/utils/round';
 import type { Topology, GeometryCollection } from 'topojson-specification';
 import * as topojson from 'topojson-client';
-import { FeatureCollection, MultiPolygon, Point, Polygon } from 'geojson';
+import {
+    Feature,
+    FeatureCollection,
+    LineString,
+    MultiPolygon,
+    Point,
+    Polygon,
+} from 'geojson';
+import { bbox, buffer, point } from '@turf/turf';
+import { MainstemData } from '@/app/types';
 
 export type TDataServiceDependencies = {
     stateService: RiverRunnerStateService;
@@ -152,6 +161,84 @@ export class RiverRunnerDataService {
         }
 
         return feature;
+    }
+
+    async getNearestMainstem(
+        coords: LngLat,
+        signal?: AbortSignal
+    ): Promise<FeatureCollection<LineString, MainstemData> | undefined> {
+        let bufferedPoint = buffer(point([coords.lng, coords.lat]), 1);
+
+        if (!bufferedPoint) {
+            return;
+        }
+
+        const limit = 15;
+
+        let pointCoords = bbox(bufferedPoint).join(',');
+        const url = new URL(
+            'https://reference.geoconnex.us/collections/mainstems_v3/items'
+        );
+        const params = new URLSearchParams({
+            bbox: pointCoords,
+        });
+        url.search = params.toString();
+
+        let featureCollection;
+        for (let i = 0; i < limit; i += 5) {
+            featureCollection = await this.fetch({
+                url: url.toString(),
+                init: {
+                    signal,
+                },
+                parse: async (r) => {
+                    return (await r.json()) as FeatureCollection<
+                        LineString,
+                        MainstemData
+                    >;
+                },
+                getKey: () =>
+                    `nearest-mainstem-${pointCoords.split(',').join('-')}`,
+            });
+
+            bufferedPoint = buffer(point([coords.lng, coords.lat]), limit);
+
+            if (!bufferedPoint) {
+                throw new Error(
+                    'Unable to create geometry to locate mainstems.'
+                );
+            }
+            pointCoords = bbox(bufferedPoint).join(',');
+            params.set('bbox', pointCoords);
+            url.search = params.toString();
+
+            if (featureCollection && featureCollection.features.length > 0) {
+                break;
+            }
+        }
+
+        return featureCollection;
+    }
+
+    async getDownstreamMainstem(
+        feature: Feature<LineString, MainstemData>,
+        signal?: AbortSignal
+    ): Promise<Feature<LineString, MainstemData> | undefined> {
+        const url = new URL(feature.properties.downstream_mainstem_id);
+
+        return await this.fetch({
+            url: url.toString(),
+            init: {
+                headers: {
+                    Accept: 'application/json',
+                },
+                signal,
+            },
+            parse: async (r) => {
+                return (await r.json()) as Feature<LineString, MainstemData>;
+            },
+            getKey: () => `downstream-mainstem-${url.toString()}`,
+        });
     }
 
     async getSiteData(baseURL: string, siteType: string, signal?: AbortSignal) {

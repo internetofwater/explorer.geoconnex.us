@@ -40,10 +40,14 @@ import { CONFIG, TRiverRunnerConfig } from '@/services/river-runner/config';
 import {
     along,
     bbox,
+    cleanCoords,
     distance,
     featureCollection,
     geometry,
+    lineSlice,
     lineString,
+    nearestPoint,
+    nearestPointOnLine,
     point,
 } from '@turf/turf';
 import { getFeatureGroups } from '@/services/river-runner/utils/getFeatureGroups';
@@ -74,6 +78,8 @@ import { basemaps } from '@/app/components/Map/consts';
 import { getDefaultGeojson } from '@/lib/state/utils';
 import { DEFAULT_DRIVER, TDriver } from '@/lib/state/river-runner/types';
 import { NOTIFICATION_TYPE } from '@/lib/state/notifications/types';
+import { MainstemData } from '@/app/types';
+import { clipLine } from './utils/clipLine';
 
 export type TRiverRunnerDependencies = {
     loadingManager: LoadingManager;
@@ -222,6 +228,7 @@ export class RiverRunnerService {
         try {
             return await fetcher();
         } catch (error) {
+            console.error(error);
             this.reset();
             notificationManager.show(
                 'Critical data request failed. Cancelling river run.',
@@ -335,7 +342,9 @@ export class RiverRunnerService {
         this.map.scrollZoom.enable();
     }
 
-    private setFlowlineVisual(feature: TFlowlineFeature) {
+    private setFlowlineVisual(
+        featureCollection: FeatureCollection<LineString>
+    ) {
         if (!this.hasMap()) {
             // TODO: handling
             console.error('No map provided');
@@ -347,37 +356,7 @@ export class RiverRunnerService {
         );
 
         if (source) {
-            let typedFeature:
-                | Feature<LineString, TFlowlineProperties>
-                | Feature<MultiLineString, TFlowlineProperties>;
-
-            if (Array.isArray(feature.geometry.coordinates[0][0])) {
-                typedFeature = {
-                    ...feature,
-                    geometry: {
-                        ...(feature.geometry as Geometry),
-                        type: 'MultiLineString',
-                    },
-                } as Feature<MultiLineString, TFlowlineProperties>;
-            } else {
-                typedFeature = {
-                    ...feature,
-                    geometry: {
-                        ...feature.geometry,
-                        type: 'LineString',
-                    },
-                } as Feature<LineString, TFlowlineProperties>;
-            }
-            // We may still be transitioning basemap styling
-            if (this.map.isStyleLoaded()) {
-                source.setData(featureCollection([typedFeature as Feature]));
-            } else {
-                this.map.on('style.load', () => {
-                    source.setData(
-                        featureCollection([typedFeature as Feature])
-                    );
-                });
-            }
+            source.setData(featureCollection);
         }
     }
 
@@ -397,6 +376,49 @@ export class RiverRunnerService {
         }
     }
 
+    private getSmoothingCoefficient(pathLength: number) {
+        const driver = this.deps.stateService.getDriver();
+        return Math.min(
+            Math.floor(5 * driver.altitudeMultiplier),
+            Math.floor(pathLength / 4)
+        );
+    }
+
+    private async createDownstreamFeatures(
+        feature: Feature<LineString, MainstemData>,
+        signal?: AbortSignal
+    ): Promise<FeatureCollection<LineString, MainstemData>> {
+        let hasDownstreamMainstemId =
+            feature.properties.downstream_mainstem_id.length !== 0;
+        const features: Array<Feature<LineString, MainstemData>> = [feature];
+        let limit = 0;
+        while (hasDownstreamMainstemId && limit < 5) {
+            const f = await this.deps.dataService.getDownstreamMainstem(
+                features[features.length - 1],
+                signal
+            );
+            if (f) {
+                const downstreamCoordinate =
+                    features[features.length - 1].geometry.coordinates.at(-1)!;
+
+                const cleanLine = lineString(
+                    clipLine(f, downstreamCoordinate).geometry.coordinates,
+                    f.properties
+                );
+
+                features.push(cleanLine);
+
+                hasDownstreamMainstemId =
+                    f.properties.downstream_mainstem_id.length !== 0;
+            } else {
+                hasDownstreamMainstemId = false;
+            }
+            limit += 1;
+        }
+
+        return featureCollection(features);
+    }
+
     private saveRiverFeatures(riverFeatures: TRiverProperties[]) {
         this.deps.stateService.setRiverFeatures(
             riverFeatures.map((r) => ({
@@ -409,124 +431,6 @@ export class RiverRunnerService {
                 stop_point: r.stop_point,
             }))
         );
-    }
-
-    private async addVAAData(
-        flowlineFeatures: TFlowlineFeature[],
-        signal?: AbortSignal
-    ): Promise<Array<TNLDIVAAFeature>> {
-        const thinningIndex = Math.ceil(flowlineFeatures.length / 250);
-
-        return Promise.all(
-            flowlineFeatures.map(async (feature, index) => {
-                if (index > 50 && index % thinningIndex !== 0) {
-                    return {
-                        ...feature,
-                        properties: {
-                            ...feature.properties,
-                            gnis_name: null,
-                            lengthkm: null,
-                            levelpathid: null,
-                            pathlength: null,
-                            streamlvl: null,
-                            terminalfl: null,
-                            feature_name: null,
-                            feature_id: null,
-                        },
-                    };
-                }
-
-                const vaa = await this.deps.dataService.getFeatureVAA(
-                    feature.properties.nhdplus_comid,
-                    signal
-                );
-
-                if (vaa) {
-                    return applyVAAData(feature, vaa);
-                }
-
-                return {
-                    ...feature,
-                    properties: {
-                        ...feature.properties,
-                        gnis_name: null,
-                        lengthkm: null,
-                        levelpathid: null,
-                        pathlength: null,
-                        streamlvl: null,
-                        terminalfl: null,
-                        feature_name: null,
-                        feature_id: null,
-                    },
-                };
-            })
-        );
-    }
-
-    private async addFlowRate(
-        flowlineFeatures: TFlowlineFeature[],
-        thinningIndex = 4,
-        bufferSize = 50,
-        signal?: AbortSignal
-    ): Promise<Array<TNLDIFlowlineExtendedFeature>> {
-        const flowrateData = await Promise.all(
-            flowlineFeatures.map(async (feature, index) => {
-                if (index > bufferSize && index % thinningIndex !== 0) {
-                    return {
-                        ...feature,
-                        properties: {
-                            ...feature.properties,
-                            flowRate: undefined,
-                        },
-                    };
-                }
-
-                const response = await this.deps.dataService.getFeatureFlowRate(
-                    feature.properties.nhdplus_comid,
-                    signal
-                );
-
-                return {
-                    ...feature,
-                    properties: {
-                        ...feature.properties,
-                        flowRate:
-                            response?.flowrate == null
-                                ? undefined
-                                : Number(response.flowrate),
-                    },
-                };
-            })
-        );
-
-        flowrateData.forEach((feature, index) => {
-            if (index <= bufferSize || index % thinningIndex === 0) {
-                return;
-            }
-
-            const lastIndex = thinningIndex * Math.floor(index / thinningIndex);
-
-            const nextIndex = thinningIndex * Math.ceil(index / thinningIndex);
-
-            const lastValue = flowrateData[lastIndex]?.properties.flowRate;
-
-            const nextValue = flowrateData[nextIndex]?.properties.flowRate;
-
-            if (lastValue == null) {
-                return;
-            }
-
-            feature.properties.flowRate =
-                nextValue != null
-                    ? Math.ceil(
-                          lastValue +
-                              (nextValue - lastValue) *
-                                  ((index % thinningIndex) / thinningIndex)
-                      )
-                    : lastValue;
-        });
-
-        return flowrateData;
     }
 
     private async getElevations(
@@ -697,8 +601,8 @@ export class RiverRunnerService {
             LOADING_TYPE.RiverRunnerInit
         );
 
-        const closestFeature = await this.manage(() =>
-            this.deps.dataService.findClosestFeature(e.lngLat)
+        const closestFeatureCollection = await this.manage(() =>
+            this.deps.dataService.getNearestMainstem(e.lngLat)
         );
 
         if (this.deps.stateService.hasAborted()) {
@@ -706,18 +610,29 @@ export class RiverRunnerService {
             return;
         }
 
-        if (!closestFeature) {
+        if (
+            !closestFeatureCollection ||
+            closestFeatureCollection.features.length === 0
+        ) {
             this.deps.stateService.setStatus('error');
             this.reset();
             return;
         }
+
+        const closestFeature = lineString(
+            clipLine(closestFeatureCollection.features[0], [
+                e.lngLat.lng,
+                e.lngLat.lat,
+            ]).geometry.coordinates,
+            closestFeatureCollection.features[0].properties
+        );
 
         // SL: Get downstream flowline path from origin point, as well as any data on NWIS Sites, Reference Gages, WQP Sites, WaDE Sites
         const featureTypes = this.advanced
             ? CONFIG.advanced.featureTypes
             : CONFIG.simple.featureTypes;
         const flowlinesData = await this.manage(() =>
-            this.createNLDIFeatures(closestFeature, featureTypes)
+            this.createDownstreamFeatures(closestFeature)
         );
 
         if (!flowlinesData) {
@@ -727,9 +642,9 @@ export class RiverRunnerService {
 
         // SL: Append VAA data/flowrate data from firebase to flowline data
         // Leaving this commented out as this feature has been indicated to be unneeded
-        const extendedFlowLines = featureCollection(
-            await this.addVAAData(flowlinesData.features)
-        );
+        // const flowlinesData = featureCollection(
+        //     await this.addVAAData(flowlinesData.features)
+        // );
 
         // SL: Draw river lines from flowline features. Combining them avoids mapbox simplification on low zoom levels that creates a choppy looking flow path.
         const combinedFlowlines = structuredClone(flowlinesData.features[0]);
@@ -737,56 +652,47 @@ export class RiverRunnerService {
             .map((a) => a.geometry.coordinates)
             .flat();
 
-        this.setFlowlineVisual(combinedFlowlines);
-
-        let flowRates: number[] = [],
-            maxFlowRate: number;
-        if (this.advanced) {
-            const flowRateFeatures = await this.addFlowRate(
-                flowlinesData.features
-            );
-            flowRates = flowRateFeatures.flatMap((d) =>
-                d.properties.flowRate ? [d.properties.flowRate] : []
-            );
-            // SL: Set max flowrate for gauge. Max defaults to 20,000 cubic feet/second, but will go up if there's a higher value in the current path's set
-            maxFlowRate = Math.max(...flowRates, 20000);
-        }
+        // let flowRates: number[] = [],
+        //     maxFlowRate: number;
+        // if (this.advanced) {
+        //     const flowRateFeatures = await this.addFlowRate(
+        //         flowlinesData.features
+        //     );
+        //     flowRates = flowRateFeatures.flatMap((d) =>
+        //         d.properties.flowRate ? [d.properties.flowRate] : []
+        //     );
+        //     // SL: Set max flowrate for gauge. Max defaults to 20,000 cubic feet/second, but will go up if there's a higher value in the current path's set
+        //     maxFlowRate = Math.max(...flowRates, 20000);
+        // }
 
         // SL: Find the parent features of flowlines along the path
         const totalLength =
-            extendedFlowLines.features[0].properties.pathlength &&
-            extendedFlowLines.features[0].properties.pathlength > 0
-                ? extendedFlowLines.features[0].properties.pathlength
+            flowlinesData.features[0].properties.lengthkm &&
+            flowlinesData.features[0].properties.lengthkm > 0
+                ? flowlinesData.features[0].properties.lengthkm
                 : undefined;
-        const riverFeatures = getFeatureGroups(extendedFlowLines);
+        const riverFeatures = getFeatureGroups(flowlinesData);
 
         // SL: Find start and end points
-        const startRiver = extendedFlowLines.features[0];
+        const startRiver = structuredClone(flowlinesData.features[0]);
         const originPoint = startRiver.geometry.coordinates[0];
-        const destinationPoint = extendedFlowLines.features
+        const destinationPoint = flowlinesData.features
             .slice(-1)[0]
             .geometry.coordinates.slice(-1)[0];
 
         // SL: Construct full coordinate path by taking the first coordinate in each flowline (each coordinate in the flowline is an unnecessary level of detail)
-        const coordinatePath =
-            extendedFlowLines.features.length > 3
-                ? [
-                      extendedFlowLines.features[0].geometry.coordinates[0],
-                      ...extendedFlowLines.features.map(
-                          (feature) => feature.geometry.coordinates.slice(-1)[0]
-                      ),
-                  ]
-                : extendedFlowLines.features
-                      .map((feature) => feature.geometry.coordinates)
-                      .flat()
-                      .filter((d, i) => i % 2 === 0);
+        const coordinatePath = flowlinesData.features
+            .map((feature) => feature.geometry.coordinates)
+            .flat()
+            .filter((d, i) => i % 5 === 0);
 
         // SL: Update props used by child components
         // TODO: emit these
         const riverPath = featureCollection([lineString(coordinatePath)]);
         const currentLocation = featureCollection([point(originPoint)]);
 
-        this.addRiverToMiniMap(riverPath);
+        this.setFlowlineVisual(flowlinesData);
+        this.addRiverToMiniMap(flowlinesData);
         this.addCurrentPositionToMiniMap(currentLocation);
 
         this.deps.stateService.setStatus('calculating');
@@ -843,12 +749,10 @@ export class RiverRunnerService {
 
         // SL: Create smoothed path by averaging coordinates with their neighbors. This helps reduce horizontal movement with bendy rivers.
         // const smoothedPath = pathSmoother(coordinatePath, Math.min(9, Math.floor(coordinatePath.length / 2)));
+
         const smoothedPath = pathSmoother(
             coordinatePath,
-            Math.min(
-                Math.floor(9 * driver.altitudeMultiplier),
-                Math.floor(coordinatePath.length / 2)
-            )
+            this.getSmoothingCoefficient(coordinatePath.length)
         );
 
         const routeDistance = pathDistance(smoothedPath);
@@ -916,7 +820,6 @@ export class RiverRunnerService {
             },
 
             features: riverFeatures,
-            flowRates: flowRates,
             duration: animationDuration,
         };
 
@@ -993,10 +896,7 @@ export class RiverRunnerService {
         // Letting this live outside so that we dont create new copies every frame
         let route = pathSmoother(
             settings.paths.smoothed,
-            Math.min(
-                Math.floor(9 * driver.altitudeMultiplier),
-                Math.floor(settings.paths.coordinate.length / 2)
-            )
+            this.getSmoothingCoefficient(settings.paths.coordinate.length)
         );
 
         const distance = pathDistance(route);
@@ -1060,9 +960,8 @@ export class RiverRunnerService {
             if (lastAltitudeMultiplier !== driver.altitudeMultiplier) {
                 route = pathSmoother(
                     settings.paths.coordinate,
-                    Math.min(
-                        Math.floor(9 * driver.altitudeMultiplier),
-                        Math.floor(settings.paths.coordinate.length / 2)
+                    this.getSmoothingCoefficient(
+                        settings.paths.coordinate.length
                     )
                 );
                 frameSettings.distance = pathDistance(route);
