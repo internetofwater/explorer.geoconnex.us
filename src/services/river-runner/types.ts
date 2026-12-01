@@ -8,7 +8,7 @@ import {
     Polygon,
     Position,
 } from 'geojson';
-import { LngLatLike, MapMouseEvent, MapTouchEvent } from 'mapbox-gl';
+import { LngLatBoundsLike, MapMouseEvent, MapTouchEvent } from 'mapbox-gl';
 
 // TODO: determine what this looks like for us
 // type TGeocoderEvent = MapMouseEvent;
@@ -193,7 +193,9 @@ export type TRiverStoreProperties = Omit<TRiverProperties, 'feature_data'>;
  */
 export type TRunSettings = {
     zoom: number;
-    center: LngLatLike;
+    center: { lng: number; lat: number };
+    // Used primarily for fitting the preview screenshot
+    miniMapBounds: LngLatBoundsLike | undefined;
     cameraBaseAltitude: number;
     pitch: number;
     initialBearing: number;

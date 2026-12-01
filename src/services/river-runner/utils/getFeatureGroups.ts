@@ -7,11 +7,9 @@ export const getFeatureGroups = (
     flowlinesData: FeatureCollection<LineString, MainstemData>
 ): TRiverProperties[] => {
     const featurePoints = flowlinesData.features.filter(
-        (feature) => feature.properties.name_at_outlet
+        (feature) => feature.properties.fid
     );
-    const featureNames = featurePoints.map(
-        (feature) => feature.properties.name_at_outlet
-    );
+    const featureNames = featurePoints.map((feature) => feature.properties.fid);
     let uniqueFeatureNames = featureNames.filter(
         (item, i, ar) => ar.indexOf(item) === i
     );
@@ -22,11 +20,8 @@ export const getFeatureGroups = (
 
     const featureLookup = new Map(
         flowlinesData.features
-            .filter((f) => f.properties.name_at_outlet)
-            .map((f, index) => [
-                f.properties.name_at_outlet,
-                { feature: f, index },
-            ])
+            .filter((f) => f.properties.fid)
+            .map((f, index) => [f.properties.fid, { feature: f, index }])
     );
 
     // SL: This fixes a rare, but frustrating bug, where because I don't sample each flowline for VAA data, and because...
@@ -49,15 +44,13 @@ export const getFeatureGroups = (
                 .slice(index)
                 .findIndex(
                     (point) =>
-                        point.properties.name_at_outlet ===
-                        uniqueFeatureNames[i - 1]
+                        point.properties.fid === uniqueFeatureNames[i - 1]
                 );
             const surroundingFeatureData = featurePoints
                 .slice(index)
                 .find(
                     (point) =>
-                        point.properties.name_at_outlet ===
-                        uniqueFeatureNames[i - 1]
+                        point.properties.fid === uniqueFeatureNames[i - 1]
                 );
 
             if (
@@ -100,12 +93,16 @@ export const getFeatureGroups = (
             feature_data_index: index,
             index: i,
             progress,
-            name: feature.properties.name_at_outlet,
+            name:
+                feature.properties.name_at_outlet.length > 0
+                    ? feature.properties.name_at_outlet
+                    : `URI: ${feature.properties.id}`,
             distance_from_destination:
                 feature.properties.lengthkm === -9999
                     ? 0
                     : feature.properties.lengthkm,
             stream_level: feature.properties.outlet_drainagearea_sqkm,
+            length_km: length(feature),
             active: false,
         };
     });
@@ -132,7 +129,6 @@ export const getFeatureGroups = (
         if (!next) {
             return {
                 ...p,
-                length_km: Math.round(p.distance_from_destination ?? 0),
                 stop_point: null,
                 feature_data: [
                     {
@@ -147,10 +143,6 @@ export const getFeatureGroups = (
 
         return {
             ...p,
-            length_km: Math.round(
-                (p.distance_from_destination ?? 0) -
-                    (next.distance_from_destination ?? 0)
-            ),
             stop_point: next.progress,
             feature_data: [
                 {

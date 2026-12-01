@@ -32,7 +32,9 @@ export const Title: React.FC<Props> = (props) => {
                     as="h2"
                     className="!text-[--text-secondary-color]"
                 >
-                    {mode === MODE.RiverRunner ? 'River Runner' : 'Mainstems'}
+                    {mode === MODE.RiverRunner
+                        ? 'Reference Runner'
+                        : 'Mainstems'}
                 </Typography>
             </div>
         </div>

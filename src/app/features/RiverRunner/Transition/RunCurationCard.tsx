@@ -1,0 +1,97 @@
+import Button from '@/app/components/common/Button';
+import Card from '@/app/components/common/Card';
+import { riverRunnerService } from '@/services/init/init';
+import { TRunSettings } from '@/services/river-runner/types';
+import { Screenshot } from './Screenshot';
+import { checkRunSettings } from './utils';
+import { Title } from '../../SidePanel/Title';
+import { MODE } from '@/lib/state/main/slice';
+import { useAppSelector } from '@/lib/state/hooks';
+import { Typography } from '@/app/components/common/Typography';
+import CloseButton from '@/app/components/common/CloseButton';
+import { formatNumber } from '@/app/utils/formatNumber';
+
+type Props = {
+    runSettings: TRunSettings | null;
+    accessToken: string;
+};
+
+export const RunCurationCard: React.FC<Props> = (props) => {
+    const { runSettings, accessToken } = props;
+
+    const riverFeatures = useAppSelector((s) => s.riverRunner.riverFeatures);
+
+    const startRun = () => {
+        if (!runSettings) {
+            return;
+        }
+
+        riverRunnerService.startRun(runSettings);
+    };
+
+    const hasRunSettings = checkRunSettings(runSettings);
+
+    const totalLength = riverFeatures.reduce(
+        (a, r) => a + (r.length_km ?? 0),
+        0
+    );
+
+    return (
+        <Card className="m-auto">
+            <div className="flex flex-col items-start">
+                <div className="w-full flex justify-between items-start">
+                    <Title mode={MODE.RiverRunner} />
+                    <CloseButton onClick={() => riverRunnerService.reset()} />
+                </div>
+                <div className="w-auto h-px self-stretch block bg-gray-300 my-4" />
+                <div className="flex justify-start items-start gap-2 px-4">
+                    <Screenshot
+                        runSettings={runSettings}
+                        accessToken={accessToken}
+                    />
+                    <div className="h-auto w-px self-stretch  bg-gray-300 mx-6" />
+                    <div className="mt-4 h-auto self-stretch flex flex-col justify-between pb-4">
+                        <Typography variant="body-large">
+                            <strong>Mainstems in this run:</strong>
+                        </Typography>
+                        <ul className="pl-8">
+                            {riverFeatures.map((r) => (
+                                <li
+                                    key={`river-feature-${r.name}`}
+                                    className="list-disc break-words whitespace-normal"
+                                >
+                                    {r.name}
+                                </li>
+                            ))}
+                        </ul>
+
+                        <Typography variant="body-large" className="mt-auto">
+                            <strong>Total Length:</strong>{' '}
+                            {formatNumber(totalLength, {
+                                maximumFractionDigits: 1,
+                            })}{' '}
+                            km
+                        </Typography>
+                    </div>
+                </div>
+                <div className="w-full flex justify-end items-center gap-2 mt-8">
+                    <Button
+                        title="Cancel River Run"
+                        variant="cancel"
+                        onClick={() => riverRunnerService.reset()}
+                    >
+                        Cancel
+                    </Button>
+                    <Button
+                        title="Begin River Run"
+                        variant="tertiary"
+                        disabled={!hasRunSettings}
+                        onClick={() => startRun()}
+                    >
+                        Go
+                    </Button>
+                </div>
+            </div>
+        </Card>
+    );
+};

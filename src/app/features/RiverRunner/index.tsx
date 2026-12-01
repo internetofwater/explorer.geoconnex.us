@@ -1,5 +1,5 @@
 import { Guide } from '@/app/features/RiverRunner/Guide';
-import { Transition } from '@/app/features/RiverRunner/Transition';
+import Transition from '@/app/features/RiverRunner/Transition';
 import MiniMap from './MiniMap';
 
 type Props = {
@@ -12,7 +12,7 @@ const RiverRunner: React.FC<Props> = (props) => {
     return (
         <>
             <Guide />
-            <Transition />
+            <Transition accessToken={accessToken} />
             <MiniMap accessToken={accessToken} />
         </>
     );

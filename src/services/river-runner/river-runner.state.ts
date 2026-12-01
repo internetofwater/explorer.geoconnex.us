@@ -1,24 +1,25 @@
 import type { Store } from '@/lib/state/store';
-import { TRunSettings } from '@/services/river-runner/types';
 import {
-    addRun,
+    saveRun,
     setActiveFeatureIndex,
     setDriver,
     setFlag,
     setFrameSettings,
     setPhaseJump,
     setRiverFeatures,
+    setRunSettings,
     setStart,
     setStatus,
     setStop,
 } from '@/lib/state/river-runner/slice';
-import { TInitialState } from '@/lib/state/river-runner/types';
+import { TInitialState, TRunHistory } from '@/lib/state/river-runner/types';
 import {
     setSelectedBasemap,
     InitialState as TMainInitialState,
 } from '@/lib/state/main/slice';
 import { setLayerVisibility } from '@/lib/state/main/slice';
 import { BasemapStyles } from '@/app/components/Map/types';
+import { TRunSettings } from './types';
 
 export class RiverRunnerStateService {
     private store: Store;
@@ -71,8 +72,8 @@ export class RiverRunnerStateService {
 
     // Run History
     // TODO: reduce object size here?
-    saveRun(payload: TRunSettings) {
-        this.store.dispatch(addRun(payload));
+    saveRun(payload: TRunHistory) {
+        this.store.dispatch(saveRun(payload));
     }
 
     // Active Feature Index
@@ -98,6 +99,25 @@ export class RiverRunnerStateService {
         this.store.dispatch(setRiverFeatures(payload));
     }
 
+    setRunSettings(payload: TInitialState['runSettings']) {
+        if (payload !== null) {
+            const safePayload: TRunSettings = {
+                ...payload,
+                // Remove accessors
+                center: {
+                    lng: payload.center.lng,
+                    lat: payload.center.lat,
+                },
+            };
+            this.store.dispatch(
+                setRunSettings({
+                    ...safePayload,
+                } as TRunSettings)
+            );
+        } else {
+            this.store.dispatch(setRunSettings(payload));
+        }
+    }
     setFrameSettings(payload: TInitialState['frameSettings']) {
         this.store.dispatch(setFrameSettings(payload));
     }

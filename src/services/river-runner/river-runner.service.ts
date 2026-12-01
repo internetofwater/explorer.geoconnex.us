@@ -4,6 +4,7 @@
 
 import type {
     GeoJSONSource,
+    LngLat,
     LngLatBoundsLike,
     LngLatLike,
     Map,
@@ -248,7 +249,7 @@ export class RiverRunnerService {
         this.deps.stateService.setDriver(driver);
     }
 
-    private reset() {
+    reset() {
         this.deps.stateService.setStatus('external');
         this.deps.stateService.setFlag({
             abort: false,
@@ -256,6 +257,7 @@ export class RiverRunnerService {
             paused: false,
         });
         this.deps.stateService.setRiverFeatures([]);
+        this.deps.stateService.setRunSettings(null);
         this.deps.stateService.setFrameSettings(null);
         this.clearFlowlineVisual();
         this.enableMapInteractions();
@@ -281,7 +283,7 @@ export class RiverRunnerService {
 
     private addRiverToMiniMap(
         featureCollection: FeatureCollection<LineString>
-    ) {
+    ): LngLatBoundsLike | undefined {
         if (!this.hasMiniMap()) {
             return;
         }
@@ -293,8 +295,14 @@ export class RiverRunnerService {
         if (source) {
             const bounds = bbox(featureCollection) as LngLatBoundsLike;
 
-            this.miniMap.fitBounds(bounds, { animate: false, padding: 10 });
+            this.miniMap.fitBounds(bounds, {
+                animate: false,
+                padding: 10,
+                retainPadding: false,
+            });
             source.setData(featureCollection);
+
+            return bounds;
         }
     }
 
@@ -422,6 +430,7 @@ export class RiverRunnerService {
     }
 
     private saveRiverFeatures(riverFeatures: TRiverProperties[]) {
+        // Omit geometry, unused outside of river runner
         this.deps.stateService.setRiverFeatures(
             riverFeatures.map((r) => ({
                 feature_data_index: r.feature_data_index,
@@ -484,11 +493,11 @@ export class RiverRunnerService {
         smoothedPath: Position[];
         distanceGap: number;
         routeDistance: number;
-    }) {
+    }): { zoom: number; center: LngLat } {
         if (!this.hasMap()) {
             // TODO: handling
             console.error('No map provided');
-            return { zoom: -1, center: [-1, -1] as LngLatLike };
+            return { zoom: -1, center: { lng: -1, lat: -1 } as LngLat };
         }
 
         // SL: Store current camera info
@@ -625,7 +634,8 @@ export class RiverRunnerService {
             this.createDownstreamFeatures(clippedFeature)
         );
 
-        if (!flowlinesData) {
+        if (!flowlinesData || !flowlinesData.features) {
+            notificationManager.show('Unable to locate ');
             this.reset();
             return;
         }
@@ -655,15 +665,14 @@ export class RiverRunnerService {
         const coordinatePath = flowlinesData.features
             .map((feature) => feature.geometry.coordinates)
             .flat()
-            .filter((d, i) => i % 5 === 0);
+            .filter((d, i) => i === 0 || i % 5 === 0);
 
         // SL: Update props used by child components
         // TODO: emit these
-        const riverPath = featureCollection([lineString(coordinatePath)]);
         const currentLocation = featureCollection([point(originPoint)]);
 
         this.setFlowlineVisual(flowlinesData);
-        this.addRiverToMiniMap(flowlinesData);
+        const miniMapBounds = this.addRiverToMiniMap(flowlinesData);
         this.addCurrentPositionToMiniMap(currentLocation);
 
         this.deps.stateService.setStatus('calculating');
@@ -771,7 +780,11 @@ export class RiverRunnerService {
 
         const settings: TRunSettings = {
             zoom,
-            center,
+            center: {
+                lng: center.lng,
+                lat: center.lat,
+            },
+            miniMapBounds,
 
             cameraBaseAltitude,
             pitch: cameraPitch,
@@ -795,23 +808,14 @@ export class RiverRunnerService {
         };
 
         this.saveRiverFeatures(riverFeatures);
+        this.deps.stateService.setRunSettings(settings);
 
-        if (window?.innerWidth > 600) {
-            this.deps.stateService.setStatus('overview');
-            this.map.scrollZoom.enable();
-            // this.deps.stateService.saveRun(settings);
-            // TODO: This needs to be cancelable
-            setTimeout(() => {
-                this.startRun(settings);
-                this.deps.loadingManager.remove(loadingInstance);
-            }, 5100);
-        } else {
-            this.startRun(settings);
-            this.deps.loadingManager.remove(loadingInstance);
-        }
+        this.deps.stateService.setStatus('overview');
+
+        this.deps.loadingManager.remove(loadingInstance);
     }
 
-    private startRun(settings: TRunSettings) {
+    startRun(settings: TRunSettings) {
         if (!this.hasMap()) {
             // TODO: handling
             console.error('No map provided');
