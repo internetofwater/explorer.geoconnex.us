@@ -208,7 +208,6 @@ export type TRunSettings = {
         multiplier: number;
     };
     features: TRiverProperties[];
-    flowRates: number[];
     duration: number;
 };
 

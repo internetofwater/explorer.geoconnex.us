@@ -42,15 +42,15 @@ const APPLICATION_PREFIX = 'expl-application';
 export const REGISTERED_PREFIXES = [APPLICATION_PREFIX] as const;
 
 export enum SourceId {
-    Mainstems = 'mainstems_v3',
-    MajorRivers = 'major-rivers-source',
-    HUC2Boundaries = 'hu02',
-    States = 'states',
-    AssociatedData = 'associated-data-source',
-    HUC2GeoJSON = 'huc-02-geojson',
-    SummaryPoints = 'summary-points',
-    GeocoderResult = 'geocoder-result-source',
-    RiverRunnerFlowlines = 'river-runner-flowlines-source',
+    Mainstems = `${APPLICATION_PREFIX}-mainstems_v3`,
+    MajorRivers = `${APPLICATION_PREFIX}-major-rivers-source`,
+    HUC2Boundaries = `${APPLICATION_PREFIX}-hu02`,
+    States = `${APPLICATION_PREFIX}-states`,
+    AssociatedData = `${APPLICATION_PREFIX}-associated-data-source`,
+    HUC2GeoJSON = `${APPLICATION_PREFIX}-huc-02-geojson`,
+    SummaryPoints = `${APPLICATION_PREFIX}-summary-points`,
+    GeocoderResult = `${APPLICATION_PREFIX}-geocoder-result-source`,
+    RiverRunnerFlowlines = `${APPLICATION_PREFIX}-river-runner-flowlines-source`,
 }
 
 export enum LayerId {

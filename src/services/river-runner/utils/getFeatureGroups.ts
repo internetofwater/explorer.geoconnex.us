@@ -1,26 +1,32 @@
-import {
-    TNLDIVAAFeatureCollection,
-    TRiverProperties,
-} from '@/services/river-runner/types';
+import { MainstemData } from '@/app/types';
+import { TRiverProperties } from '@/services/river-runner/types';
+import { length } from '@turf/turf';
+import { FeatureCollection, LineString } from 'geojson';
 
 export const getFeatureGroups = (
-    flowlinesData: TNLDIVAAFeatureCollection
+    flowlinesData: FeatureCollection<LineString, MainstemData>
 ): TRiverProperties[] => {
     const featurePoints = flowlinesData.features.filter(
-        (feature) => feature.properties.feature_id
+        (feature) => feature.properties.name_at_outlet
     );
     const featureNames = featurePoints.map(
-        (feature) => feature.properties.feature_id
+        (feature) => feature.properties.name_at_outlet
     );
     let uniqueFeatureNames = featureNames.filter(
         (item, i, ar) => ar.indexOf(item) === i
     );
-    const fullDistance = flowlinesData.features[0].properties.pathlength;
+    const fullDistance = flowlinesData.features.reduce(
+        (a, f) => (a += length(f)),
+        0
+    );
 
     const featureLookup = new Map(
         flowlinesData.features
-            .filter((f) => f.properties.feature_id)
-            .map((f, index) => [f.properties.feature_id, { feature: f, index }])
+            .filter((f) => f.properties.name_at_outlet)
+            .map((f, index) => [
+                f.properties.name_at_outlet,
+                { feature: f, index },
+            ])
     );
 
     // SL: This fixes a rare, but frustrating bug, where because I don't sample each flowline for VAA data, and because...
@@ -43,14 +49,14 @@ export const getFeatureGroups = (
                 .slice(index)
                 .findIndex(
                     (point) =>
-                        point.properties.feature_id ===
+                        point.properties.name_at_outlet ===
                         uniqueFeatureNames[i - 1]
                 );
             const surroundingFeatureData = featurePoints
                 .slice(index)
                 .find(
                     (point) =>
-                        point.properties.feature_id ===
+                        point.properties.name_at_outlet ===
                         uniqueFeatureNames[i - 1]
                 );
 
@@ -58,8 +64,8 @@ export const getFeatureGroups = (
                 sandwichOccurence > 0 &&
                 surroundingFeatureData &&
                 feature &&
-                surroundingFeatureData.properties.streamlvl ===
-                    feature.properties.streamlvl
+                surroundingFeatureData.properties.outlet_drainagearea_sqkm ===
+                    feature.properties.outlet_drainagearea_sqkm
             ) {
                 return false;
             } else {
@@ -67,8 +73,9 @@ export const getFeatureGroups = (
             }
         }
     });
+    let cumulativeProgress = 0;
 
-    let riverProperties: TRiverProperties[] = uniqueFeatureNames.map((f, i) => {
+    let riverProperties = uniqueFeatureNames.map((f, i) => {
         const entry = featureLookup.get(f);
 
         if (!entry) {
@@ -85,37 +92,20 @@ export const getFeatureGroups = (
 
         const { feature, index } = entry;
 
-        if (
-            !feature ||
-            !fullDistance ||
-            feature.properties.pathlength === null ||
-            feature.properties.streamlvl === null
-        ) {
-            return {
-                feature_data_index: index,
-                progress: null,
-                name: null,
-                distance_from_destination: null,
-                index: i,
-                stream_level: null,
-                active: false,
-            };
-        }
+        const progress = cumulativeProgress;
+
+        cumulativeProgress += length(feature) / fullDistance;
 
         return {
             feature_data_index: index,
             index: i,
-            progress:
-                fullDistance === -999
-                    ? index / flowlinesData.features.length
-                    : (fullDistance - feature.properties.pathlength) /
-                      fullDistance,
-            name: feature.properties.feature_name,
+            progress,
+            name: feature.properties.name_at_outlet,
             distance_from_destination:
-                feature.properties.pathlength === -9999
+                feature.properties.lengthkm === -9999
                     ? 0
-                    : feature.properties.pathlength,
-            stream_level: feature.properties.streamlvl,
+                    : feature.properties.lengthkm,
+            stream_level: feature.properties.outlet_drainagearea_sqkm,
             active: false,
         };
     });
