@@ -32,7 +32,7 @@ export const SCALE_TYPE = {
 
 export type TScaleType = (typeof SCALE_TYPE)[keyof typeof SCALE_TYPE];
 
-type TScale = {
+export type TScale = {
     type: TScaleType;
     coordinates: LngLatBoundsLike; // TODO: confirm correct type
 };
