@@ -1,12 +1,8 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
-// This is temporary to allow a clean build
 'use client';
 
 import type { GeoJSONSource, LngLat, LngLatBoundsLike, Map } from 'mapbox-gl';
 import {
     TMapInteraction,
-    TNLDIVAAFeature,
-    TFlowlineFeature,
     TStoppingFeatureCollection,
     TUSStateFeatureCollection,
     TRunSettings,
@@ -458,17 +454,13 @@ export class RiverRunnerService {
     }
 
     private precalculateInitialCamera({
-        cameraStart,
         initialElevation,
-        initialBearing,
         cameraPitch,
         smoothedPath,
         distanceGap,
         routeDistance,
     }: {
-        cameraStart: Position;
         initialElevation: number;
-        initialBearing: number;
         cameraPitch: number;
         smoothedPath: Position[];
         distanceGap: number;
@@ -688,9 +680,7 @@ export class RiverRunnerService {
 
         // SL: Pre-calculate initial camera center/zoom based on starting coordinates, so that flyTo function can end in correct place
         const { zoom, center } = this.precalculateInitialCamera({
-            cameraStart,
             initialElevation,
-            initialBearing,
             cameraPitch,
             smoothedPath,
             distanceGap,
@@ -910,11 +900,6 @@ export class RiverRunnerService {
             // SL: If a user has clicked one of the features in the navigation box, we'll need to adjust the "phase" to jump to that feature
             const phaseJump = this.deps.stateService.getPhaseJump();
             if (phaseJump !== null) {
-                // frameSettings.phase = phaseJump;
-                // frameSettings.segment.start = startPoints[activeFeatureIndex];
-                // frameSettings.segment.stop =
-                //     stopPoints[activeFeatureIndex] ?? null;
-
                 this.deps.stateService.setPhaseJump(null);
                 const nextIndex = this.deps.stateService
                     .getRiverFeatures()
@@ -970,8 +955,6 @@ export class RiverRunnerService {
             }
 
             frameSettings.lastTime = time;
-
-            // const adjustedTargetPhase = this.driver.altitudeMultiplier * frameSettings.phaseGap + frameSettings.phase;
 
             // SL: When finished, exit animation loop and zoom out to show ending point
             if (
@@ -1083,13 +1066,6 @@ export class RiverRunnerService {
                 pitch: settings.pitch ?? 70,
                 bearing,
             });
-
-            // SL: Set new flowrate value for water level gauge
-            // JS TODO
-            // currentFlowrate = {
-            //     level: flowrates[Math.floor(flowrates.length * phase)],
-            //     index: Math.floor(flowrates.length * phase),
-            // };
 
             // SL: This will update the location of the marker on the locator map
             // Update tracked settings 4 times per sec (every 250ms)
