@@ -3,8 +3,6 @@
 import type { GeoJSONSource, LngLat, LngLatBoundsLike, Map } from 'mapbox-gl';
 import {
     TMapInteraction,
-    TStoppingFeatureCollection,
-    TUSStateFeatureCollection,
     TRunSettings,
     TFrameSettings,
     TRiverProperties,
@@ -76,8 +74,6 @@ export class RiverRunnerService {
     protected map: Map | null = null;
     protected miniMap: Map | null = null;
     private advanced: boolean;
-    private states: TUSStateFeatureCollection | null = null;
-    private stoppingFeatures: TStoppingFeatureCollection | null = null;
     private visibleLayers: TMainInitialState['visibleLayers'] | null = null;
     private originalStyle: BasemapStyles | null = null;
 
@@ -89,19 +85,6 @@ export class RiverRunnerService {
         this.deps = deps;
         this.advanced = advanced;
         this.deps.stateService.setDriver(structuredClone(driver));
-    }
-
-    async loadUSStates() {
-        this.states = (await this.deps.dataService.getUSStates()) ?? null;
-
-        return Boolean(this.states);
-    }
-
-    async loadStoppingFeatures() {
-        this.stoppingFeatures =
-            (await this.deps.dataService.getStoppingFeatures()) ?? null;
-
-        return Boolean(this.stoppingFeatures);
     }
 
     private disableLayers() {
@@ -644,8 +627,6 @@ export class RiverRunnerService {
             (initialElevation * Math.tan((targetPitch * Math.PI) / 180)) / 1000;
 
         // SL: Create smoothed path by averaging coordinates with their neighbors. This helps reduce horizontal movement with bendy rivers.
-        // const smoothedPath = pathSmoother(coordinatePath, Math.min(9, Math.floor(coordinatePath.length / 2)));
-
         const smoothedPath = pathSmoother(
             coordinatePath,
             this.getSmoothingCoefficient(coordinatePath.length)
@@ -675,8 +656,6 @@ export class RiverRunnerService {
             initialElevation,
             1000 * distance(cameraStart, smoothedPath[0])
         );
-
-        // TODO: Hide geocoder if still visible (share link)
 
         // SL: Pre-calculate initial camera center/zoom based on starting coordinates, so that flyTo function can end in correct place
         const { zoom, center } = this.precalculateInitialCamera({
@@ -730,18 +709,6 @@ export class RiverRunnerService {
             return;
         }
 
-        if (!this.states) {
-            // TODO: handling
-            console.error('Missing states');
-            return;
-        }
-
-        if (!this.stoppingFeatures) {
-            // TODO: handling
-            console.error('Missing stopping features');
-            return;
-        }
-
         if (!this.deps.dataService.hasAccessToken()) {
             // TODO: handling
             console.error('Missing access token');
@@ -781,10 +748,8 @@ export class RiverRunnerService {
 
         this.deps.stateService.setStatus('calculating');
 
-        const runSettings = await this.createRunSettings(
-            coordinatePath,
-            miniMapBounds,
-            riverFeatures
+        const runSettings = await this.manage(() =>
+            this.createRunSettings(coordinatePath, miniMapBounds, riverFeatures)
         );
 
         if (!runSettings) {
@@ -1123,11 +1088,9 @@ export class RiverRunnerService {
         });
     }
 
-    async load(map: Map, accessToken: string) {
+    load(map: Map, accessToken: string) {
         const results = [];
         results.push(this.deps.dataService.setAccessToken(accessToken));
-        results.push(await this.loadUSStates());
-        results.push(await this.loadStoppingFeatures());
         results.push(this.setMap(map));
 
         return results.every((r) => r);
