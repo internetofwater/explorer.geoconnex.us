@@ -1,7 +1,6 @@
 import { getTestTypeLabel, TestType } from '@/app/utils/__tests__/getTestType';
-import { getDataBounds } from '@/services/river-runner/utils/getDataBounds';
 import { featureCollection, lineString } from '@turf/turf';
-import { getFeatureGroups } from '../utils/getFeatureGroups';
+import { getFeatureGroups } from '@/services/river-runner/utils/getFeatureGroups';
 import { MainstemData } from '@/app/types';
 import { LineString } from 'geojson';
 

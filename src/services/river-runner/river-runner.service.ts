@@ -338,6 +338,15 @@ export class RiverRunnerService {
         }
     }
 
+    /**
+     * The smoothing coefficient determines the rate at which we sample coordinates from the
+     * path. The higher the coefficient, the greater the distance between samples. Meaning
+     * resultant geometry will contain less coordinates
+     *
+     * @private
+     * @param {number} pathLength
+     * @returns {number}
+     */
     private getSmoothingCoefficient(pathLength: number) {
         const driver = this.deps.stateService.getDriver();
         return Math.min(

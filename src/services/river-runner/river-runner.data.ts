@@ -108,8 +108,6 @@ export class RiverRunnerDataService {
             return;
         }
 
-        const limit = 15;
-
         let pointCoords = bbox(bufferedPoint).join(',');
         const url = new URL(
             'https://reference.geoconnex.us/collections/mainstems_v3/items'
@@ -119,8 +117,10 @@ export class RiverRunnerDataService {
         });
         url.search = params.toString();
 
+        const radii = [1, 5, 10, 15];
+
         let featureCollection;
-        for (let i = 0; i < limit; i += 5) {
+        for (const radius of radii) {
             featureCollection = await this.fetch({
                 url: url.toString(),
                 init: {
@@ -136,7 +136,7 @@ export class RiverRunnerDataService {
                     `nearest-mainstem-${pointCoords.split(',').join('-')}`,
             });
 
-            bufferedPoint = buffer(point([coords.lng, coords.lat]), limit);
+            bufferedPoint = buffer(point([coords.lng, coords.lat]), radius);
 
             if (!bufferedPoint) {
                 throw new Error(
