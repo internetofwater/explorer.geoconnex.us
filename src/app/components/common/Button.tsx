@@ -5,7 +5,7 @@ type Props = {
     children: React.ReactNode;
     className?: string;
     disabled?: boolean;
-    variant?: 'secondary' | 'tertiary'; // Reflecting tailwind config, need to distinguish action element colors from layout color
+    variant?: 'secondary' | 'tertiary' | 'cancel'; // Reflecting tailwind config, need to distinguish action element colors from layout color
     onClick: MouseEventHandler<HTMLButtonElement>;
 };
 
@@ -29,10 +29,18 @@ const Button: React.FC<Props> = (props) => {
         disabled = false,
     } = props;
 
-    const variantClasses =
-        variant === 'secondary'
-            ? 'bg-secondary enabled:hover:bg-secondary-hover text-white'
-            : 'bg-tertiary enabled:hover:bg-tertiary-hover text-black';
+    const getClasses = (variant: Props['variant']) => {
+        switch (variant) {
+            case 'secondary':
+                return 'bg-secondary enabled:hover:bg-secondary-hover text-white';
+            case 'tertiary':
+                return 'bg-tertiary enabled:hover:bg-tertiary-hover text-black';
+            case 'cancel':
+                return 'bg-gray-400 enabled:hover:bg-gray-300 text-black';
+        }
+    };
+
+    const variantClasses = getClasses(variant);
 
     return (
         <button

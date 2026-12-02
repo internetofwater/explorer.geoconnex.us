@@ -10,7 +10,7 @@ import {
     Geometry,
     Point,
 } from 'geojson';
-import { Summary, SummaryData } from '@/lib/state/main/slice';
+import { Summary, SummaryData } from '@/lib/state/main/types';
 import { BATCH_SIZE } from '@/lib/state/consts';
 import { Map } from 'mapbox-gl';
 import * as turf from '@turf/turf';

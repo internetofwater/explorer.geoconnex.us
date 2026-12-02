@@ -6,7 +6,7 @@ import {
     PointLike,
     Popup,
 } from 'mapbox-gl';
-import { LayerId, SourceId, SubLayerId } from '@/app/features/MainMap/config';
+import { LayerId, SourceId, SubLayerId } from '@/app/features/MainMap/consts';
 import { Feature, FeatureCollection, LineString, Point } from 'geojson';
 import * as turf from '@turf/turf';
 import { Dataset } from '@/app/types';

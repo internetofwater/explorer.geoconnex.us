@@ -14,7 +14,7 @@ import type { LngLatBoundsLike } from 'mapbox-gl';
  * Reference Rivers dataset.
  *
  * A mainstem represents the primary upstream-to-downstream flow path of a river
- * network and is exposed through the GeoConnex reference system. Mainstems
+ * network and is exposed through the Geoconnex reference system. Mainstems
  * provide stable identifiers and crosswalks between multiple hydrography
  * datasets (NHDPlusV2, NHDPlusHR, RF1, WBD HUC12, etc.).
  *
@@ -72,14 +72,14 @@ export type MainstemData = {
     head_nhdpv1_comid: number;
 
     /**
-     * GeoConnex URI for the NHDPlusV2 COMID at the headwaters.
+     * Geoconnex URI for the NHDPlusV2 COMID at the headwaters.
      *
      * Used as a stable crosswalk to legacy NHDPlusV2 data.
      */
     head_nhdpv2_comid: string;
 
     /**
-     * GeoConnex URI for the NHDPlusV2-era HUC12 containing the headwaters.
+     * Geoconnex URI for the NHDPlusV2-era HUC12 containing the headwaters.
      */
     head_nhdpv2huc12: string;
 
@@ -89,7 +89,7 @@ export type MainstemData = {
     head_rf1id: number;
 
     /**
-     * Unique GeoConnex mainstem identifier.
+     * Unique Geoconnex mainstem identifier.
      *
      * While named `id`, this value is typically represented as a string
      * in consumer applications and corresponds to the identifier portion
@@ -138,12 +138,12 @@ export type MainstemData = {
     outlet_nhdpv1_comid: number;
 
     /**
-     * GeoConnex URI for the NHDPlusV2 COMID at the outlet.
+     * Geoconnex URI for the NHDPlusV2 COMID at the outlet.
      */
     outlet_nhdpv2_comid: string;
 
     /**
-     * GeoConnex URI for the NHDPlusV2-era HUC12 containing the outlet.
+     * Geoconnex URI for the NHDPlusV2-era HUC12 containing the outlet.
      */
     outlet_nhdpv2huc12: string;
 
@@ -161,7 +161,7 @@ export type MainstemData = {
     superseded: boolean;
 
     /**
-     * Canonical GeoConnex URI for this mainstem.
+     * Canonical Geoconnex URI for this mainstem.
      *
      * Example:
      * https://geoconnex.us/ref/mainstems/12345

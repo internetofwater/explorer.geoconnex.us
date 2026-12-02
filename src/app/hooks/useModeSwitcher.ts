@@ -1,17 +1,9 @@
 import { useAppDispatch, useAppSelector } from '@/lib/state/hooks';
-import {
-    InitialState,
-    MODE,
-    setLayerVisibility,
-    setView,
-} from '@/lib/state/main/slice';
+import { setLayerVisibility, setView } from '@/lib/state/main/slice';
+import { MODE, InitialState } from '@/lib/state/main/types';
 import { useEffect, useState } from 'react';
-import {
-    getLayerColor,
-    LayerId,
-    MAP_ID,
-    SubLayerId,
-} from '@/app/features/MainMap/config';
+import { getLayerColor, MAP_ID } from '@/app/features/MainMap/config';
+import { LayerId, SubLayerId } from '@/app/features/MainMap/consts';
 import { useMap } from '@/app/contexts/MapContexts';
 import { LngLatBoundsLike } from 'mapbox-gl';
 import { MainstemData } from '@/app/types';

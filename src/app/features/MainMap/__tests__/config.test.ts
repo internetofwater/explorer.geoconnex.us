@@ -3,9 +3,8 @@ import {
     getLayerColor,
     getLayerConfig,
     getLayerName,
-    LayerId,
-    SourceId,
 } from '@/app/features/MainMap/config';
+import { LayerId, SourceId } from '@/app/features/MainMap/consts';
 import { getTestTypeLabel, TestType } from '@/app/utils/__tests__/getTestType';
 
 const TYPE = TestType.MapComponent;

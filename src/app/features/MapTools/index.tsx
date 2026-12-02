@@ -5,12 +5,12 @@ import { AppDispatch, RootState } from '@/lib/state/store';
 import { useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import {
-    LayerId,
     layerDefinitions,
     getLayerColor,
     getLayerName,
     getLayerConfig,
 } from '@/app/features/MainMap/config';
+import { LayerId } from '@/app/features/MainMap/consts';
 import IconButton from '@/app/components/common/IconButton';
 import { Legend } from '@/app/components/Map/tools/Legend';
 import { LayerSpecification } from 'mapbox-gl';

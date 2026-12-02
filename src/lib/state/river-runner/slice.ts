@@ -2,9 +2,9 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import {
     initialState,
+    TRunHistory,
     type TInitialState,
 } from '@/lib/state/river-runner/types';
-import { TRunSettings } from '@/services/river-runner/types';
 
 export const riverRunner = createSlice({
     name: 'river-runner',
@@ -37,8 +37,8 @@ export const riverRunner = createSlice({
         ) => {
             state.scale = action.payload;
         },
-        addRun: (state, action: PayloadAction<TRunSettings>) => {
-            state.runs.push(action.payload);
+        saveRun: (state, action: PayloadAction<TRunHistory>) => {
+            state.history.push(action.payload);
         },
         setActiveFeatureIndex: (
             state,
@@ -64,6 +64,12 @@ export const riverRunner = createSlice({
         ) => {
             state.frameSettings = action.payload;
         },
+        setRunSettings: (
+            state,
+            action: PayloadAction<TInitialState['runSettings']>
+        ) => {
+            state.runSettings = action.payload;
+        },
         setDriver: (
             state,
             action: PayloadAction<Partial<TInitialState['driver']>>
@@ -82,11 +88,12 @@ export const {
     setStart,
     setStop,
     setPerspective,
-    addRun,
+    saveRun,
     setActiveFeatureIndex,
     setPhaseJump,
     setRiverFeatures,
     setFrameSettings,
+    setRunSettings,
     setDriver,
 } = riverRunner.actions;
 

@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import { Typography } from '@/app/components/common/Typography';
-import { MODE, TMode } from '@/lib/state/main/slice';
+import { MODE, TMode } from '@/lib/state/main/types';
 
 type Props = {
     mode: TMode;
@@ -32,7 +32,9 @@ export const Title: React.FC<Props> = (props) => {
                     as="h2"
                     className="!text-[--text-secondary-color]"
                 >
-                    {mode === MODE.RiverRunner ? 'River Runner' : 'Mainstems'}
+                    {mode === MODE.RiverRunner
+                        ? 'Reference Runner'
+                        : 'Mainstems'}
                 </Typography>
             </div>
         </div>

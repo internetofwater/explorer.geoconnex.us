@@ -4,7 +4,7 @@ import {
     MINI_MAP_ID,
     sourceConfigs,
     layerDefinitions,
-} from './config';
+} from '@/app/features/RiverRunner/MiniMap/config';
 import { useMap } from '@/app/contexts/MapContexts';
 import { useEffect } from 'react';
 import { useAppSelector } from '@/lib/state/hooks';

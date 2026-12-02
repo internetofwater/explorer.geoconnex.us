@@ -3,12 +3,12 @@ import { AppDispatch, RootState } from '@/lib/state/store';
 import {
     getDatasetsLength,
     getSelectedSummary,
-    InitialState,
     setSearchResultIds,
     setShowHelp,
     setShowSidePanel,
     setView,
 } from '@/lib/state/main/slice';
+import type { InitialState } from '@/lib/state/main/types';
 import Search from '@/app/features/SidePanel/Search';
 import { Filters } from '@/app/features/SidePanel/Filters';
 import { CSVDownload } from '@/app/features/SidePanel/CSVDownload';

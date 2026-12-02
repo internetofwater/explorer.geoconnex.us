@@ -5,8 +5,8 @@ import {
     ALITITUDE_MULTIPLIER_RANGE,
     STATUS_TYPE,
 } from '@/lib/state/river-runner/types';
-import { Title } from '../SidePanel/Title';
-import { MODE } from '@/lib/state/main/slice';
+import { Title } from '@/app/features/SidePanel/Title';
+import { MODE } from '@/lib/state/main/types';
 import IconButton from '@/app/components/common/IconButton';
 import { riverRunnerService } from '@/services/init/init';
 import Play from '@/app/assets/icons/Play';
