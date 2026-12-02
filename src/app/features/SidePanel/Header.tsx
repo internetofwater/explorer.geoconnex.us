@@ -5,7 +5,7 @@ import { InitialState } from '@/lib/state/main/slice';
 import IconButton from '@/app/components/common/IconButton';
 import DataSearchIcon from '@/app/assets/icons/DataSearch';
 import KayakIcon from '@/app/assets/icons/Kayak';
-import { Title } from './Title';
+import { Title } from '@/app/features/SidePanel/Title';
 import { useMode } from '@/app/hooks/useMode';
 
 type Props = {

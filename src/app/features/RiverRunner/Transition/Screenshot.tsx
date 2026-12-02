@@ -2,7 +2,7 @@ import { useMap } from '@/app/contexts/MapContexts';
 import { handleCreateMapImage } from '@/utils/screenshot';
 import { Map } from 'mapbox-gl';
 import { useEffect, useRef, useState } from 'react';
-import { MAP_ID } from '../../MainMap/config';
+import { MAP_ID } from '@/app/features/MainMap/config';
 import { TRunSettings } from '@/services/river-runner/types';
 import { Spinner } from '@/app/assets/Spinner';
 import Image from 'next/image';

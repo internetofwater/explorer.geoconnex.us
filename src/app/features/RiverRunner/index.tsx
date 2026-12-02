@@ -1,6 +1,6 @@
 import { Guide } from '@/app/features/RiverRunner/Guide';
 import Transition from '@/app/features/RiverRunner/Transition';
-import MiniMap from './MiniMap';
+import MiniMap from '@/app/features/RiverRunner/MiniMap';
 
 type Props = {
     accessToken: string;

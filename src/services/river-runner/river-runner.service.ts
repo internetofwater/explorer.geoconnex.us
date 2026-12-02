@@ -54,8 +54,8 @@ import { getDefaultGeojson } from '@/lib/state/utils';
 import { DEFAULT_DRIVER, TDriver } from '@/lib/state/river-runner/types';
 import { NOTIFICATION_TYPE } from '@/lib/state/notifications/types';
 import { MainstemData } from '@/app/types';
-import { clipLine } from './utils/clipLine';
-import { findClosestFeatureToPoint } from './utils/findClosestFeatureToPoint';
+import { clipLine } from '@/services/river-runner/utils/clipLine';
+import { findClosestFeatureToPoint } from '@/services/river-runner/utils/findClosestFeatureToPoint';
 
 export type TRiverRunnerDependencies = {
     loadingManager: LoadingManager;

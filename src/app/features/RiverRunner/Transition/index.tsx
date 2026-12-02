@@ -1,9 +1,9 @@
 import { Blur } from '@/app/components/common/Blur';
 import { useAppSelector } from '@/lib/state/hooks';
 import { STATUS_TYPE, TStatusType } from '@/lib/state/river-runner/types';
-import { InterimCard } from './InterimCard';
-import { RunCurationCard } from './RunCurationCard';
-import { checkRunSettings } from './utils';
+import { InterimCard } from '@/app/features/RiverRunner/Transition/InterimCard';
+import { RunCurationCard } from '@/app/features/RiverRunner/Transition/RunCurationCard';
+import { checkRunSettings } from '@/app/features/RiverRunner/Transition/utils';
 
 type Props = {
     accessToken: string;
