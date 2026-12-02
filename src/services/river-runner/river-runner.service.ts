@@ -2,58 +2,37 @@
 // This is temporary to allow a clean build
 'use client';
 
-import type {
-    GeoJSONSource,
-    LngLat,
-    LngLatBoundsLike,
-    LngLatLike,
-    Map,
-} from 'mapbox-gl';
+import type { GeoJSONSource, LngLat, LngLatBoundsLike, Map } from 'mapbox-gl';
 import {
     TMapInteraction,
     TNLDIVAAFeature,
-    TNLDIFeature,
-    TNLDIFlowlineExtendedFeature,
-    TFlowlineFeatureCollection,
     TFlowlineFeature,
     TStoppingFeatureCollection,
     TUSStateFeatureCollection,
     TRunSettings,
     TFrameSettings,
-    TFlowlineProperties,
     TRiverProperties,
 } from '@/services/river-runner/types';
 import { RiverRunnerStateService } from '@/services/river-runner/river-runner.state';
 import LoadingManager from '@/managers/loading.manager';
 import NotificationManager from '@/managers/notification.manager';
 import { RiverRunnerDataService } from '@/services/river-runner/river-runner.data';
-import { applyVAAData } from '@/services/river-runner/utils/applyVAAData';
 import {
     Feature,
     FeatureCollection,
-    Geometry,
     LineString,
-    MultiLineString,
     Point,
     Position,
 } from 'geojson';
-import { CONFIG, TRiverRunnerConfig } from '@/services/river-runner/config';
 import {
     along,
     bbox,
-    cleanCoords,
     distance,
     featureCollection,
-    geometry,
-    lineSlice,
     lineString,
-    nearestPoint,
-    nearestPointOnLine,
     point,
-    pointToLineDistance,
 } from '@turf/turf';
 import { getFeatureGroups } from '@/services/river-runner/utils/getFeatureGroups';
-import { determineStoppingFeature } from '@/services/river-runner/utils/determineStoppingFeature';
 import { getElevationsMapQuery } from '@/services/river-runner/utils/getElevationsMapQuery';
 import { pathSmoother } from '@/services/river-runner/utils/pathSmoother';
 import {
@@ -65,10 +44,8 @@ import { calculatePitch } from '@/services/river-runner/utils/calculatePitch';
 import { positionCamera } from '@/services/river-runner/utils/positionCamera';
 import { getDataBounds } from '@/services/river-runner/utils/getDataBounds';
 import { LOADING_TYPE } from '@/lib/state/loading/types';
-import { loadingManager } from '@/managers/init';
 import { InitialState as TMainInitialState } from '@/lib/state/main/slice';
 import {
-    allLayerIds,
     LayerId,
     MAP_ID,
     SourceId,
