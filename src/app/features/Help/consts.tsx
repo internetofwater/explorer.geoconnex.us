@@ -8,7 +8,7 @@ export type THelpSection = {
     content?: ReactNode;
 };
 
-export const HELP_CONTENT = {
+export const MAINSTEMS_HELP_CONTENT = {
     searchForMainstems: {
         title: 'Search for Mainstems',
         items: [
@@ -118,11 +118,56 @@ export const HELP_CONTENT = {
     },
 } satisfies Record<string, THelpSection>;
 
+export const RIVER_RUNNER_HELP_CONTENT = {
+    placeARaindrop: {
+        title: 'Place a Raindrop',
+        items: [
+            <>
+                Click anywhere within the contiguous United States, as well as
+                select parts of Canada and Mexico, to start the River Run
+                experience.
+            </>,
+            <>
+                Before you begin, you'll be able to see an overview of the route
+                and all the mainstems you'll travel along.
+            </>,
+        ],
+    },
+    oldExplorer: {
+        title: 'Looking for the original Explorer?',
+        content: (
+            <>
+                Click on the{' '}
+                <span className="inline-block w-8 h-8 bg-tertiary rounded-md shadow-md -mb-2 p-[0.35rem] mx-1">
+                    <DataSearchIcon />
+                </span>{' '}
+                button to switch back to the classic Mainstem Explorer.
+            </>
+        ),
+    },
+    questions: {
+        title: 'Questions',
+        content: (
+            <>
+                Questions or issues with the Explorer? Let us know by opening a{' '}
+                <a
+                    href="https://github.com/internetofwater/explorer.geoconnex.us/issues/new"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                >
+                    GitHub issue
+                </a>
+                .
+            </>
+        ),
+    },
+} satisfies Record<string, THelpSection>;
+
 export const MAINTEMS_INTRO_CONTENT = {
     getStarted: {
-        title: HELP_CONTENT['getStarted']['title'],
+        title: MAINSTEMS_HELP_CONTENT['getStarted']['title'],
         items: [
-            <>{HELP_CONTENT['getStarted']['content']}</>,
+            <>{MAINSTEMS_HELP_CONTENT['getStarted']['content']}</>,
             <>
                 Zoom in to reveal <strong>Mainstems</strong>. Click on a
                 mainstem to find datasets associated with it.
@@ -141,7 +186,7 @@ export const MAINTEMS_INTRO_CONTENT = {
             </>
         ),
     },
-    questions: HELP_CONTENT['questions'],
+    questions: MAINSTEMS_HELP_CONTENT['questions'],
 } satisfies Record<string, THelpSection>;
 
 export const RIVER_RUNNER_INTRO_CONTENT = {
@@ -154,19 +199,7 @@ export const RIVER_RUNNER_INTRO_CONTENT = {
             </>,
         ],
     },
-    getStarted: {
-        title: HELP_CONTENT['getStarted']['title'],
-        items: [
-            <>
-                Click anywhere within the contiguous United States to start the
-                River Run experience.
-            </>,
-            <>
-                Before you begin, you'll be able to see an overview of the route
-                and all the mainstems you'll travel along.
-            </>,
-        ],
-    },
+    placeARaindrop: RIVER_RUNNER_HELP_CONTENT['placeARaindrop'],
     needHelp: {
         title: 'Need Help?',
         content: (
@@ -179,17 +212,7 @@ export const RIVER_RUNNER_INTRO_CONTENT = {
             </>
         ),
     },
-    oldExplorer: {
-        title: 'Looking for the original Explorer?',
-        content: (
-            <>
-                Click on the{' '}
-                <span className="inline-block w-8 h-8 bg-tertiary rounded-md shadow-md -mb-2 p-[0.35rem] mx-1">
-                    <DataSearchIcon />
-                </span>{' '}
-                button to switch back to the classic Mainstem Explorer.
-            </>
-        ),
-    },
-    questions: HELP_CONTENT['questions'],
+    oldExplorer: RIVER_RUNNER_HELP_CONTENT['oldExplorer'],
+
+    questions: MAINSTEMS_HELP_CONTENT['questions'],
 } satisfies Record<string, THelpSection>;

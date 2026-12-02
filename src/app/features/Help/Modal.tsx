@@ -1,12 +1,51 @@
 import { useEffect, useState } from 'react';
 import Modal from '@/app/components/common/Modal';
 import { Typography } from '@/app/components/common/Typography';
-import { useDispatch, useSelector } from 'react-redux';
-import { AppDispatch, RootState } from '@/lib/state/store';
-import { setShowHelp } from '@/lib/state/main/slice';
+import { MODE, setShowHelp } from '@/lib/state/main/slice';
 import Button from '@/app/components/common/Button';
-import { HELP_CONTENT } from '@/app/features/Help/consts';
+import {
+    MAINSTEMS_HELP_CONTENT,
+    RIVER_RUNNER_HELP_CONTENT,
+    THelpSection,
+} from '@/app/features/Help/consts';
 import { getHelpSections } from '@/app/features/Help/utils';
+import { useAppDispatch, useAppSelector } from '@/lib/state/hooks';
+import { Tabs } from '@/app/components/common/Tabs';
+
+type SectionProps = {
+    section: THelpSection;
+};
+
+const Section: React.FC<SectionProps> = (props) => {
+    const { section } = props;
+
+    return (
+        <div>
+            <Typography variant="h6" className="mt-2">
+                {section.title}
+            </Typography>
+
+            {section.items && (
+                <ul className="ml-8">
+                    {section.items.map((item, index) => (
+                        <li
+                            key={index}
+                            className="list-disc break-words whitespace-normal"
+                        >
+                            <Typography variant="body-small">{item}</Typography>
+                        </li>
+                    ))}
+                </ul>
+            )}
+
+            {section.content && (
+                <Typography variant="body-small" className="ml-4">
+                    {section.content}
+                </Typography>
+            )}
+        </div>
+    );
+};
 
 /**
  * This component displays a modal with instructions on how to use the Geoconnex Explorer application.
@@ -16,9 +55,9 @@ import { getHelpSections } from '@/app/features/Help/utils';
  * @component
  */
 export const HelpModal: React.FC = () => {
-    const { showHelp } = useSelector((state: RootState) => state.main);
+    const { showHelp, mode } = useAppSelector((s) => s.main);
 
-    const dispatch: AppDispatch = useDispatch();
+    const dispatch = useAppDispatch();
 
     const [showHelpAgain, setShowHelpAgain] = useState(true);
 
@@ -85,44 +124,68 @@ export const HelpModal: React.FC = () => {
             <Typography variant="h4" className="mb-2">
                 Welcome!
             </Typography>
-            <p className="mb-6">
-                This application allows users to explore{' '}
-                <strong>Mainstem Rivers</strong> in the{' '}
+            <Typography variant="body" className="mb-6">
+                This application allows users to explore the data contained
+                within the Geoconnex system.
+            </Typography>
+            <Typography variant="body" className="mb-6">
+                Follow the path of a <strong>raindrop</strong> using{' '}
+                <strong>River Runner</strong>. Powered by the{' '}
+                <a href="https://reference.geoconnex.us/" target="_blank">
+                    Geoconnex Reference Service
+                </a>
+                .
+            </Typography>
+            <Typography variant="body" className="mb-6">
+                Additionally, with the <strong>Mainstems Explorer</strong>,
+                users can explore <strong>Mainstem Rivers</strong> in the{' '}
                 <strong>contiguous United States</strong> and discover various{' '}
                 <strong>datasets</strong> from across the web with a single
                 click.
-            </p>
+            </Typography>
             <Typography variant="h4" className="mb-2">
                 How to Use This Application
             </Typography>
-            {getHelpSections(HELP_CONTENT).map((section) => (
-                <div key={section.title}>
-                    <Typography variant="h6" className="mt-2">
-                        {section.title}
-                    </Typography>
 
-                    {section.items && (
-                        <ul className="ml-8">
-                            {section.items.map((item, index) => (
-                                <li
-                                    key={index}
-                                    className="list-disc break-words whitespace-normal"
-                                >
-                                    <Typography variant="body-small">
-                                        {item}
-                                    </Typography>
-                                </li>
-                            ))}
-                        </ul>
-                    )}
-
-                    {section.content && (
-                        <Typography variant="body-small" className="ml-4">
-                            {section.content}
-                        </Typography>
-                    )}
-                </div>
-            ))}
+            <Tabs
+                defaultTab={
+                    mode === MODE.RiverRunner ? 'river-runner' : 'mainstems'
+                }
+                tabs={[
+                    {
+                        id: 'river-runner',
+                        label: 'River Runner',
+                        content: (
+                            <>
+                                {getHelpSections(RIVER_RUNNER_HELP_CONTENT).map(
+                                    (section) => (
+                                        <Section
+                                            key={`river-runner-${section.title}`}
+                                            section={section}
+                                        />
+                                    )
+                                )}
+                            </>
+                        ),
+                    },
+                    {
+                        id: 'mainstems',
+                        label: 'Mainstems',
+                        content: (
+                            <>
+                                {getHelpSections(MAINSTEMS_HELP_CONTENT).map(
+                                    (section) => (
+                                        <Section
+                                            key={`mainstems-${section.title}`}
+                                            section={section}
+                                        />
+                                    )
+                                )}
+                            </>
+                        ),
+                    },
+                ]}
+            />
         </Modal>
     );
 };
