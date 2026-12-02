@@ -65,7 +65,7 @@ import { calculatePitch } from '@/services/river-runner/utils/calculatePitch';
 import { positionCamera } from '@/services/river-runner/utils/positionCamera';
 import { getDataBounds } from '@/services/river-runner/utils/getDataBounds';
 import { LOADING_TYPE } from '@/lib/state/loading/types';
-import { loadingManager, notificationManager } from '@/managers/init';
+import { loadingManager } from '@/managers/init';
 import { InitialState as TMainInitialState } from '@/lib/state/main/slice';
 import {
     allLayerIds,
@@ -233,7 +233,7 @@ export class RiverRunnerService {
         } catch (error) {
             console.error(error);
             this.reset();
-            notificationManager.show(
+            this.deps.notificationManager.show(
                 'Critical data request failed. Cancelling river run.',
                 NOTIFICATION_TYPE.Error,
                 8000
@@ -408,9 +408,11 @@ export class RiverRunnerService {
                 signal
             );
             if (f) {
+                // Get the ending coordinate of the previous mainstem
                 const downstreamCoordinate =
                     features[features.length - 1].geometry.coordinates.at(-1)!;
 
+                // Clip any upstream geometry of the last ending coordinate
                 const cleanLine = lineString(
                     clipLine(f, downstreamCoordinate).geometry.coordinates,
                     f.properties
@@ -418,6 +420,7 @@ export class RiverRunnerService {
 
                 features.push(cleanLine);
 
+                // There is a downstream mainstem
                 hasDownstreamMainstemId =
                     f.properties.downstream_mainstem_id.length !== 0;
             } else {
@@ -550,54 +553,16 @@ export class RiverRunnerService {
         return { zoom, center };
     }
 
-    async initialize(e: TMapInteraction) {
-        this.deps.stateService.setStatus('unitialized');
-        if (!this.hasMap()) {
-            // TODO: handling
-            console.error('No map provided');
-            return;
-        }
-
-        if (!this.states) {
-            // TODO: handling
-            console.error('Missing states');
-            return;
-        }
-
-        if (!this.stoppingFeatures) {
-            // TODO: handling
-            console.error('Missing stopping features');
-            return;
-        }
-
-        if (!this.deps.dataService.hasAccessToken()) {
-            // TODO: handling
-            console.error('Missing access token');
-            return;
-        }
-
-        // Currently processing a previous click
-        // _interactive can be undefined, which is valid for running RR
-        if (this.map._interactive === false) {
-            console.warn('Duplicate call to initialize River Runner');
-            return;
-        }
-
-        this.disableMapInteractions();
-        this.disableLayers();
-        this.setRiverRunnerStyle();
-
-        const loadingInstance = this.deps.loadingManager.add(
-            'Initializing River Run',
-            LOADING_TYPE.RiverRunnerInit
-        );
-
+    private async getMainstems(
+        coords: LngLat,
+        signal?: AbortSignal
+    ): Promise<FeatureCollection<LineString, MainstemData> | undefined> {
+        // Locate the closest mainstems to the coordinates
         const closestFeatureCollection = await this.manage(() =>
-            this.deps.dataService.getNearestMainstem(e.lngLat)
+            this.deps.dataService.getNearestMainstem(coords, signal)
         );
 
         if (this.deps.stateService.hasAborted()) {
-            this.reset();
             return;
         }
 
@@ -606,89 +571,71 @@ export class RiverRunnerService {
             closestFeatureCollection.features.length === 0
         ) {
             this.deps.stateService.setStatus('error');
-            this.reset();
             return;
         }
 
+        // If more than one mainstem is found, locate the mainstem closest to the original point
         const closestFeature = findClosestFeatureToPoint(
-            [e.lngLat.lng, e.lngLat.lat],
+            [coords.lng, coords.lat],
             closestFeatureCollection
         );
 
         if (!closestFeature) {
-            this.reset();
             return;
         }
 
+        // Clip any upstream geometry so the start is close to the point
         const clippedFeature = lineString(
-            clipLine(closestFeature, [e.lngLat.lng, e.lngLat.lat]).geometry
+            clipLine(closestFeature, [coords.lng, coords.lat]).geometry
                 .coordinates,
             closestFeature.properties
         );
 
-        // SL: Get downstream flowline path from origin point, as well as any data on NWIS Sites, Reference Gages, WQP Sites, WaDE Sites
-        const featureTypes = this.advanced
-            ? CONFIG.advanced.featureTypes
-            : CONFIG.simple.featureTypes;
-        const flowlinesData = await this.manage(() =>
-            this.createDownstreamFeatures(clippedFeature)
+        // Locate all downstream features, clipping geometry upstream of the intersection
+        const mainstemCollection = await this.manage(() =>
+            this.createDownstreamFeatures(clippedFeature, signal)
         );
 
-        if (!flowlinesData || !flowlinesData.features) {
-            notificationManager.show('Unable to locate ');
-            this.reset();
-            return;
-        }
+        return mainstemCollection;
+    }
 
-        // SL: Append VAA data/flowrate data from firebase to flowline data
-        // Leaving this commented out as this feature has been indicated to be unneeded
-        // const flowlinesData = featureCollection(
-        //     await this.addVAAData(flowlinesData.features)
-        // );
-
-        // SL: Draw river lines from flowline features. Combining them avoids mapbox simplification on low zoom levels that creates a choppy looking flow path.
-        const combinedFlowlines = structuredClone(flowlinesData.features[0]);
-        combinedFlowlines.geometry.coordinates = flowlinesData.features
-            .map((a) => a.geometry.coordinates)
-            .flat();
-
-        const riverFeatures = getFeatureGroups(flowlinesData);
-
+    private processGeometry(
+        mainstemCollection: FeatureCollection<LineString, MainstemData>
+    ): {
+        miniMapBounds: LngLatBoundsLike | undefined;
+        coordinatePath: Position[];
+    } {
         // SL: Find start and end points
-        const startRiver = structuredClone(flowlinesData.features[0]);
+        const startRiver = structuredClone(mainstemCollection.features[0]);
         const originPoint = startRiver.geometry.coordinates[0];
-        const destinationPoint = flowlinesData.features
-            .slice(-1)[0]
-            .geometry.coordinates.slice(-1)[0];
-
-        // SL: Construct full coordinate path by taking the first coordinate in each flowline (each coordinate in the flowline is an unnecessary level of detail)
-        const coordinatePath = flowlinesData.features
-            .map((feature) => feature.geometry.coordinates)
-            .flat()
-            .filter((d, i) => i === 0 || i % 5 === 0);
 
         // SL: Update props used by child components
-        // TODO: emit these
         const currentLocation = featureCollection([point(originPoint)]);
 
-        this.setFlowlineVisual(flowlinesData);
-        const miniMapBounds = this.addRiverToMiniMap(flowlinesData);
+        this.setFlowlineVisual(mainstemCollection);
+        const miniMapBounds = this.addRiverToMiniMap(mainstemCollection);
         this.addCurrentPositionToMiniMap(currentLocation);
 
-        this.deps.stateService.setStatus('calculating');
+        // SL: Construct full coordinate path by taking the first coordinate in each flowline (each coordinate in the flowline is an unnecessary level of detail)
+        return {
+            miniMapBounds,
+            coordinatePath: mainstemCollection.features
+                .map((feature) => feature.geometry.coordinates)
+                .flat()
+                .filter((d, i) => i === 0 || i % 5 === 0),
+        };
+    }
 
-        // SL: Determine stopping feature by finding closest feature in stopping feature dataset
-        const pathStoppingFeature = determineStoppingFeature({
-            destinationPoint,
-            stoppingFeatures: this.stoppingFeatures.features,
-        });
-
-        if (pathStoppingFeature) {
-            this.deps.stateService.setStop(pathStoppingFeature);
+    private async createRunSettings(
+        coordinatePath: Position[],
+        miniMapBounds: LngLatBoundsLike | undefined,
+        riverFeatures: TRiverProperties[]
+    ): Promise<TRunSettings | undefined> {
+        if (!this.hasMap()) {
+            // TODO: handling
+            console.error('No map provided');
+            return;
         }
-
-        // TODO: use better approach
-        // drawFlowPath({ map, featureData: [combinedFlowlines], lineWidth: 3 });
 
         let terrainElevationMultiplier = 1;
         let cameraBaseAltitude = 3600;
@@ -778,7 +725,7 @@ export class RiverRunnerService {
             smoothedPath.length < 50 ? 200 : 185 - 5 * (cameraPitch - 70);
         const animationDuration = Math.round(speedCoefficient * routeDistance);
 
-        const settings: TRunSettings = {
+        return {
             zoom,
             center: {
                 lng: center.lng,
@@ -806,9 +753,84 @@ export class RiverRunnerService {
             features: riverFeatures,
             duration: animationDuration,
         };
+    }
+
+    async initialize(e: TMapInteraction) {
+        this.deps.stateService.setStatus('unitialized');
+        if (!this.hasMap()) {
+            // TODO: handling
+            console.error('No map provided');
+            return;
+        }
+
+        if (!this.states) {
+            // TODO: handling
+            console.error('Missing states');
+            return;
+        }
+
+        if (!this.stoppingFeatures) {
+            // TODO: handling
+            console.error('Missing stopping features');
+            return;
+        }
+
+        if (!this.deps.dataService.hasAccessToken()) {
+            // TODO: handling
+            console.error('Missing access token');
+            return;
+        }
+
+        // Currently processing a previous click
+        // _interactive can be undefined, which is valid for running RR
+        if (this.map._interactive === false) {
+            console.warn('Duplicate call to initialize River Runner');
+            return;
+        }
+
+        this.disableMapInteractions();
+        this.disableLayers();
+        this.setRiverRunnerStyle();
+
+        const loadingInstance = this.deps.loadingManager.add(
+            'Initializing River Run',
+            LOADING_TYPE.RiverRunnerInit
+        );
+
+        const mainstemCollection = await this.getMainstems(e.lngLat);
+
+        if (!mainstemCollection || !mainstemCollection.features) {
+            this.deps.notificationManager.show(
+                'Unable to locate any nearby mainstems',
+                NOTIFICATION_TYPE.Error
+            );
+            this.reset();
+            return;
+        }
+
+        const riverFeatures = getFeatureGroups(mainstemCollection);
+        const { coordinatePath, miniMapBounds } =
+            this.processGeometry(mainstemCollection);
+
+        this.deps.stateService.setStatus('calculating');
+
+        const runSettings = await this.createRunSettings(
+            coordinatePath,
+            miniMapBounds,
+            riverFeatures
+        );
+
+        if (!runSettings) {
+            this.deps.notificationManager.show(
+                'An error occurred proccessing this River Run',
+                NOTIFICATION_TYPE.Error
+            );
+            this.reset();
+            return;
+        }
 
         this.saveRiverFeatures(riverFeatures);
-        this.deps.stateService.setRunSettings(settings);
+        this.deps.stateService.setRunSettings(runSettings);
 
         this.deps.stateService.setStatus('overview');
 

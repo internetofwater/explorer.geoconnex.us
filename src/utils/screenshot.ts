@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { LngLatLike, Map } from 'mapbox-gl';
+import { Map } from 'mapbox-gl';
 
 /**
  * Creates an image from the current state of the Mapbox map.
@@ -88,39 +88,6 @@ const createMapImage = <T extends boolean>(
 };
 
 /**
- * Duplicates a Mapbox map instance with a specified center and aspect ratio.
- *
- * @function
- * @param {Map} originalMap - The original Mapbox map instance.
- * @param {LngLatLike} center - The center coordinates for the new map.
- * @param {string} accessToken - The Mapbox access token.
- * @param {[number, number]} aspectRatio - The aspect ratio for the new map container.
- * @returns {Map} - The new Mapbox map instance.
- */
-const duplicateMapInstance = (
-    originalMap: Map,
-    center: LngLatLike,
-    accessToken: string,
-    aspectRatio: [number, number]
-): { map: Map; container: HTMLDivElement } => {
-    const container = document.createElement('div');
-    container.style.width = `${aspectRatio[0]}px`;
-    container.style.height = `${aspectRatio[1]}px`;
-    document.body.appendChild(container);
-    const newMap = new Map({
-        accessToken,
-        container,
-        center,
-        // This is odd
-        style: originalMap.getStyle() ?? undefined,
-        zoom: originalMap.getZoom(),
-        bearing: originalMap.getBearing(),
-        pitch: originalMap.getPitch(),
-    });
-    return { map: newMap, container };
-};
-
-/**
  * After the new map loads, create the map image and update the state of the calling component.
  *
  * @function
@@ -180,44 +147,4 @@ export const handleCreateMapImage = <T extends boolean>(
         updateMapImage,
         updateLoading
     );
-};
-
-/**
- * Clones the provided map instance and generates an image from it.
- *
- * @function
- * @param {Map} map - The original Mapbox map instance.
- * @param {LngLatLike} center - The center coordinates for the new map.
- * @param {string} accessToken - The Mapbox access token.
- * @param {boolean} cancel - A flag indicating the calling component has unmounted.
- * @param {Dispatch<SetStateAction<T | null>>} setMapImage - A state setter function for the map image.
- */
-export const handleCloneCreateMapImage = <T extends boolean>(
-    map: Map,
-    center: LngLatLike,
-    accessToken: string,
-    width: number,
-    height: number,
-    toBlob: T,
-    updateMapImage: (src: T extends true ? Blob | null : string) => void,
-    updateLoading: (loading: boolean) => void
-): void => {
-    const { map: newMap, container } = duplicateMapInstance(
-        map,
-        center,
-        accessToken,
-        [width, height]
-    );
-    // loadImages(newMap);
-    newMap.once('load', () => {
-        handleMapLoad(
-            newMap,
-            container,
-            width,
-            height,
-            toBlob,
-            updateMapImage,
-            updateLoading
-        );
-    });
 };
