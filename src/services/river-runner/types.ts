@@ -159,6 +159,7 @@ export type TRiverProperties = {
     feature_data_index: number;
     progress: number | null;
     name: string | null;
+    uri: string;
     distance_from_destination: number | null;
     stream_level: number | null;
     length_km?: number | null;

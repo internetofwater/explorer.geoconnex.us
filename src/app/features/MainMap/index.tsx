@@ -5,14 +5,11 @@ import {
     layerDefinitions,
     sourceConfigs,
     MAP_ID,
-    SubLayerId,
-    LayerId,
-    SourceId,
     BASEMAP,
     MAINSTEMS_SELECTED_COLOR,
     MAINSTEMS_SEARCH_COLOR,
-    REGISTERED_PREFIXES,
 } from '@/app/features/MainMap/config';
+import { SourceId, LayerId, SubLayerId } from '@/app/features/MainMap/consts';
 import { useMap } from '@/app/contexts/MapContexts';
 import { useDispatch, useSelector } from 'react-redux';
 import store, { AppDispatch } from '@/lib/state/store';
@@ -25,11 +22,11 @@ import {
 } from 'mapbox-gl';
 import {
     getFilteredDatasets,
-    MODE,
     setFilter,
     setLayerVisibility,
     setMapMoved,
 } from '@/lib/state/main/slice';
+import { MODE } from '@/lib/state/main/types';
 import { createSummaryPoints } from '@/app/features/MainMap/utils';
 import * as turf from '@turf/turf';
 import { MainstemData } from '@/app/types';
@@ -48,6 +45,7 @@ import {
     LARGE_MAINSTEM_VISIBLE_ZOOM,
     MAINSTEM_WIDTH_EXPRESSION,
     EXTENT,
+    REGISTERED_PREFIXES,
 } from '@/app/features/MainMap/consts';
 import { STATUS_TYPE } from '@/lib/state/river-runner/types';
 import { NOTIFICATION_TYPE } from '@/lib/state/notifications/types';

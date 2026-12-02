@@ -38,13 +38,9 @@ import { calculatePitch } from '@/services/river-runner/utils/calculatePitch';
 import { positionCamera } from '@/services/river-runner/utils/positionCamera';
 import { getDataBounds } from '@/services/river-runner/utils/getDataBounds';
 import { LOADING_TYPE } from '@/lib/state/loading/types';
-import { InitialState as TMainInitialState } from '@/lib/state/main/slice';
-import {
-    LayerId,
-    MAP_ID,
-    SourceId,
-    SubLayerId,
-} from '@/app/features/MainMap/config';
+import type { InitialState as TMainInitialState } from '@/lib/state/main/types';
+import { MAP_ID } from '@/app/features/MainMap/config';
+import { SourceId, LayerId, SubLayerId } from '@/app/features/MainMap/consts';
 import { SourceId as MiniMapSourceId } from '@/app/features/RiverRunner/MiniMap/config';
 import { BasemapId, BasemapStyles } from '@/app/components/Map/types';
 import { basemaps } from '@/app/components/Map/consts';
@@ -395,6 +391,7 @@ export class RiverRunnerService {
                 feature_data_index: r.feature_data_index,
                 progress: r.progress,
                 name: r.name,
+                uri: r.uri,
                 distance_from_destination: r.distance_from_destination,
                 stream_level: r.stream_level,
                 length_km: r.length_km,
@@ -731,7 +728,9 @@ export class RiverRunnerService {
             LOADING_TYPE.RiverRunnerInit
         );
 
-        const mainstemCollection = await this.getMainstems(e.lngLat);
+        const mainstemCollection = await this.manage(() =>
+            this.getMainstems(e.lngLat)
+        );
 
         if (!mainstemCollection || !mainstemCollection.features) {
             this.deps.notificationManager.show(

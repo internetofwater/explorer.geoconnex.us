@@ -6,6 +6,7 @@ import { MAP_ID } from '@/app/features/MainMap/config';
 import { TRunSettings } from '@/services/river-runner/types';
 import { Spinner } from '@/app/assets/Spinner';
 import Image from 'next/image';
+import { allLayerIds, SubLayerId } from '@/app/features/MainMap/consts';
 
 type Props = {
     accessToken: string;
@@ -31,7 +32,7 @@ export const Screenshot: React.FC<Props> = (props) => {
         }
 
         container.current = document.createElement('div');
-        container.current.style.width = `${DIMENSION}px`; // 250px at rem === 16px
+        container.current.style.width = `${DIMENSION}px`;
         container.current.style.height = `${DIMENSION}px`;
         document.body.appendChild(container.current);
         cloneMap.current = new Map({
@@ -59,6 +60,7 @@ export const Screenshot: React.FC<Props> = (props) => {
             cloneMap.current.setPitch(map.getPitch(), { animate: false });
         });
     }, [map]);
+
     useEffect(() => {
         if (
             !map ||
@@ -68,36 +70,107 @@ export const Screenshot: React.FC<Props> = (props) => {
         ) {
             setSrc('');
             setLoading(false);
-
             return;
         }
 
-        // TODO: determine disconnect with map events
-        setTimeout(() => {
-            cloneMap.current!.setStyle(map.getStyle() ?? null);
-            cloneMap.current!.fitBounds(runSettings.miniMapBounds!, {
-                animate: false,
-                padding: 20,
-                retainPadding: false,
-            });
+        let isMounted = true;
+        const generateScreenshot = () => {
+            if (
+                !cloneMap.current ||
+                !runSettings ||
+                !runSettings.miniMapBounds
+            ) {
+                if (isMounted) {
+                    setSrc('');
+                    setLoading(false);
+                }
 
-            cloneMap.current!.once('idle', () => {
+                return;
+            }
+
+            cloneMap.current.once('idle', () => {
                 handleCreateMapImage(
                     cloneMap.current!,
                     DIMENSION,
                     DIMENSION,
                     false,
-                    (src) => setSrc(src),
-                    (loading) => setLoading(loading)
+                    (src) => isMounted && setSrc(src),
+                    (loading) => isMounted && setLoading(loading)
                 );
             });
-        }, 300);
+
+            cloneMap.current.fitBounds(runSettings.miniMapBounds, {
+                animate: false,
+                padding: 10,
+                retainPadding: false,
+            });
+        };
+
+        cloneMap.current.once('styledata', () => {
+            // Ensure all layers are hidden
+            for (const layerId of allLayerIds) {
+                if (cloneMap.current!.getLayer(layerId)) {
+                    cloneMap.current!.setLayoutProperty(
+                        layerId,
+                        'visibility',
+                        'none'
+                    );
+                }
+            }
+
+            // Re-enable the flowline visual
+            cloneMap.current!.setLayoutProperty(
+                SubLayerId.RiverRunnerFlowlinesMain,
+                'visibility',
+                'visible'
+            );
+            cloneMap.current!.setLayoutProperty(
+                SubLayerId.RiverRunnerFlowlinesOutline,
+                'visibility',
+                'visible'
+            );
+            cloneMap.current!.setLayoutProperty(
+                SubLayerId.RiverRunnerFlowlinesHighlight,
+                'visibility',
+                'visible'
+            );
+            cloneMap.current!.setLayoutProperty(
+                SubLayerId.StateOutlines,
+                'visibility',
+                'visible'
+            );
+
+            //
+            cloneMap.current!.setPaintProperty(
+                SubLayerId.RiverRunnerFlowlinesMain,
+                'line-width',
+                6
+            );
+            cloneMap.current!.setPaintProperty(
+                SubLayerId.RiverRunnerFlowlinesOutline,
+                'line-width',
+                10
+            );
+            cloneMap.current!.setPaintProperty(
+                SubLayerId.RiverRunnerFlowlinesHighlight,
+                'line-width',
+                4
+            );
+        });
+        cloneMap.current.setStyle(map.getStyle() ?? null);
+
+        if (map.isStyleLoaded()) {
+            generateScreenshot();
+        } else {
+            map.once('styledata', () => {
+                generateScreenshot();
+            });
+        }
 
         return () => {
-            // isMounted = false;
-            // clearTimeout(id);
+            isMounted = false;
         };
-    }, [runSettings?.miniMapBounds]);
+    }, [cloneMap.current, runSettings?.miniMapBounds]);
 
     return (
         <div

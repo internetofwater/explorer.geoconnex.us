@@ -8,7 +8,8 @@ import { Typography } from '@/app/components/common/Typography';
 import { FancyList } from '@/app/components/FancyList';
 import { useLoading } from '@/app/hooks/useLoading';
 import { useAppDispatch, useAppSelector } from '@/lib/state/hooks';
-import { EOverlay, setDatasets } from '@/lib/state/main/slice';
+import { setDatasets } from '@/lib/state/main/slice';
+import { EOverlay } from '@/lib/state/main/types';
 import { setSelected, setTarget } from '@/lib/state/mainstem/slice';
 import { TMainstemRequest } from '@/lib/state/mainstem/types';
 import { getDefaultGeojson } from '@/lib/state/utils';
@@ -139,7 +140,7 @@ const Mainstem: React.FC = () => {
                 <Button
                     title={`Open dataset retrieval menu for: ${name}`}
                     onClick={handleClick}
-                    disabled={overlay === EOverlay.Mainstem}
+                    disabled={overlay !== null && overlay === EOverlay.Mainstem}
                     className="flex flex-row justify-between items-center gap-2 ml-auto text-white"
                 >
                     Update <OpenIcon className="w-5 h-5" />

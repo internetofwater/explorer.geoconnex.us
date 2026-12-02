@@ -5,7 +5,7 @@ import { TRunSettings } from '@/services/river-runner/types';
 import { Screenshot } from '@/app/features/RiverRunner/Transition/Screenshot';
 import { checkRunSettings } from '@/app/features/RiverRunner/Transition/utils';
 import { Title } from '@/app/features/SidePanel/Title';
-import { MODE } from '@/lib/state/main/slice';
+import { MODE } from '@/lib/state/main/types';
 import { useAppSelector } from '@/lib/state/hooks';
 import { Typography } from '@/app/components/common/Typography';
 import CloseButton from '@/app/components/common/CloseButton';
@@ -60,7 +60,14 @@ export const RunCurationCard: React.FC<Props> = (props) => {
                                     key={`river-feature-${r.name}`}
                                     className="list-disc break-words whitespace-normal"
                                 >
-                                    {r.name}
+                                    <a href={r.uri} target="_blank">
+                                        {r.name}{' '}
+                                        {typeof r.length_km === 'number'
+                                            ? `(${formatNumber(r.length_km, {
+                                                  maximumFractionDigits: 1,
+                                              })} km)`
+                                            : ''}
+                                    </a>
                                 </li>
                             ))}
                         </ul>

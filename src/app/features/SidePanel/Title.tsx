@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import { Typography } from '@/app/components/common/Typography';
-import { MODE, TMode } from '@/lib/state/main/slice';
+import { MODE, TMode } from '@/lib/state/main/types';
 
 type Props = {
     mode: TMode;

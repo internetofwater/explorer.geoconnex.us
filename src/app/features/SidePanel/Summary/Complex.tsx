@@ -1,5 +1,5 @@
 import { Typography } from '@/app/components/common/Typography';
-import type { Summary } from '@/lib/state/main/slice';
+import type { Summary } from '@/lib/state/main/types';
 import { SummarySection } from '@/app/features/SidePanel/Summary/Section';
 import { Spinner } from '@/app/assets/Spinner';
 import { useLoading } from '@/app/hooks/useLoading';

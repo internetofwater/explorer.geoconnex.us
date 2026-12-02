@@ -76,6 +76,7 @@ export const getFeatureGroups = (
                 feature_data_index: -1,
                 progress: null,
                 name: null,
+                uri: '',
                 distance_from_destination: null,
                 index: i,
                 stream_level: null,
@@ -97,6 +98,7 @@ export const getFeatureGroups = (
                 feature.properties.name_at_outlet.length > 0
                     ? feature.properties.name_at_outlet
                     : `URI: ${feature.properties.id}`,
+            uri: feature.properties.uri,
             distance_from_destination:
                 feature.properties.lengthkm === -9999
                     ? 0

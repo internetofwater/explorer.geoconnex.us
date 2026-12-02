@@ -13,13 +13,11 @@ import {
     setStop,
 } from '@/lib/state/river-runner/slice';
 import { TInitialState, TRunHistory } from '@/lib/state/river-runner/types';
-import {
-    setSelectedBasemap,
-    InitialState as TMainInitialState,
-} from '@/lib/state/main/slice';
+import { setSelectedBasemap } from '@/lib/state/main/slice';
+import type { InitialState as TMainInitialState } from '@/lib/state/main/types';
 import { setLayerVisibility } from '@/lib/state/main/slice';
 import { BasemapStyles } from '@/app/components/Map/types';
-import { TRunSettings } from './types';
+import { TRunSettings } from '@/services/river-runner/types';
 
 export class RiverRunnerStateService {
     private store: Store;

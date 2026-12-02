@@ -1,5 +1,6 @@
 import { useAppDispatch, useAppSelector } from '@/lib/state/hooks';
-import { MODE, setMode } from '@/lib/state/main/slice';
+import { setMode } from '@/lib/state/main/slice';
+import { MODE } from '@/lib/state/main/types';
 
 export const useMode = () => {
     const mode = useAppSelector((s) => s.main.mode);
