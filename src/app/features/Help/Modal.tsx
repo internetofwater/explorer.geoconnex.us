@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import Modal from '@/app/components/common/Modal';
 import { Typography } from '@/app/components/common/Typography';
-import { MODE, setShowHelp } from '@/lib/state/main/slice';
+import { setShowHelp } from '@/lib/state/main/slice';
+import { MODE } from '@/lib/state/main/types';
 import Button from '@/app/components/common/Button';
 import {
     MAINSTEMS_HELP_CONTENT,

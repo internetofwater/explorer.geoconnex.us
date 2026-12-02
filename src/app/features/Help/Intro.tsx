@@ -5,7 +5,7 @@ import {
     RIVER_RUNNER_INTRO_CONTENT,
 } from '@/app/features/Help/consts';
 import { useAppSelector } from '@/lib/state/hooks';
-import { MODE } from '@/lib/state/main/slice';
+import { MODE } from '@/lib/state/main/types';
 
 export const Intro: React.FC = () => {
     const mode = useAppSelector((s) => s.main.mode);
