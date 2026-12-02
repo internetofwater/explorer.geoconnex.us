@@ -47,25 +47,6 @@ const createMapImage = <T extends boolean>(
                     context.drawImage(mapboxLogo, 0 + 20, height - 45, 133, 30);
                 }
 
-                // context.globalAlpha = 0.85; // 85% opacity
-                // if (cgsLogo) {
-                //     context.drawImage(
-                //         cgsLogo,
-                //         width - 200,
-                //         height - 50,
-                //         181.2,
-                //         40
-                //     );
-                // }
-
-                // context.globalAlpha = 0.8;
-                // context.fillStyle = '#000';
-                // context.shadowColor = 'rgba(255,255,255,0.9)';
-                // context.shadowBlur = 4;
-                // context.font = '12px sans-serif';
-                // context.textAlign = 'right';
-                // context.textBaseline = 'top';
-                // context.fillText('© Mapbox, © OpenStreetMap', width - 10, 10);
                 context.restore();
 
                 if (toBlob) {

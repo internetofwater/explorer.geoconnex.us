@@ -18,8 +18,6 @@ import { basemaps } from '@/app/components/Map/consts';
 import { huc02Centers } from '@/data/huc02Centers';
 import { getLineTracingEvent } from '@/app/features/MainMap/utils';
 import { Root } from 'react-dom/client';
-// import store from '@/lib/state/store';
-// import { MODE } from '@/lib/state/main/slice';
 import {
     CLUSTER_TRANSITION_ZOOM,
     HUC_FILTER_EXPRESSION,
