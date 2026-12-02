@@ -1,3 +1,4 @@
+import DataSearchIcon from '@/app/assets/icons/DataSearch';
 import HelpIcon from '@/app/assets/icons/Help';
 import { ReactNode } from 'react';
 
@@ -117,7 +118,7 @@ export const HELP_CONTENT = {
     },
 } satisfies Record<string, THelpSection>;
 
-export const INTRO_CONTENT = {
+export const MAINTEMS_INTRO_CONTENT = {
     getStarted: {
         title: HELP_CONTENT['getStarted']['title'],
         items: [
@@ -137,6 +138,56 @@ export const INTRO_CONTENT = {
                     <HelpIcon />
                 </span>{' '}
                 icon to find more information.
+            </>
+        ),
+    },
+    questions: HELP_CONTENT['questions'],
+} satisfies Record<string, THelpSection>;
+
+export const RIVER_RUNNER_INTRO_CONTENT = {
+    whatIsThis: {
+        title: 'What is this?',
+        items: [
+            <>
+                River Runner simulates the path a raindrop would follow from
+                where it fell to its ultimate destination.
+            </>,
+        ],
+    },
+    getStarted: {
+        title: HELP_CONTENT['getStarted']['title'],
+        items: [
+            <>
+                Click anywhere within the contiguous United States to start the
+                River Run experience.
+            </>,
+            <>
+                Before you begin, you'll be able to see an overview of the route
+                and all the mainstems you'll travel along.
+            </>,
+        ],
+    },
+    needHelp: {
+        title: 'Need Help?',
+        content: (
+            <>
+                Click on the{' '}
+                <span className="inline-block w-6 h-auto -mb-1.5">
+                    <HelpIcon />
+                </span>{' '}
+                icon to find more information.
+            </>
+        ),
+    },
+    oldExplorer: {
+        title: 'Looking for the original Explorer?',
+        content: (
+            <>
+                Click on the{' '}
+                <span className="inline-block w-8 h-8 bg-tertiary rounded-md shadow-md -mb-2 p-[0.35rem] mx-1">
+                    <DataSearchIcon />
+                </span>{' '}
+                button to switch back to the classic Mainstem Explorer.
             </>
         ),
     },
