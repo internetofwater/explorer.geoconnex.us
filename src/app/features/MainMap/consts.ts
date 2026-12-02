@@ -189,3 +189,52 @@ export const MAX_BOUNDS: LngLatBoundsLike = [
     [-152.6452743774137, 10.69262992896131], // SW
     [-58.45279289234608, 59.31949812711758], // NE
 ];
+
+export const APPLICATION_PREFIX = 'expl-application';
+
+export const REGISTERED_PREFIXES = [APPLICATION_PREFIX] as const;
+
+export enum SourceId {
+    Mainstems = `${APPLICATION_PREFIX}-mainstems_v3`,
+    MajorRivers = `${APPLICATION_PREFIX}-major-rivers-source`,
+    HUC2Boundaries = `${APPLICATION_PREFIX}-hu02`,
+    States = `${APPLICATION_PREFIX}-states`,
+    AssociatedData = `${APPLICATION_PREFIX}-associated-data-source`,
+    HUC2GeoJSON = `${APPLICATION_PREFIX}-huc-02-geojson`,
+    SummaryPoints = `${APPLICATION_PREFIX}-summary-points`,
+    GeocoderResult = `${APPLICATION_PREFIX}-geocoder-result-source`,
+    RiverRunnerFlowlines = `${APPLICATION_PREFIX}-river-runner-flowlines-source`,
+}
+
+export enum LayerId {
+    Mainstems = `${APPLICATION_PREFIX}-mainstems-layer`,
+    HUC2Boundaries = `${APPLICATION_PREFIX}-huc-2-boundaries`,
+    MajorRivers = `${APPLICATION_PREFIX}-major-rivers`,
+    AssociatedData = `${APPLICATION_PREFIX}-associated-data`,
+    SummaryPoints = `${APPLICATION_PREFIX}-summary-points`,
+    States = `${APPLICATION_PREFIX}-states-layer`,
+    MainstemsHighlight = `${APPLICATION_PREFIX}-mainstems-highlight`,
+    GeocoderResultLine = `${APPLICATION_PREFIX}-geocoder-result-line`,
+    GeocoderResultCircle = `${APPLICATION_PREFIX}-geocoder-result-circle`,
+    RiverRunnerFlowlines = `${APPLICATION_PREFIX}-river-runner-flowlines`,
+}
+
+export enum SubLayerId {
+    MainstemsGhost = LayerId.Mainstems + GHOST_SUFFIX,
+    HUC2BoundaryLabels = `${APPLICATION_PREFIX}-huc-2-boundaries-labels`,
+    HUC2BoundaryFill = `${APPLICATION_PREFIX}-huc-2-boundaries-Fill`,
+    AssociatedDataClusters = `${APPLICATION_PREFIX}-associated-data-clusters`,
+    AssociatedDataClusterCount = `${APPLICATION_PREFIX}-associated-data-cluster-count`,
+    AssociatedDataUnclustered = `${APPLICATION_PREFIX}-associated-data-unclustered-point`,
+    SummaryPointsSiteName = `${APPLICATION_PREFIX}-summary-points-site-name`,
+    SummaryPointsTotal = `${APPLICATION_PREFIX}-summary-points-site-total`,
+    StateOutlines = `${APPLICATION_PREFIX}-states-outline`, // This layer is used as a reference in the river runner screenshot map
+    RiverRunnerFlowlinesMain = `${APPLICATION_PREFIX}-river-runner-flowlines-main`,
+    RiverRunnerFlowlinesOutline = `${APPLICATION_PREFIX}-river-runner-flowlines-outline`,
+    RiverRunnerFlowlinesHighlight = `${APPLICATION_PREFIX}-river-runner-flowlines-highlight`,
+}
+
+export const allLayerIds = [
+    ...Object.values(LayerId),
+    ...Object.values(SubLayerId),
+];

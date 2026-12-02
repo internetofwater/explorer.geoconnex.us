@@ -2,10 +2,8 @@ import { useCallback, useEffect, useState, useRef } from 'react';
 import { useDispatch } from 'react-redux';
 import debounce from 'lodash.debounce';
 import { Typography } from '@/app/components/common/Typography';
-import {
-    setHoverId,
-    MainstemMetrics as SummaryObject,
-} from '@/lib/state/main/slice';
+import { setHoverId } from '@/lib/state/main/slice';
+import { MainstemMetrics as SummaryObject } from '@/lib/state/main/types';
 import { MainstemData } from '@/app/types';
 import { AppDispatch } from '@/lib/state/store';
 import { SimpleSummary } from '@/app/features/SidePanel/Summary/Simple';

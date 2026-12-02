@@ -1,12 +1,4 @@
-import {
-    TFlowRateResponseRaw,
-    TNLDIFeature,
-    TNLDIFeatureCollection,
-    TReverseGeocodeFeatureCollection,
-    TStoppingFeatureCollection,
-    TStoppingFeatureProperties,
-    TVAAResponse,
-} from '@/services/river-runner/types';
+import { TReverseGeocodeFeatureCollection } from '@/services/river-runner/types';
 import { TSuperFetchArgs } from '@/utils/superFetch/types';
 import { superFetch } from '@/utils/superFetch';
 import { LngLat } from 'mapbox-gl';
@@ -14,17 +6,7 @@ import { RiverRunnerStateService } from '@/services/river-runner/river-runner.st
 import NotificationManager from '@/managers/notification.manager';
 import LoadingManager from '@/managers/loading.manager';
 import { NOTIFICATION_TYPE } from '@/lib/state/notifications/types';
-import { round } from '@/services/river-runner/utils/round';
-import type { Topology, GeometryCollection } from 'topojson-specification';
-import * as topojson from 'topojson-client';
-import {
-    Feature,
-    FeatureCollection,
-    LineString,
-    MultiPolygon,
-    Point,
-    Polygon,
-} from 'geojson';
+import { Feature, FeatureCollection, LineString, Point } from 'geojson';
 import { bbox, buffer, point } from '@turf/turf';
 import { MainstemData } from '@/app/types';
 
@@ -116,53 +98,6 @@ export class RiverRunnerDataService {
         });
     }
 
-    async findClosestFeature(
-        coords: LngLat,
-        signal?: AbortSignal
-    ): Promise<TNLDIFeature | undefined> {
-        const limit = 5;
-
-        const { lng, lat } = round({ lng: coords.lng, lat: coords.lat }, limit);
-
-        const url = new URL(
-            'https://api.water.usgs.gov/nldi/linked-data/comid/position'
-        );
-        const params = new URLSearchParams({
-            coords: `POINT(${lng} ${lat})`,
-        });
-        url.search = params.toString();
-
-        let feature;
-        for (let i = 0; i < limit; i++) {
-            feature = await this.fetch({
-                url: url.toString(),
-                init: {
-                    signal,
-                },
-                parse: async (r) => {
-                    const result = (await r.json()) as TNLDIFeatureCollection;
-                    return result.features[0];
-                },
-                getKey: () => `find-closest-feature-${params.toString()}`,
-            });
-
-            // Update the coordinates to be more rounded
-            const { lng, lat } = round(
-                { lng: coords.lng, lat: coords.lat },
-                limit - (i + 1)
-            );
-            params.set('coords', `POINT(${lng} ${lat})`);
-            url.search = params.toString();
-
-            // We found a feature, return early
-            if (feature) {
-                break;
-            }
-        }
-
-        return feature;
-    }
-
     async getNearestMainstem(
         coords: LngLat,
         signal?: AbortSignal
@@ -173,8 +108,6 @@ export class RiverRunnerDataService {
             return;
         }
 
-        const limit = 15;
-
         let pointCoords = bbox(bufferedPoint).join(',');
         const url = new URL(
             'https://reference.geoconnex.us/collections/mainstems_v3/items'
@@ -184,8 +117,10 @@ export class RiverRunnerDataService {
         });
         url.search = params.toString();
 
+        const radii = [1, 5, 10, 15];
+
         let featureCollection;
-        for (let i = 0; i < limit; i += 5) {
+        for (const radius of radii) {
             featureCollection = await this.fetch({
                 url: url.toString(),
                 init: {
@@ -201,7 +136,7 @@ export class RiverRunnerDataService {
                     `nearest-mainstem-${pointCoords.split(',').join('-')}`,
             });
 
-            bufferedPoint = buffer(point([coords.lng, coords.lat]), limit);
+            bufferedPoint = buffer(point([coords.lng, coords.lat]), radius);
 
             if (!bufferedPoint) {
                 throw new Error(
@@ -238,127 +173,6 @@ export class RiverRunnerDataService {
                 return (await r.json()) as Feature<LineString, MainstemData>;
             },
             getKey: () => `downstream-mainstem-${url.toString()}`,
-        });
-    }
-
-    async getSiteData(baseURL: string, siteType: string, signal?: AbortSignal) {
-        // Note: this is the downstream main of this mainstem, it is one of the results returned
-        // by fetching the 'navigation link'
-        const url = new URL(`${baseURL}/DM/${siteType}`);
-
-        url.search = new URLSearchParams({
-            distance: '6000',
-        }).toString();
-
-        return await this.fetch({
-            url: url.toString(),
-            init: {
-                signal,
-            },
-            parse: async (r) => {
-                return (await r.json()) as unknown; //TODO
-            },
-            getKey: () => `site-data-${baseURL}-${siteType}`,
-        });
-    }
-
-    async getFeatureVAA(
-        comid: number,
-        signal?: AbortSignal
-    ): Promise<TVAAResponse | undefined> {
-        const url = new URL(
-            `https://river-runner-20db3-default-rtdb.firebaseio.com/${comid}.json`
-        );
-
-        return await this.fetch({
-            url: url.toString(),
-            init: {
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                signal,
-            },
-            parse: async (r) => {
-                return (await r.json()) as TVAAResponse;
-            },
-            getKey: () => `feature-vaa-${comid}`,
-        });
-    }
-
-    async getFeatureFlowRate(
-        comid: number,
-        signal?: AbortSignal
-    ): Promise<TFlowRateResponseRaw | undefined> {
-        const url = new URL(
-            `https://river-runner-flowrates.firebaseio.com/${comid}.json`
-        );
-
-        return await this.fetch({
-            url: url.toString(),
-            init: {
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                signal,
-            },
-            parse: async (r) => {
-                return (await r.json()) as TFlowRateResponseRaw;
-            },
-            getKey: () => `feature-flow-rate-${comid}`,
-        });
-    }
-
-    async getUSStates(
-        signal?: AbortSignal
-    ): Promise<
-        FeatureCollection<Polygon | MultiPolygon, { name: string }> | undefined
-    > {
-        return await this.fetch({
-            url: '/data/us_states.json',
-            init: {
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                signal,
-            },
-            parse: async (r) => {
-                const data = (await r.json()) as Topology<{
-                    states: GeometryCollection<{ name: string }>;
-                    nation: GeometryCollection;
-                }>;
-
-                return topojson.feature<{ name: string }>(
-                    data,
-                    data.objects.states
-                ) as FeatureCollection<
-                    Polygon | MultiPolygon,
-                    { name: string }
-                >;
-            },
-        });
-    }
-
-    async getStoppingFeatures(
-        signal?: AbortSignal
-    ): Promise<TStoppingFeatureCollection | undefined> {
-        return await this.fetch({
-            url: '/data/stopping_features.json',
-            init: {
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                signal,
-            },
-            parse: async (r) => {
-                const data = (await r.json()) as Topology<{
-                    stopping_features: GeometryCollection<TStoppingFeatureProperties>;
-                }>;
-
-                return topojson.feature<TStoppingFeatureProperties>(
-                    data,
-                    data.objects.stopping_features
-                ) as TStoppingFeatureCollection;
-            },
         });
     }
 

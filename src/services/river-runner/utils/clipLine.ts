@@ -13,5 +13,5 @@ export const clipLine = (
 
     const clipped = lineSlice(snappedPoint, downstreamEnd, cleanF);
 
-    return clipped;
+    return cleanCoords(clipped) as Feature<LineString>;
 };

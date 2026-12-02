@@ -3,6 +3,7 @@ import {
     TRiverStoreProperties,
     TRunSettings,
 } from '@/services/river-runner/types';
+import { Position } from 'geojson';
 import { LngLatBoundsLike } from 'mapbox-gl';
 
 export const STATUS_TYPE = {
@@ -31,7 +32,7 @@ export const SCALE_TYPE = {
 
 export type TScaleType = (typeof SCALE_TYPE)[keyof typeof SCALE_TYPE];
 
-type TScale = {
+export type TScale = {
     type: TScaleType;
     coordinates: LngLatBoundsLike; // TODO: confirm correct type
 };
@@ -39,6 +40,11 @@ type TScale = {
 type TSegment = {
     stop: string | null; // This is the feature name that we are working towards
     start: string | null; // This is the placename that we are starting from, result of mapbox reverse geocoding
+};
+
+export type TRunHistory = {
+    coordinates: Position;
+    mainstem: string;
 };
 
 // SL: Zoom level won't be adjustable on mobile, but it will be set slightly higher to avoid jiterriness
@@ -62,11 +68,12 @@ export type TInitialState = {
     flags: TFlags;
     segment: TSegment;
     scale: TScale | null; // The current view in the minimap
-    runs: TRunSettings[]; // This will be a simplified history of any runs already taken, TODO
+    history: TRunHistory[]; // This will be a simplified history of any runs already taken, TODO
     featureIndex: number; // What feature are we actively viewing
     phaseJump: number | null; // Allow users to jump ahead in the viewing
     riverFeatures: TRiverStoreProperties[]; // Meta information that provides the stages of the run
     frameSettings: TFrameSettings | null;
+    runSettings: TRunSettings | null;
     driver: TDriver;
 };
 
@@ -82,10 +89,11 @@ export const initialState: TInitialState = {
         start: null,
     },
     scale: null,
-    runs: [],
+    history: [],
     featureIndex: -1,
     phaseJump: null,
     riverFeatures: [],
     frameSettings: null,
+    runSettings: null,
     driver: DEFAULT_DRIVER,
 };

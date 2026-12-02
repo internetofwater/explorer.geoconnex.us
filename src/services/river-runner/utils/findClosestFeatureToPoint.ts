@@ -11,6 +11,10 @@ export const findClosestFeatureToPoint = <V extends GeoJsonProperties>(
     position: Position,
     featureCollection: FeatureCollection<LineString, V>
 ): Feature<LineString, V> | undefined => {
+    if (featureCollection.features.length === 1) {
+        return featureCollection.features[0];
+    }
+
     const pos = point(position);
 
     let closestFeature: Feature<LineString, V> | undefined;

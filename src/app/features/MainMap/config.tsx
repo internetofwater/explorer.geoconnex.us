@@ -18,11 +18,8 @@ import { basemaps } from '@/app/components/Map/consts';
 import { huc02Centers } from '@/data/huc02Centers';
 import { getLineTracingEvent } from '@/app/features/MainMap/utils';
 import { Root } from 'react-dom/client';
-// import store from '@/lib/state/store';
-// import { MODE } from '@/lib/state/main/slice';
 import {
     CLUSTER_TRANSITION_ZOOM,
-    GHOST_SUFFIX,
     HUC_FILTER_EXPRESSION,
     MAINSTEM_COLOR_EXPRESSION,
     MAINSTEM_DRAINAGE_PROPERTY,
@@ -30,60 +27,17 @@ import {
     MAINSTEM_GHOST_WIDTH_EXPRESSION,
     LARGE_MAINSTEM_VISIBLE_ZOOM,
     MAINSTEM_WIDTH_EXPRESSION,
+    SourceId,
+    LayerId,
+    SubLayerId,
 } from '@/app/features/MainMap/consts';
 import { getDefaultGeojson } from '@/lib/state/utils';
+import store from '@/lib/state/store';
+import { MODE } from '@/lib/state/main/types';
 
 export const MAP_ID = 'main';
 
 export const BASEMAP = basemaps[BasemapId.Dark];
-
-const APPLICATION_PREFIX = 'expl-application';
-
-export const REGISTERED_PREFIXES = [APPLICATION_PREFIX] as const;
-
-export enum SourceId {
-    Mainstems = `${APPLICATION_PREFIX}-mainstems_v3`,
-    MajorRivers = `${APPLICATION_PREFIX}-major-rivers-source`,
-    HUC2Boundaries = `${APPLICATION_PREFIX}-hu02`,
-    States = `${APPLICATION_PREFIX}-states`,
-    AssociatedData = `${APPLICATION_PREFIX}-associated-data-source`,
-    HUC2GeoJSON = `${APPLICATION_PREFIX}-huc-02-geojson`,
-    SummaryPoints = `${APPLICATION_PREFIX}-summary-points`,
-    GeocoderResult = `${APPLICATION_PREFIX}-geocoder-result-source`,
-    RiverRunnerFlowlines = `${APPLICATION_PREFIX}-river-runner-flowlines-source`,
-}
-
-export enum LayerId {
-    Mainstems = `${APPLICATION_PREFIX}-mainstems-layer`,
-    HUC2Boundaries = `${APPLICATION_PREFIX}-huc-2-boundaries`,
-    MajorRivers = `${APPLICATION_PREFIX}-major-rivers`,
-    AssociatedData = `${APPLICATION_PREFIX}-associated-data`,
-    SummaryPoints = `${APPLICATION_PREFIX}-summary-points`,
-    States = `${APPLICATION_PREFIX}-states-layer`,
-    MainstemsHighlight = `${APPLICATION_PREFIX}-mainstems-highlight`,
-    GeocoderResultLine = `${APPLICATION_PREFIX}-geocoder-result-line`,
-    GeocoderResultCircle = `${APPLICATION_PREFIX}-geocoder-result-circle`,
-    RiverRunnerFlowlines = `${APPLICATION_PREFIX}-river-runner-flowlines`,
-}
-
-export enum SubLayerId {
-    MainstemsGhost = LayerId.Mainstems + GHOST_SUFFIX,
-    HUC2BoundaryLabels = `${APPLICATION_PREFIX}-huc-2-boundaries-labels`,
-    HUC2BoundaryFill = `${APPLICATION_PREFIX}-huc-2-boundaries-Fill`,
-    AssociatedDataClusters = `${APPLICATION_PREFIX}-associated-data-clusters`,
-    AssociatedDataClusterCount = `${APPLICATION_PREFIX}-associated-data-cluster-count`,
-    AssociatedDataUnclustered = `${APPLICATION_PREFIX}-associated-data-unclustered-point`,
-    SummaryPointsSiteName = `${APPLICATION_PREFIX}-summary-points-site-name`,
-    SummaryPointsTotal = `${APPLICATION_PREFIX}-summary-points-site-total`,
-    RiverRunnerFlowlinesMain = `${APPLICATION_PREFIX}-river-runner-flowlines-main`,
-    RiverRunnerFlowlinesOutline = `${APPLICATION_PREFIX}-river-runner-flowlines-outline`,
-    RiverRunnerFlowlinesHighlight = `${APPLICATION_PREFIX}-river-runner-flowlines-highlight`,
-}
-
-export const allLayerIds = [
-    ...Object.values(LayerId),
-    ...Object.values(SubLayerId),
-];
 
 /**********************************************************************
  * Define the various datasources this map will use
@@ -251,6 +205,8 @@ export const getLayerColor = (
         case LayerId.MajorRivers:
             return '#536663';
         case LayerId.HUC2Boundaries:
+            return '#FFF';
+        case SubLayerId.StateOutlines:
             return '#FFF';
         case LayerId.AssociatedData:
             return ''; // Special case, no parent layer def
@@ -689,12 +645,29 @@ export const getLayerConfig = (
                 id: LayerId.States,
                 type: LayerType.Fill,
                 source: SourceId.States,
-                'source-layer': SourceId.States,
+                'source-layer': 'states',
                 layout: {
                     visibility: 'none',
                 },
                 paint: {
                     'fill-opacity': 0,
+                },
+            };
+        case SubLayerId.StateOutlines:
+            return {
+                id: SubLayerId.StateOutlines,
+                type: LayerType.Line,
+                source: SourceId.States,
+                'source-layer': 'states',
+                layout: {
+                    'line-cap': 'round',
+                    'line-join': 'round',
+                    visibility: 'none',
+                },
+                paint: {
+                    'line-opacity': 1,
+                    'line-color': getLayerColor(SubLayerId.StateOutlines),
+                    'line-width': 1.5,
                 },
             };
         default:
@@ -717,10 +690,18 @@ export const getLayerHoverFunction = (
     ) => {
         switch (id) {
             case SubLayerId.MainstemsGhost:
-                return (e) =>
+                return (e) => {
+                    if (store.getState().main.mode === MODE.RiverRunner) {
+                        return;
+                    }
                     getLineTracingEvent(e, map, hoverPopup, LayerId.Mainstems);
+                };
             case LayerId.Mainstems:
                 return (e) => {
+                    if (store.getState().main.mode === MODE.RiverRunner) {
+                        return;
+                    }
+
                     if (!hoverOnCluster) {
                         const zoom = map.getZoom();
                         if (zoom > LARGE_MAINSTEM_VISIBLE_ZOOM) {
@@ -743,11 +724,19 @@ export const getLayerHoverFunction = (
 
             case SubLayerId.AssociatedDataClusters:
                 return () => {
+                    if (store.getState().main.mode === MODE.RiverRunner) {
+                        return;
+                    }
+
                     hoverOnCluster = true;
                     map.getCanvas().style.cursor = 'pointer';
                 };
             case SubLayerId.HUC2BoundaryFill:
                 return (e) => {
+                    if (store.getState().main.mode === MODE.RiverRunner) {
+                        return;
+                    }
+
                     const zoom = map.getZoom();
                     if (zoom < LARGE_MAINSTEM_VISIBLE_ZOOM) {
                         map.getCanvas().style.cursor = 'pointer';
@@ -804,11 +793,19 @@ export const getLayerCustomHoverExitFunction = (
         switch (id) {
             case SubLayerId.AssociatedDataClusters:
                 return () => {
+                    if (store.getState().main.mode === MODE.RiverRunner) {
+                        return;
+                    }
+
                     hoverOnCluster = false;
                     map.getCanvas().style.cursor = '';
                 };
             case LayerId.Mainstems:
                 return () => {
+                    if (store.getState().main.mode === MODE.RiverRunner) {
+                        return;
+                    }
+
                     const zoom = map.getZoom();
                     if (zoom > LARGE_MAINSTEM_VISIBLE_ZOOM) {
                         map.getCanvas().style.cursor = '';
@@ -817,6 +814,10 @@ export const getLayerCustomHoverExitFunction = (
                 };
             case SubLayerId.HUC2BoundaryFill:
                 return () => {
+                    if (store.getState().main.mode === MODE.RiverRunner) {
+                        return;
+                    }
+
                     map.getCanvas().style.cursor = '';
                     map.setPaintProperty(
                         SubLayerId.HUC2BoundaryLabels,
@@ -863,11 +864,19 @@ export const getLayerMouseMoveFunction = (
         switch (id) {
             case SubLayerId.AssociatedDataClusters:
                 return () => {
+                    if (store.getState().main.mode === MODE.RiverRunner) {
+                        return;
+                    }
+
                     hoverOnCluster = true;
                     map.getCanvas().style.cursor = 'pointer';
                 };
             case SubLayerId.HUC2BoundaryFill:
                 return (e) => {
+                    if (store.getState().main.mode === MODE.RiverRunner) {
+                        return;
+                    }
+
                     const zoom = map.getZoom();
                     if (zoom < LARGE_MAINSTEM_VISIBLE_ZOOM) {
                         const feature = e.features?.[0] as
@@ -921,9 +930,9 @@ export const getLayerClickFunction = (
         switch (id) {
             case SubLayerId.AssociatedDataClusters:
                 return (e) => {
-                    // if (store.getState().main.mode === MODE.RiverRunner) {
-                    //     return;
-                    // }
+                    if (store.getState().main.mode === MODE.RiverRunner) {
+                        return;
+                    }
 
                     const features = map.queryRenderedFeatures(e.point, {
                         layers: [SubLayerId.AssociatedDataClusters],
@@ -1141,6 +1150,14 @@ export const layerDefinitions: MainLayerDefinition[] = [
         controllable: false,
         legend: false,
         config: getLayerConfig(LayerId.States),
+        subLayers: [
+            {
+                id: SubLayerId.StateOutlines,
+                controllable: false,
+                legend: false,
+                config: getLayerConfig(SubLayerId.StateOutlines),
+            },
+        ],
     },
     {
         id: LayerId.RiverRunnerFlowlines,

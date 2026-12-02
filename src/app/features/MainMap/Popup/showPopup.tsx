@@ -7,7 +7,7 @@ import { Map, MapMouseEvent, Popup as PopupType } from 'mapbox-gl';
 import { Root } from 'react-dom/client';
 import { MainstemData } from '@/app/types';
 import Popup from '@/app/features/MainMap/Popup';
-import { LOCATION_IDENTIFIER } from '../consts';
+import { LOCATION_IDENTIFIER } from '@/app/features/MainMap/consts';
 
 export const showPopup = (
     map: Map,
