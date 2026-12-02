@@ -21,7 +21,7 @@ export const Screenshot: React.FC<Props> = (props) => {
     const [src, setSrc] = useState<string>('');
     const [loading, setLoading] = useState<boolean>(false);
 
-    const cloneMap = useRef<Map>(null);
+    const screenshotMap = useRef<Map>(null);
     const container = useRef<HTMLDivElement>(null);
 
     const { map } = useMap(MAP_ID);
@@ -35,7 +35,7 @@ export const Screenshot: React.FC<Props> = (props) => {
         container.current.style.width = `${DIMENSION}px`;
         container.current.style.height = `${DIMENSION}px`;
         document.body.appendChild(container.current);
-        cloneMap.current = new Map({
+        screenshotMap.current = new Map({
             accessToken: accessToken,
             container: container.current,
             center: map.getCenter(),
@@ -44,27 +44,12 @@ export const Screenshot: React.FC<Props> = (props) => {
             bearing: map.getBearing(),
             pitch: map.getPitch(),
         });
-
-        // loadImages(cloneMap.current);
-        cloneMap.current.once('load', () => {
-            if (!container.current || !cloneMap.current) {
-                return;
-            }
-
-            cloneMap.current.resize();
-
-            cloneMap.current.setStyle(map.getStyle() ?? null);
-            cloneMap.current.setCenter(map.getCenter(), { animate: false });
-            cloneMap.current.setZoom(map.getZoom(), { animate: false });
-            cloneMap.current.setBearing(map.getBearing(), { animate: false });
-            cloneMap.current.setPitch(map.getPitch(), { animate: false });
-        });
     }, [map]);
 
     useEffect(() => {
         if (
             !map ||
-            !cloneMap.current ||
+            !screenshotMap.current ||
             !runSettings ||
             !runSettings.miniMapBounds
         ) {
@@ -76,7 +61,7 @@ export const Screenshot: React.FC<Props> = (props) => {
         let isMounted = true;
         const generateScreenshot = () => {
             if (
-                !cloneMap.current ||
+                !screenshotMap.current ||
                 !runSettings ||
                 !runSettings.miniMapBounds
             ) {
@@ -88,9 +73,9 @@ export const Screenshot: React.FC<Props> = (props) => {
                 return;
             }
 
-            cloneMap.current.once('idle', () => {
+            screenshotMap.current.once('idle', () => {
                 handleCreateMapImage(
-                    cloneMap.current!,
+                    screenshotMap.current!,
                     DIMENSION,
                     DIMENSION,
                     false,
@@ -99,18 +84,18 @@ export const Screenshot: React.FC<Props> = (props) => {
                 );
             });
 
-            cloneMap.current.fitBounds(runSettings.miniMapBounds, {
+            screenshotMap.current.fitBounds(runSettings.miniMapBounds, {
                 animate: false,
                 padding: 10,
                 retainPadding: false,
             });
         };
 
-        cloneMap.current.once('styledata', () => {
+        screenshotMap.current.once('styledata', () => {
             // Ensure all layers are hidden
             for (const layerId of allLayerIds) {
-                if (cloneMap.current!.getLayer(layerId)) {
-                    cloneMap.current!.setLayoutProperty(
+                if (screenshotMap.current!.getLayer(layerId)) {
+                    screenshotMap.current!.setLayoutProperty(
                         layerId,
                         'visibility',
                         'none'
@@ -119,45 +104,45 @@ export const Screenshot: React.FC<Props> = (props) => {
             }
 
             // Re-enable the flowline visual
-            cloneMap.current!.setLayoutProperty(
+            screenshotMap.current!.setLayoutProperty(
                 SubLayerId.RiverRunnerFlowlinesMain,
                 'visibility',
                 'visible'
             );
-            cloneMap.current!.setLayoutProperty(
+            screenshotMap.current!.setLayoutProperty(
                 SubLayerId.RiverRunnerFlowlinesOutline,
                 'visibility',
                 'visible'
             );
-            cloneMap.current!.setLayoutProperty(
+            screenshotMap.current!.setLayoutProperty(
                 SubLayerId.RiverRunnerFlowlinesHighlight,
                 'visibility',
                 'visible'
             );
-            cloneMap.current!.setLayoutProperty(
+            screenshotMap.current!.setLayoutProperty(
                 SubLayerId.StateOutlines,
                 'visibility',
                 'visible'
             );
 
             //
-            cloneMap.current!.setPaintProperty(
+            screenshotMap.current!.setPaintProperty(
                 SubLayerId.RiverRunnerFlowlinesMain,
                 'line-width',
                 6
             );
-            cloneMap.current!.setPaintProperty(
+            screenshotMap.current!.setPaintProperty(
                 SubLayerId.RiverRunnerFlowlinesOutline,
                 'line-width',
                 10
             );
-            cloneMap.current!.setPaintProperty(
+            screenshotMap.current!.setPaintProperty(
                 SubLayerId.RiverRunnerFlowlinesHighlight,
                 'line-width',
                 4
             );
         });
-        cloneMap.current.setStyle(map.getStyle() ?? null);
+        screenshotMap.current.setStyle(map.getStyle() ?? null);
 
         if (map.isStyleLoaded()) {
             generateScreenshot();
@@ -170,7 +155,7 @@ export const Screenshot: React.FC<Props> = (props) => {
         return () => {
             isMounted = false;
         };
-    }, [cloneMap.current, runSettings?.miniMapBounds]);
+    }, [screenshotMap.current, runSettings?.miniMapBounds]);
 
     return (
         <div
