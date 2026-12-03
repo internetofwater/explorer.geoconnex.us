@@ -10,8 +10,15 @@ let previousCameraPosition: {
     lat: number;
 } | null = null;
 
+let previousElevation: number | null;
+
 const SMOOTH_FACTOR = 0.95;
 
+// Combining the approaches illustrated by:
+//      https://stackoverflow.com/questions/78936057/calculating-camera-position-with-different-altitudes
+// And:
+//      https://docs.mapbox.com/mapbox-gl-js/example/free-camera-point/
+// To create smoother camera movements.
 export const positionCamera = ({
     map,
     cameraCoordinates,
@@ -26,10 +33,8 @@ export const positionCamera = ({
     bearing: number;
 }) => {
     const camera = map.getFreeCameraOptions();
-
     const bearingInRadian = bearing / 57.29;
     const pitchInRadian = (90 - pitch) / 57.29;
-
     const lngDiff =
         ((elevation / Math.tan(pitchInRadian)) * Math.sin(-bearingInRadian)) /
         70000; // ~70km/degree longitude
@@ -39,9 +44,9 @@ export const positionCamera = ({
 
     const correctedLng = cameraCoordinates[0] + lngDiff;
     const correctedLat = cameraCoordinates[1] - latDiff;
-
     const newCameraPosition = {
         lng: correctedLng,
+
         lat: correctedLat,
     };
 
@@ -50,21 +55,26 @@ export const positionCamera = ({
         {
             lng: previousCameraPosition
                 ? lerp(
-                      newCameraPosition.lng,
                       previousCameraPosition.lng,
+                      newCameraPosition.lng,
                       SMOOTH_FACTOR
                   )
                 : newCameraPosition.lng,
+
             lat: previousCameraPosition
                 ? lerp(
-                      newCameraPosition.lat,
                       previousCameraPosition.lat,
+                      newCameraPosition.lat,
                       SMOOTH_FACTOR
                   )
                 : newCameraPosition.lat,
         },
-        elevation
+        previousElevation
+            ? lerp(previousElevation, elevation, SMOOTH_FACTOR)
+            : elevation
     );
+
+    previousElevation = elevation;
 
     previousCameraPosition = newCameraPosition;
 

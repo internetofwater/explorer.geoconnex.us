@@ -6,11 +6,11 @@ export const getElevationsMapQuery = (
     map: Map,
     arrayStep: number = 10
 ) => {
-    const elevationCoordinates = coordinatePath.filter((element, index) => {
+    const elevationCoordinates = coordinatePath.filter((_element, index) => {
         return index % arrayStep === 0;
     });
 
     return elevationCoordinates.map((d) =>
-        map.queryTerrainElevation(d as [number, number])
+        map.queryTerrainElevation(d as [number, number], { exaggerated: true })
     );
 };

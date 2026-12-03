@@ -605,7 +605,7 @@ export class RiverRunnerService {
                 elevationArrayStep
             );
             cameraBaseAltitude = 4300;
-            terrainElevationMultiplier = 1.25;
+            terrainElevationMultiplier = TERRAIN_EXAGERATION + 0.25;
         }
 
         const safeElevations = elevations.flatMap((e) =>
@@ -808,6 +808,41 @@ export class RiverRunnerService {
         });
     }
 
+    /**
+     * If the camera's elevation reference, the Free Camera API will use the terrain as an offset
+     * resulting in the camera Z-position being: "Camera Height" + "Specified Altitude". This introduces
+     * an undesired camera jitter as it moves over geography.
+     *
+     * @private
+     */
+    private setCameraReferenceToSeaLevel() {
+        if (!this.hasMap()) {
+            // TODO: handling
+            console.error('No map provided');
+            return;
+        }
+
+        const transform = this.map?.transform;
+
+        // Confirm that this private property still exists and supports the data type we expect
+        if (
+            transform &&
+            transform?.cameraElevationReference &&
+            typeof transform.cameraElevationReference === 'string'
+        ) {
+            transform.cameraElevationReference = 'sea';
+        } else {
+            // If we are unable to modify the elevation reference, the terrain will
+            // cause the camera to shake during the run
+            this.map.setTerrain(null);
+            this.deps.notificationManager.show(
+                'An issue has occurred, disabling 3D terrain.',
+                NOTIFICATION_TYPE.Error,
+                5000
+            );
+        }
+    }
+
     private runRiver(settings: TRunSettings) {
         if (!this.hasMap()) {
             // TODO: handling
@@ -847,6 +882,8 @@ export class RiverRunnerService {
                 1 /
                 Math.pow(1 + 1.1 * Math.log(driver.altitudeMultiplier), 1.25),
         };
+
+        this.setCameraReferenceToSeaLevel();
 
         let lastStoreUpdate = 0;
         let lastAltitudeMultiplier = driver.altitudeMultiplier;
