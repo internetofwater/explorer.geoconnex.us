@@ -49,7 +49,7 @@ export type TRunHistory = {
 
 // SL: Zoom level won't be adjustable on mobile, but it will be set slightly higher to avoid jiterriness
 // const DEFAULT_ALTITUDE_MULTIPLIER = window?.innerWidth < 600 ? 1.1 : 0.8;
-const DEFAULT_ALTITUDE_MULTIPLIER = 0.7;
+const DEFAULT_ALTITUDE_MULTIPLIER = 0.9;
 
 export const ALITITUDE_MULTIPLIER_RANGE = {
     min: 0.4,

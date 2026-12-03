@@ -13,7 +13,7 @@ import {
     SourceId,
     LayerId,
     SubLayerId,
-    TERRAIN_EXAGERATION,
+    TERRAIN_EXAGGERATION,
 } from '@/app/features/MainMap/consts';
 import { useMap } from '@/app/contexts/MapContexts';
 import { useDispatch, useSelector } from 'react-redux';
@@ -560,7 +560,7 @@ export const MainMap: React.FC<Props> = (props) => {
             if (hasTerrain) {
                 map.setTerrain({
                     source: SourceId.Terrain,
-                    exaggeration: TERRAIN_EXAGERATION,
+                    exaggeration: TERRAIN_EXAGGERATION,
                 });
             }
         });

@@ -44,7 +44,7 @@ import {
     SourceId,
     LayerId,
     SubLayerId,
-    TERRAIN_EXAGERATION,
+    TERRAIN_EXAGGERATION,
 } from '@/app/features/MainMap/consts';
 import { SourceId as MiniMapSourceId } from '@/app/features/RiverRunner/MiniMap/config';
 import { BasemapId, BasemapStyles } from '@/app/components/Map/types';
@@ -129,7 +129,7 @@ export class RiverRunnerService {
         }
         this.map.setTerrain({
             source: SourceId.Terrain,
-            exaggeration: TERRAIN_EXAGERATION,
+            exaggeration: TERRAIN_EXAGGERATION,
         });
 
         const originalStyle = this.deps.stateService.getBasemap();
@@ -605,7 +605,7 @@ export class RiverRunnerService {
                 elevationArrayStep
             );
             cameraBaseAltitude = 4300;
-            terrainElevationMultiplier = TERRAIN_EXAGERATION + 0.25;
+            terrainElevationMultiplier = TERRAIN_EXAGGERATION + 0.25;
         }
 
         const safeElevations = elevations.flatMap((e) =>

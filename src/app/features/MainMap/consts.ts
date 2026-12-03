@@ -194,7 +194,7 @@ export const APPLICATION_PREFIX = 'expl-application';
 
 export const REGISTERED_PREFIXES = [APPLICATION_PREFIX] as const;
 
-export const TERRAIN_EXAGERATION = 1.7;
+export const TERRAIN_EXAGGERATION = 1;
 
 export enum SourceId {
     Mainstems = `${APPLICATION_PREFIX}-mainstems_v3`,
