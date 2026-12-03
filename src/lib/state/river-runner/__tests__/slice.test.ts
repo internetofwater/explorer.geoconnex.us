@@ -14,6 +14,7 @@ import reducer, {
 } from '@/lib/state/river-runner/slice';
 
 import {
+    DEFAULT_DRIVER,
     initialState,
     STATUS_TYPE,
     TScale,
@@ -176,7 +177,7 @@ describe(`${LABEL}: river-runner`, () => {
 
             expect(state.driver).toEqual({
                 altitudeMultiplier: 2,
-                playbackSpeed: 1,
+                playbackSpeed: DEFAULT_DRIVER.playbackSpeed,
             });
         });
 
@@ -189,7 +190,7 @@ describe(`${LABEL}: river-runner`, () => {
             );
 
             expect(state.driver).toEqual({
-                altitudeMultiplier: 0.7,
+                altitudeMultiplier: DEFAULT_DRIVER.altitudeMultiplier,
                 playbackSpeed: 4,
             });
         });
