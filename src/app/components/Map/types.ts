@@ -49,6 +49,8 @@ export enum Sources {
     GeoJSON = 'geojson',
     VectorTile = 'vector-tile',
     ESRI = 'esri',
+    RasterDEM = 'raster-dem',
+    Vector = 'vector',
 }
 
 export type MapEventKey =

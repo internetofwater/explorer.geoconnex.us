@@ -9,7 +9,12 @@ import {
     MAINSTEMS_SELECTED_COLOR,
     MAINSTEMS_SEARCH_COLOR,
 } from '@/app/features/MainMap/config';
-import { SourceId, LayerId, SubLayerId } from '@/app/features/MainMap/consts';
+import {
+    SourceId,
+    LayerId,
+    SubLayerId,
+    TERRAIN_EXAGERATION,
+} from '@/app/features/MainMap/consts';
 import { useMap } from '@/app/contexts/MapContexts';
 import { useDispatch, useSelector } from 'react-redux';
 import store, { AppDispatch } from '@/lib/state/store';
@@ -550,10 +555,15 @@ export const MainMap: React.FC<Props> = (props) => {
             ([id]) => REGISTERED_PREFIXES.some((p) => id.startsWith(p))
         );
 
+        const hasTerrain = Boolean(map.getTerrain());
+
+        console.log('HERE', hasTerrain, customSources);
+
         // Copy over all existing layers and sources when changing basemaps
         map.once('styledata', () => {
             for (const [id, source] of customSources) {
                 if (!map.getSource(id)) {
+                    console.log('Adding source', id);
                     map.addSource(id, source);
                 }
             }
@@ -562,6 +572,16 @@ export const MainMap: React.FC<Props> = (props) => {
                 if (!map.getLayer(layer.id)) {
                     map.addLayer(layer);
                 }
+            }
+        });
+
+        map.once('idle', () => {
+            if (hasTerrain) {
+                console.log('setting now', map.getSource(SourceId.Terrain));
+                map.setTerrain({
+                    source: SourceId.Terrain,
+                    exaggeration: TERRAIN_EXAGERATION,
+                });
             }
         });
 

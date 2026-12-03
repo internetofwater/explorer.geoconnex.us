@@ -194,6 +194,8 @@ export const APPLICATION_PREFIX = 'expl-application';
 
 export const REGISTERED_PREFIXES = [APPLICATION_PREFIX] as const;
 
+export const TERRAIN_EXAGERATION = 1;
+
 export enum SourceId {
     Mainstems = `${APPLICATION_PREFIX}-mainstems_v3`,
     MajorRivers = `${APPLICATION_PREFIX}-major-rivers-source`,
@@ -204,6 +206,7 @@ export enum SourceId {
     SummaryPoints = `${APPLICATION_PREFIX}-summary-points`,
     GeocoderResult = `${APPLICATION_PREFIX}-geocoder-result-source`,
     RiverRunnerFlowlines = `${APPLICATION_PREFIX}-river-runner-flowlines-source`,
+    Terrain = `${APPLICATION_PREFIX}-terrain`,
 }
 
 export enum LayerId {

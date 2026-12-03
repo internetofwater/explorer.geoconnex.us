@@ -142,6 +142,16 @@ export const sourceConfigs: SourceConfig[] = [
             lineMetrics: true,
         },
     },
+    {
+        id: SourceId.Terrain,
+        type: Sources.Vector,
+        definition: {
+            type: 'raster-dem',
+            url: 'mapbox://mapbox.mapbox-terrain-dem-v1',
+            tileSize: 512,
+            maxzoom: 14,
+        },
+    },
 ];
 
 /**********************************************************************

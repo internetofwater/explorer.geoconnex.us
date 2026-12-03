@@ -40,7 +40,12 @@ import { getDataBounds } from '@/services/river-runner/utils/getDataBounds';
 import { LOADING_TYPE } from '@/lib/state/loading/types';
 import type { InitialState as TMainInitialState } from '@/lib/state/main/types';
 import { MAP_ID } from '@/app/features/MainMap/config';
-import { SourceId, LayerId, SubLayerId } from '@/app/features/MainMap/consts';
+import {
+    SourceId,
+    LayerId,
+    SubLayerId,
+    TERRAIN_EXAGERATION,
+} from '@/app/features/MainMap/consts';
 import { SourceId as MiniMapSourceId } from '@/app/features/RiverRunner/MiniMap/config';
 import { BasemapId, BasemapStyles } from '@/app/components/Map/types';
 import { basemaps } from '@/app/components/Map/consts';
@@ -89,6 +94,7 @@ export class RiverRunnerService {
             console.error('No map provided');
             return;
         }
+
         this.visibleLayers = this.deps.stateService.getLayerVisiblity();
         this.deps.stateService.setLayerVisiblity({
             [LayerId.MajorRivers]: false,
@@ -116,6 +122,16 @@ export class RiverRunnerService {
     }
 
     private setRiverRunnerStyle() {
+        if (!this.hasMap()) {
+            // TODO: handling
+            console.error('No map provided');
+            return;
+        }
+        this.map.setTerrain({
+            source: SourceId.Terrain,
+            exaggeration: TERRAIN_EXAGERATION,
+        });
+
         const originalStyle = this.deps.stateService.getBasemap();
         if (originalStyle !== basemaps[BasemapId.Satellite]) {
             // Use optimize flag to reduce background tile size
@@ -128,43 +144,21 @@ export class RiverRunnerService {
     }
 
     private undoRiverRunnerStyle() {
+        if (!this.hasMap()) {
+            // TODO: handling
+            console.error('No map provided');
+            return;
+        }
+
+        this.map.setTerrain(null);
+
         if (this.originalStyle) {
             this.deps.stateService.setBasemap(this.originalStyle);
         }
     }
 
-    private addTerrain(map: Map) {
-        map.addSource('mapbox-dem', {
-            type: 'raster-dem',
-            url: 'mapbox://mapbox.mapbox-terrain-dem-v1',
-            tileSize: 512,
-            maxzoom: 14,
-        });
-
-        // add the DEM source as a terrain layer with exaggerated height
-        map.setTerrain({ source: 'mapbox-dem', exaggeration: 1.7 });
-
-        map.addLayer({
-            id: 'sky',
-            type: 'sky',
-            paint: {
-                'sky-type': 'atmosphere',
-                'sky-atmosphere-sun': [0.0, 0.0],
-                'sky-atmosphere-sun-intensity': 15,
-            },
-        });
-    }
-
     setMap(map: Map) {
         this.map = map;
-
-        if (this.map.loaded()) {
-            this.addTerrain(this.map);
-        } else {
-            this.map.on('load', () => {
-                this.addTerrain(this.map!);
-            });
-        }
 
         return Boolean(this.map);
     }

@@ -11,6 +11,6 @@ export const getElevationsMapQuery = (
     });
 
     return elevationCoordinates.map((d) =>
-        map.queryTerrainElevation(d as [number, number], { exaggerated: true })
+        map.queryTerrainElevation(d as [number, number])
     );
 };
