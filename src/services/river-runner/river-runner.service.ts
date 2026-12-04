@@ -40,7 +40,12 @@ import { getDataBounds } from '@/services/river-runner/utils/getDataBounds';
 import { LOADING_TYPE } from '@/lib/state/loading/types';
 import type { InitialState as TMainInitialState } from '@/lib/state/main/types';
 import { MAP_ID } from '@/app/features/MainMap/config';
-import { SourceId, LayerId, SubLayerId } from '@/app/features/MainMap/consts';
+import {
+    SourceId,
+    LayerId,
+    SubLayerId,
+    TERRAIN_EXAGGERATION,
+} from '@/app/features/MainMap/consts';
 import { SourceId as MiniMapSourceId } from '@/app/features/RiverRunner/MiniMap/config';
 import { BasemapId, BasemapStyles } from '@/app/components/Map/types';
 import { basemaps } from '@/app/components/Map/consts';
@@ -89,6 +94,7 @@ export class RiverRunnerService {
             console.error('No map provided');
             return;
         }
+
         this.visibleLayers = this.deps.stateService.getLayerVisiblity();
         this.deps.stateService.setLayerVisiblity({
             [LayerId.MajorRivers]: false,
@@ -116,6 +122,16 @@ export class RiverRunnerService {
     }
 
     private setRiverRunnerStyle() {
+        if (!this.hasMap()) {
+            // TODO: handling
+            console.error('No map provided');
+            return;
+        }
+        this.map.setTerrain({
+            source: SourceId.Terrain,
+            exaggeration: TERRAIN_EXAGGERATION,
+        });
+
         const originalStyle = this.deps.stateService.getBasemap();
         if (originalStyle !== basemaps[BasemapId.Satellite]) {
             // Use optimize flag to reduce background tile size
@@ -128,43 +144,21 @@ export class RiverRunnerService {
     }
 
     private undoRiverRunnerStyle() {
+        if (!this.hasMap()) {
+            // TODO: handling
+            console.error('No map provided');
+            return;
+        }
+
+        this.map.setTerrain(null);
+
         if (this.originalStyle) {
             this.deps.stateService.setBasemap(this.originalStyle);
         }
     }
 
-    private addTerrain(map: Map) {
-        map.addSource('mapbox-dem', {
-            type: 'raster-dem',
-            url: 'mapbox://mapbox.mapbox-terrain-dem-v1',
-            tileSize: 512,
-            maxzoom: 14,
-        });
-
-        // add the DEM source as a terrain layer with exaggerated height
-        map.setTerrain({ source: 'mapbox-dem', exaggeration: 1.7 });
-
-        map.addLayer({
-            id: 'sky',
-            type: 'sky',
-            paint: {
-                'sky-type': 'atmosphere',
-                'sky-atmosphere-sun': [0.0, 0.0],
-                'sky-atmosphere-sun-intensity': 15,
-            },
-        });
-    }
-
     setMap(map: Map) {
         this.map = map;
-
-        if (this.map.loaded()) {
-            this.addTerrain(this.map);
-        } else {
-            this.map.on('load', () => {
-                this.addTerrain(this.map!);
-            });
-        }
 
         return Boolean(this.map);
     }
@@ -611,7 +605,7 @@ export class RiverRunnerService {
                 elevationArrayStep
             );
             cameraBaseAltitude = 4300;
-            terrainElevationMultiplier = 1.25;
+            terrainElevationMultiplier = TERRAIN_EXAGGERATION + 0.25;
         }
 
         const safeElevations = elevations.flatMap((e) =>
@@ -814,6 +808,44 @@ export class RiverRunnerService {
         });
     }
 
+    /**
+     * Attempt to modify mapbox camera internal settings. Handles fallback if unable to modify the
+     * camera elevation reference.
+     *
+     * @private
+     */
+    private setCameraReferenceToSeaLevel() {
+        // If the camera's elevation reference is set to ground, the Free Camera API will use the terrain as
+        // an offset resulting in the camera Z-position being: "Camera Height" + "Specified Altitude". This
+        // introduces an undesired camera jitter as it moves over geography.
+
+        if (!this.hasMap()) {
+            // TODO: handling
+            console.error('No map provided');
+            return;
+        }
+
+        const transform = this.map?.transform;
+
+        // Confirm that this private property still exists and supports the data type we expect
+        if (
+            transform &&
+            transform?.cameraElevationReference &&
+            typeof transform.cameraElevationReference === 'string'
+        ) {
+            transform.cameraElevationReference = 'sea';
+        } else {
+            // If we are unable to modify the elevation reference, the terrain will
+            // cause the camera to shake during the run
+            this.map.setTerrain(null);
+            this.deps.notificationManager.show(
+                'An issue has occurred, disabling 3D terrain.',
+                NOTIFICATION_TYPE.Error,
+                5000
+            );
+        }
+    }
+
     private runRiver(settings: TRunSettings) {
         if (!this.hasMap()) {
             // TODO: handling
@@ -853,6 +885,8 @@ export class RiverRunnerService {
                 1 /
                 Math.pow(1 + 1.1 * Math.log(driver.altitudeMultiplier), 1.25),
         };
+
+        this.setCameraReferenceToSeaLevel();
 
         let lastStoreUpdate = 0;
         let lastAltitudeMultiplier = driver.altitudeMultiplier;

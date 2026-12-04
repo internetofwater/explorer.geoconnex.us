@@ -147,7 +147,7 @@ export const Screenshot: React.FC<Props> = (props) => {
         if (map.isStyleLoaded()) {
             generateScreenshot();
         } else {
-            map.once('styledata', () => {
+            map.once('idle', () => {
                 generateScreenshot();
             });
         }

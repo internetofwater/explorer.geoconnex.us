@@ -9,7 +9,12 @@ import {
     MAINSTEMS_SELECTED_COLOR,
     MAINSTEMS_SEARCH_COLOR,
 } from '@/app/features/MainMap/config';
-import { SourceId, LayerId, SubLayerId } from '@/app/features/MainMap/consts';
+import {
+    SourceId,
+    LayerId,
+    SubLayerId,
+    TERRAIN_EXAGGERATION,
+} from '@/app/features/MainMap/consts';
 import { useMap } from '@/app/contexts/MapContexts';
 import { useDispatch, useSelector } from 'react-redux';
 import store, { AppDispatch } from '@/lib/state/store';
@@ -97,8 +102,15 @@ export const MainMap: React.FC<Props> = (props) => {
         }
     };
 
+    const isInRiverRunnerMode = () =>
+        store.getState().main.mode === MODE.RiverRunner;
+
     const createSummaryLayer = () => {
         if (!map) {
+            return;
+        }
+
+        if (isInRiverRunnerMode()) {
             return;
         }
 
@@ -164,9 +176,6 @@ export const MainMap: React.FC<Props> = (props) => {
 
             check();
         });
-
-    const isInRiverRunnerMode = () =>
-        store.getState().main.mode === MODE.RiverRunner;
 
     const loadDatasets = () => {
         if (!map || !datasets) {
@@ -327,27 +336,6 @@ export const MainMap: React.FC<Props> = (props) => {
                 }
             }
         );
-
-        // map.on('click', (e) => {
-        //     const features = map.queryRenderedFeatures(e.point, {
-        //         layers: [
-        //             SubLayerId.MainstemsSmall,
-        //             SubLayerId.MainstemsMedium,
-        //             SubLayerId.MainstemsLarge,
-        //             SubLayerId.AssociatedDataClusters,
-        //             SubLayerId.AssociatedDataClusterCount,
-        //             LayerId.SummaryPoints,
-        //         ],
-        //     });
-        //     const zoom = map.getZoom();
-
-        //     if (!features.length || zoom < MAINSTEM_VISIBLE_ZOOM) {
-        //         window.history.replaceState({}, '', window.location.origin);
-        //         deleteSummaryPoints(map);
-        //         dispatch(reset());
-        //         dispatch(mainstemReset());
-        //     }
-        // });
 
         // Allow the user to zoom into a boundary once from page load
         const HUC2BoundaryClickListener = (e: MapMouseEvent) => {
@@ -550,6 +538,8 @@ export const MainMap: React.FC<Props> = (props) => {
             ([id]) => REGISTERED_PREFIXES.some((p) => id.startsWith(p))
         );
 
+        const hasTerrain = Boolean(map.getTerrain());
+
         // Copy over all existing layers and sources when changing basemaps
         map.once('styledata', () => {
             for (const [id, source] of customSources) {
@@ -562,6 +552,16 @@ export const MainMap: React.FC<Props> = (props) => {
                 if (!map.getLayer(layer.id)) {
                     map.addLayer(layer);
                 }
+            }
+        });
+
+        // Allow source to load fully before applying terrain
+        map.once('idle', () => {
+            if (hasTerrain) {
+                map.setTerrain({
+                    source: SourceId.Terrain,
+                    exaggeration: TERRAIN_EXAGGERATION,
+                });
             }
         });
 
