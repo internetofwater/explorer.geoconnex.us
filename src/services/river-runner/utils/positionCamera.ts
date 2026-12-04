@@ -46,7 +46,6 @@ export const positionCamera = ({
     const correctedLat = cameraCoordinates[1] - latDiff;
     const newCameraPosition = {
         lng: correctedLng,
-
         lat: correctedLat,
     };
 

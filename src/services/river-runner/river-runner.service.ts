@@ -809,13 +809,16 @@ export class RiverRunnerService {
     }
 
     /**
-     * If the camera's elevation reference, the Free Camera API will use the terrain as an offset
-     * resulting in the camera Z-position being: "Camera Height" + "Specified Altitude". This introduces
-     * an undesired camera jitter as it moves over geography.
+     * Attempt to modify mapbox camera internal settings. Handles fallback if unable to modify the
+     * camera elevation reference.
      *
      * @private
      */
     private setCameraReferenceToSeaLevel() {
+        // If the camera's elevation reference is set to ground, the Free Camera API will use the terrain as
+        // an offset resulting in the camera Z-position being: "Camera Height" + "Specified Altitude". This
+        // introduces an undesired camera jitter as it moves over geography.
+
         if (!this.hasMap()) {
             // TODO: handling
             console.error('No map provided');
