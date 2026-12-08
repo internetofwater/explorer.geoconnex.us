@@ -1,5 +1,6 @@
 import { GeoJSONFeature, LayerSpecification } from 'mapbox-gl';
 import { TFeaturePair, TReferenceFeatureGroups } from '../types';
+import { Feature } from 'geojson';
 
 // TODO: find proper location for this function
 export const isTFeaturePair = (
@@ -8,7 +9,7 @@ export const isTFeaturePair = (
     return 'fill' in feature && 'outline' in feature;
 };
 
-export const getFeatureId = (feature: GeoJSONFeature) => {
+export const getFeatureId = (feature: GeoJSONFeature | Feature) => {
     return String(feature?.properties?.['fid']);
 };
 

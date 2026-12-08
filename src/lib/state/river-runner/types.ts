@@ -4,7 +4,7 @@ import {
     TRiverStoreProperties,
     TRunSettings,
 } from '@/services/river-runner/types';
-import { Position } from 'geojson';
+import { Feature, Position } from 'geojson';
 import { LngLatBoundsLike } from 'mapbox-gl';
 
 export const STATUS_TYPE = {
@@ -75,8 +75,9 @@ export type TInitialState = {
     riverFeatures: TRiverStoreProperties[]; // Meta information that provides the stages of the run
     frameSettings: TFrameSettings | null;
     runSettings: TRunSettings | null;
-    driver: TDriver;
     referenceLayers: LayerId[];
+    referenceFeature: Feature | null; // Differs from map type, no accessors
+    driver: TDriver;
 };
 
 export const initialState: TInitialState = {
@@ -98,5 +99,6 @@ export const initialState: TInitialState = {
     frameSettings: null,
     runSettings: null,
     referenceLayers: [LayerId.Gages],
+    referenceFeature: null,
     driver: DEFAULT_DRIVER,
 };

@@ -8,22 +8,20 @@ import { Root } from 'react-dom/client';
 import RiverRunnerPopup from '.';
 import { pointOnFeature } from '@turf/turf';
 import { getFeatureId } from '@/services/river-runner/utils/getReferenceFeatureGroups';
+import { Feature } from 'geojson';
 
 export const REFERENCE_FEATURE_IDENTIFIER = 'data-reference-feature-id';
 
 export const showRiverRunnerPopup = (
     map: Map,
-    feature: GeoJSONFeature,
+    feature: GeoJSONFeature | Feature,
+    layerId: string,
     root: Root,
     container: HTMLDivElement,
     persistentPopup: Popup,
-    checkIdentifier = false,
-    onNextFeature: () => void,
-    onPreviousFeature: () => void,
-    onNextFeatureGroup: () => void,
-    onPreviousFeatureGroup: () => void
+    checkIdentifier = false
 ) => {
-    const identifier = `${feature.layer ? feature.layer.id : 'unknown'}_${getFeatureId(feature)}`;
+    const identifier = `${layerId}_${getFeatureId(feature)}`;
     const currentIdentifier = container.getAttribute(
         REFERENCE_FEATURE_IDENTIFIER
     );
@@ -37,16 +35,7 @@ export const showRiverRunnerPopup = (
             persistentPopup.remove();
         };
 
-        root.render(
-            <RiverRunnerPopup
-                close={close}
-                feature={feature}
-                onNextFeature={onNextFeature}
-                onPreviousFeature={onPreviousFeature}
-                onNextFeatureGroup={onNextFeatureGroup}
-                onPreviousFeatureGroup={onPreviousFeatureGroup}
-            />
-        );
+        root.render(<RiverRunnerPopup close={close} feature={feature} />);
 
         const popupPoint = pointOnFeature(feature);
 

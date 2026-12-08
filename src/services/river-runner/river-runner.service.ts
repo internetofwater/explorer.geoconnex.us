@@ -30,6 +30,7 @@ import {
     along,
     bbox,
     distance,
+    feature,
     featureCollection,
     lineString,
     point,
@@ -99,7 +100,6 @@ export class RiverRunnerService {
     private originalStyle: BasemapStyles | null = null;
     private referenceFeatureGroups: TReferenceFeatureGroups | null = null;
     private activePopupGroupId: string | null = null;
-    private activePopupFeatureId: string | null = null;
 
     constructor(
         deps: TRiverRunnerDependencies,
@@ -180,45 +180,28 @@ export class RiverRunnerService {
         }
     }
 
-    private getPopupFeature() {
-        if (
-            !this.activePopupGroupId ||
-            !this.activePopupFeatureId ||
-            !this.referenceFeatureGroups
-        ) {
+    // Making this an arrow function keeps the 'this' context explicit
+    private getNextPopup = () => {
+        if (!this.activePopupGroupId || !this.referenceFeatureGroups) {
             console.error('Missing active group or feature Id.');
             return;
         }
 
-        const pointLayers =
-            this.referenceFeatureGroups.pointLayers[this.activePopupGroupId];
+        const referenceFeature = this.deps.stateService.getReferenceFeature();
 
-        if (pointLayers) {
-            return pointLayers.find(
-                (l) => getFeatureId(l) === this.activePopupFeatureId
+        if (!referenceFeature) {
+            const nextFeature =
+                this.referenceFeatureGroups.pointLayers[
+                    this.activePopupGroupId
+                ][0] ??
+                this.referenceFeatureGroups.polygonLayers[
+                    this.activePopupGroupId
+                ][0]?.outline ??
+                null;
+
+            this.deps.stateService.setReferenceFeature(
+                feature(nextFeature.geometry, nextFeature.properties)
             );
-        }
-
-        const polygonLayers =
-            this.referenceFeatureGroups.polygonLayers[this.activePopupGroupId];
-
-        if (polygonLayers) {
-            return polygonLayers.find(
-                (l) =>
-                    getFeatureId(l.fill) === this.activePopupFeatureId ||
-                    getFeatureId(l.outline) === this.activePopupFeatureId
-            )?.outline;
-        }
-    }
-
-    // Making this an arrow function keeps the 'this' context explicit
-    private getNextPopup = () => {
-        if (
-            !this.activePopupGroupId ||
-            !this.activePopupFeatureId ||
-            !this.referenceFeatureGroups
-        ) {
-            console.error('Missing active group or feature Id.');
             return;
         }
 
@@ -227,7 +210,7 @@ export class RiverRunnerService {
 
         if (pointLayers) {
             const currentIndex = pointLayers.findIndex(
-                (l) => getFeatureId(l) === this.activePopupFeatureId
+                (l) => getFeatureId(l) === getFeatureId(referenceFeature)
             );
 
             if (currentIndex !== -1) {
@@ -235,8 +218,10 @@ export class RiverRunnerService {
                     currentIndex === pointLayers.length - 1
                         ? 0
                         : currentIndex + 1;
-                this.activePopupFeatureId = getFeatureId(
-                    pointLayers[nextIndex]
+
+                const nextFeature = pointLayers[nextIndex];
+                this.deps.stateService.setReferenceFeature(
+                    feature(nextFeature.geometry, nextFeature.properties)
                 );
             } else {
                 console.error('Unable to find next popup feature index.');
@@ -249,8 +234,8 @@ export class RiverRunnerService {
         if (polygonLayers) {
             const currentIndex = polygonLayers.findIndex(
                 (l) =>
-                    getFeatureId(l.fill) === this.activePopupFeatureId ||
-                    getFeatureId(l.outline) === this.activePopupFeatureId
+                    getFeatureId(l.fill) === getFeatureId(referenceFeature) ||
+                    getFeatureId(l.outline) === getFeatureId(referenceFeature)
             );
 
             if (currentIndex !== -1) {
@@ -258,8 +243,9 @@ export class RiverRunnerService {
                     currentIndex === polygonLayers.length - 1
                         ? 0
                         : currentIndex + 1;
-                this.activePopupFeatureId = getFeatureId(
-                    polygonLayers[nextIndex].outline
+                const nextFeature = polygonLayers[nextIndex].outline;
+                this.deps.stateService.setReferenceFeature(
+                    feature(nextFeature.geometry, nextFeature.properties)
                 );
             } else {
                 console.error('Unable to find next popup feature index.');
@@ -270,11 +256,7 @@ export class RiverRunnerService {
     };
 
     private showPopup() {
-        if (
-            !this.activePopupGroupId ||
-            !this.activePopupFeatureId ||
-            !this.referenceFeatureGroups
-        ) {
+        if (!this.activePopupGroupId || !this.referenceFeatureGroups) {
             console.error('Missing active group or feature Id.');
             return;
         }
@@ -295,7 +277,7 @@ export class RiverRunnerService {
             return;
         }
 
-        const feature = this.getPopupFeature();
+        const feature = this.deps.stateService.getReferenceFeature();
 
         if (!feature) {
             console.error('Unable to locate feature for popup.');
@@ -305,14 +287,11 @@ export class RiverRunnerService {
         showRiverRunnerPopup(
             this.map,
             feature,
+            this.activePopupGroupId,
             this.root,
             this.container,
             this.popup,
-            true,
-            this.getNextPopup,
-            this.getNextPopup,
-            this.getNextPopup,
-            this.getNextPopup
+            true
         );
     }
 
@@ -1367,14 +1346,16 @@ export class RiverRunnerService {
             return;
         }
 
+        const referenceFeature = this.deps.stateService.getReferenceFeature();
+
         // The popup for the current feature is still visible
         if (
-            this.activePopupFeatureId &&
+            referenceFeature &&
             this.activePopupGroupId &&
             features.some(
                 (f) =>
                     getLayerId(f.layer) === this.activePopupGroupId &&
-                    getFeatureId(f) === this.activePopupFeatureId
+                    getFeatureId(f) === getFeatureId(referenceFeature)
             )
         ) {
             return;
@@ -1409,7 +1390,10 @@ export class RiverRunnerService {
         }
 
         this.activePopupGroupId = firstGroupId;
-        this.activePopupFeatureId = getFeatureId(closestFeature);
+        // this.activePopupFeatureId = getFeatureId(closestFeature);
+        this.deps.stateService.setReferenceFeature(
+            feature(closestFeature.geometry, closestFeature.properties)
+        );
 
         // Show first popup
         this.showPopup();
