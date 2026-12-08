@@ -1,4 +1,4 @@
-import { LayerId } from '@/app/features/MainMap/consts';
+import { LayerId, SubLayerId } from '@/app/features/MainMap/consts';
 import {
     TFrameSettings,
     TRiverStoreProperties,
@@ -75,7 +75,7 @@ export type TInitialState = {
     riverFeatures: TRiverStoreProperties[]; // Meta information that provides the stages of the run
     frameSettings: TFrameSettings | null;
     runSettings: TRunSettings | null;
-    referenceLayers: LayerId[];
+    referenceLayers: Array<LayerId>;
     referenceFeature: Feature | null; // Differs from map type, no accessors
     driver: TDriver;
 };
@@ -98,7 +98,7 @@ export const initialState: TInitialState = {
     riverFeatures: [],
     frameSettings: null,
     runSettings: null,
-    referenceLayers: [LayerId.Gages],
+    referenceLayers: [LayerId.USGSNationalAquifers],
     referenceFeature: null,
     driver: DEFAULT_DRIVER,
 };

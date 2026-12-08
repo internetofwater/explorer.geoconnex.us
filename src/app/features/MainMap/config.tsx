@@ -2225,6 +2225,70 @@ export const layerDefinitions: MainLayerDefinition[] = [
         ],
     },
     {
+        id: LayerId.USGSNationalAquifers,
+        controllable: false,
+        legend: false,
+        config: getLayerConfig(LayerId.USGSNationalAquifers),
+        subLayers: [
+            {
+                id: SubLayerId.USGSNationalAquifersFill,
+                controllable: false,
+                legend: false,
+                config: getLayerConfig(SubLayerId.USGSNationalAquifersFill),
+            },
+            {
+                id: SubLayerId.USGSNationalAquifersOutline,
+                controllable: false,
+                legend: false,
+                config: getLayerConfig(SubLayerId.USGSNationalAquifersOutline),
+            },
+        ],
+    },
+    {
+        id: LayerId.USGSPrincipalAquifers,
+        controllable: false,
+        legend: false,
+        config: getLayerConfig(LayerId.USGSPrincipalAquifers),
+        subLayers: [
+            {
+                id: SubLayerId.USGSPrincipalAquiferFill,
+                controllable: false,
+                legend: false,
+                config: getLayerConfig(SubLayerId.USGSPrincipalAquiferFill),
+            },
+            {
+                id: SubLayerId.USGSPrincipalAquiferOutline,
+                controllable: false,
+                legend: false,
+                config: getLayerConfig(SubLayerId.USGSPrincipalAquiferOutline),
+            },
+        ],
+    },
+    {
+        id: LayerId.USGSSecondaryHydrogeologicRegions,
+        controllable: false,
+        legend: false,
+        config: getLayerConfig(LayerId.USGSSecondaryHydrogeologicRegions),
+        subLayers: [
+            {
+                id: SubLayerId.USGSSecondaryHydrogeologicRegionsFill,
+                controllable: false,
+                legend: false,
+                config: getLayerConfig(
+                    SubLayerId.USGSSecondaryHydrogeologicRegionsFill
+                ),
+            },
+            {
+                id: SubLayerId.USGSSecondaryHydrogeologicRegionsOutline,
+                controllable: false,
+                legend: false,
+                config: getLayerConfig(
+                    SubLayerId.USGSSecondaryHydrogeologicRegionsOutline
+                ),
+            },
+        ],
+    },
+    {
         id: LayerId.PublicWaterSystems,
         controllable: false,
         legend: false,

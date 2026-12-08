@@ -11,6 +11,7 @@ import { useAppSelector } from '@/lib/state/hooks';
 import { STATUS_TYPE } from '@/lib/state/river-runner/types';
 import Card from '@/app/components/common/Card';
 import { riverRunnerService } from '@/services/init/init';
+import { Info } from './Info';
 
 const INITIAL_CENTER: [number, number] = [-98.5795, 39.8282];
 const INITIAL_ZOOM = 4;
@@ -50,20 +51,23 @@ const MiniMap: React.FC<Props> = (props) => {
                 visibility: status !== STATUS_TYPE.Running ? 'hidden' : 'unset',
             }}
         >
-            <div className="relative w-80 h-60 ">
-                <Map
-                    accessToken={accessToken}
-                    id={MINI_MAP_ID}
-                    sources={sourceConfigs}
-                    layers={layerDefinitions}
-                    options={{
-                        style: BASEMAP,
-                        projection: 'mercator',
-                        center: INITIAL_CENTER,
-                        zoom: INITIAL_ZOOM,
-                        maxZoom: 20,
-                    }}
-                />
+            <div className="flex flex-col gap-0">
+                <Info />
+                <div className="relative w-80 h-60 ">
+                    <Map
+                        accessToken={accessToken}
+                        id={MINI_MAP_ID}
+                        sources={sourceConfigs}
+                        layers={layerDefinitions}
+                        options={{
+                            style: BASEMAP,
+                            projection: 'mercator',
+                            center: INITIAL_CENTER,
+                            zoom: INITIAL_ZOOM,
+                            maxZoom: 20,
+                        }}
+                    />
+                </div>
             </div>
         </Card>
     );

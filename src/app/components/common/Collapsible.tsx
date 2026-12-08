@@ -51,6 +51,7 @@ const Collapsible: React.FC<Props> = (props) => {
                         flex justify-between items-center p-4 bg-primary-opaque 
                          ${isOpen ? 'border-b' : 'border-t'} border-gray-300
                         hover:bg-primary-opaque-hover focus:bg-primary-opaque-hover
+                        transition-all
                         z-[2] ${buttonClassname}`}
                     onClick={toggleCollapse}
                 >
