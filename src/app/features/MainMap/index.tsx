@@ -75,8 +75,6 @@ export const MainMap: React.FC<Props> = (props) => {
         useMap(MAP_ID);
     const dispatch: AppDispatch = useDispatch();
 
-    console.log('map', map, map?.getStyle());
-
     const {
         searchResultIds,
         visibleLayers,

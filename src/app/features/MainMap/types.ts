@@ -1,4 +1,5 @@
 export type TReferenceFeatureProperties = {
+    id: string | number;
     fid: number;
     uri: string;
 };

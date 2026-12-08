@@ -425,11 +425,11 @@ export type TTypedFeature = {
 }[keyof TFeaturePropertiesByLayer];
 
 export type TFeaturePair = {
-    fill: GeoJSONFeature;
-    outline: GeoJSONFeature;
+    fill: Feature;
+    outline: Feature;
 };
 
 export type TReferenceFeatureGroups = {
     polygonLayers: Record<string, TFeaturePair[]>;
-    pointLayers: Record<string, GeoJSONFeature[]>;
+    pointLayers: Record<string, Feature[]>;
 };

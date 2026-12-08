@@ -6,10 +6,13 @@ import { Screenshot } from '@/app/features/RiverRunner/Transition/Screenshot';
 import { checkRunSettings } from '@/app/features/RiverRunner/Transition/utils';
 import { Title } from '@/app/features/SidePanel/Title';
 import { MODE } from '@/lib/state/main/types';
-import { useAppSelector } from '@/lib/state/hooks';
+import { useAppDispatch, useAppSelector } from '@/lib/state/hooks';
 import { Typography } from '@/app/components/common/Typography';
 import CloseButton from '@/app/components/common/CloseButton';
 import { formatNumber } from '@/app/utils/formatNumber';
+import { setReferenceLayers } from '@/lib/state/river-runner/slice';
+import { LayerId } from '../../MainMap/consts';
+import { ReferenceLayersSelect } from './ReferenceLayersSelect';
 
 type Props = {
     runSettings: TRunSettings | null;
@@ -20,6 +23,11 @@ export const RunCurationCard: React.FC<Props> = (props) => {
     const { runSettings, accessToken } = props;
 
     const riverFeatures = useAppSelector((s) => s.riverRunner.riverFeatures);
+    const referenceLayers = useAppSelector(
+        (s) => s.riverRunner.referenceLayers
+    );
+
+    const dispatch = useAppDispatch();
 
     const startRun = () => {
         if (!runSettings) {
@@ -35,6 +43,10 @@ export const RunCurationCard: React.FC<Props> = (props) => {
         (a, r) => a + (r.length_km ?? 0),
         0
     );
+
+    const handleReferenceLayersChange = (referenceLayers: LayerId[]) => {
+        dispatch(setReferenceLayers(referenceLayers));
+    };
 
     return (
         <Card className="m-auto">
@@ -80,6 +92,12 @@ export const RunCurationCard: React.FC<Props> = (props) => {
                             km
                         </Typography>
                     </div>
+                </div>
+                <div className="flex justify-between items-center">
+                    <ReferenceLayersSelect
+                        referenceLayers={referenceLayers}
+                        onReferenceLayersChange={handleReferenceLayersChange}
+                    />
                 </div>
                 <div className="w-full flex justify-end items-center gap-2 mt-8">
                     <Button

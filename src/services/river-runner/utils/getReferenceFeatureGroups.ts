@@ -1,16 +1,21 @@
 import { GeoJSONFeature, LayerSpecification } from 'mapbox-gl';
 import { TFeaturePair, TReferenceFeatureGroups } from '../types';
 import { Feature } from 'geojson';
+import { feature } from '@turf/turf';
 
 // TODO: find proper location for this function
 export const isTFeaturePair = (
-    feature: GeoJSONFeature | TFeaturePair
+    feature: Feature | TFeaturePair
 ): feature is TFeaturePair => {
-    return 'fill' in feature && 'outline' in feature;
+    return 'outline' in feature;
 };
 
 export const getFeatureId = (feature: GeoJSONFeature | Feature) => {
-    return String(feature?.properties?.['fid']);
+    return String(
+        feature?.id ??
+            feature?.properties?.['id'] ??
+            feature?.properties?.['fid']
+    );
 };
 
 export const getLayerId = (layer: LayerSpecification | undefined) => {
@@ -21,7 +26,7 @@ export const getReferenceFeatureGroups = (
     features: GeoJSONFeature[]
 ): TReferenceFeatureGroups => {
     const polygonLayers: Record<string, Partial<TFeaturePair>[]> = {};
-    const pointLayers: Record<string, GeoJSONFeature[]> = {};
+    const pointLayers: Record<string, Feature[]> = {};
 
     for (const f of features) {
         if (!f.layer || !getLayerId(f.layer)) {
@@ -52,7 +57,7 @@ export const getReferenceFeatureGroups = (
                             getFeatureId(pair.fill) === getFeatureId(f)
                         )
                     ) {
-                        pair.fill = structuredClone(f);
+                        pair.fill = feature(f.geometry, f.properties);
                         isNew = false;
                     }
                 } else {
@@ -64,7 +69,7 @@ export const getReferenceFeatureGroups = (
                             getFeatureId(pair.outline) === getFeatureId(f)
                         )
                     ) {
-                        pair.outline = structuredClone(f);
+                        pair.outline = feature(f.geometry, f.properties);
                         isNew = false;
                     }
                 }
@@ -74,10 +79,10 @@ export const getReferenceFeatureGroups = (
                 polygonLayerFeatures.push(
                     isFillLayer
                         ? {
-                              fill: structuredClone(f),
+                              fill: feature(f.geometry, f.properties),
                           }
                         : {
-                              outline: structuredClone(f),
+                              outline: feature(f.geometry, f.properties),
                           }
                 );
             }
@@ -92,19 +97,19 @@ export const getReferenceFeatureGroups = (
         } else {
             switch (f.layer.type) {
                 case 'circle':
-                    pointLayers[id] = [structuredClone(f)];
+                    pointLayers[id] = [feature(f.geometry, f.properties)];
                     break;
                 case 'fill':
                     polygonLayers[id] = [
                         {
-                            fill: structuredClone(f),
+                            fill: feature(f.geometry, f.properties),
                         },
                     ];
                     break;
                 case 'line':
                     polygonLayers[id] = [
                         {
-                            outline: structuredClone(f),
+                            outline: feature(f.geometry, f.properties),
                         },
                     ];
                     break;
@@ -121,10 +126,7 @@ export const getReferenceFeatureGroups = (
         polygonLayers: Object.fromEntries(
             Object.entries(polygonLayers).map(([key, pairs]) => [
                 key,
-                pairs.filter(
-                    (pair): pair is TFeaturePair =>
-                        !!pair.fill && !!pair.outline
-                ),
+                pairs.filter((pair): pair is TFeaturePair => !!pair.outline),
             ])
         ),
         pointLayers,

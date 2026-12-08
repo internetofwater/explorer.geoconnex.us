@@ -470,16 +470,102 @@ export const getLayerName = (layerId: LayerId | SubLayerId): string => {
             return 'Mainstems';
         case LayerId.MajorRivers:
             return 'Major Rivers';
-        case LayerId.HUC2:
-            return 'HUC2 Boundaries';
         case SubLayerId.HUC2Labels:
             return 'Labels';
-        case SubLayerId.HUC2Fill:
-            return 'HUC2 Boundaries';
         case LayerId.AssociatedData:
             return 'Associated Data';
         case SubLayerId.AssociatedDataClusters:
             return 'Dataset Clusters';
+        case LayerId.Gages:
+            return 'Reference Gages';
+
+        case LayerId.Dams:
+            return 'Reference Dams';
+
+        case LayerId.HUC2:
+        case SubLayerId.HUC2Fill:
+        case SubLayerId.HUC2Outline:
+            return 'Two-digit Hydrologic Regions (HU02)';
+
+        case LayerId.HUC4:
+        case SubLayerId.HUC4Fill:
+        case SubLayerId.HUC4Outline:
+            return 'Four-digit Hydrologic Subregion (HU04)';
+
+        case LayerId.HUC6:
+        case SubLayerId.HUC6Fill:
+        case SubLayerId.HUC6Outline:
+            return 'Six-digit Hydrologic Basins (HU06)';
+
+        case LayerId.HUC8:
+        case SubLayerId.HUC8Fill:
+        case SubLayerId.HUC8Outline:
+            return 'Eight-digit Hydrologic Subbasins (HU08)';
+
+        case LayerId.HUC10:
+        case SubLayerId.HUC10Fill:
+        case SubLayerId.HUC10Outline:
+            return 'Ten-digit Watersheds (HU10)';
+
+        case LayerId.HUC12:
+        case SubLayerId.HUC12Fill:
+        case SubLayerId.HUC12Outline:
+            return 'Twelve-digit Subwatershed (HU12)';
+
+        case LayerId.USGSNationalAquifers:
+        case SubLayerId.USGSNationalAquifersFill:
+        case SubLayerId.USGSNationalAquifersOutline:
+            return 'USGS National Aquifers';
+
+        case LayerId.USGSPrincipalAquifers:
+        case SubLayerId.USGSPrincipalAquiferFill:
+        case SubLayerId.USGSPrincipalAquiferOutline:
+            return 'USGS Principal Aquifers';
+
+        case LayerId.USGSSecondaryHydrogeologicRegions:
+        case SubLayerId.USGSSecondaryHydrogeologicRegionsFill:
+        case SubLayerId.USGSSecondaryHydrogeologicRegionsOutline:
+            return 'USGS Secondary Hydrogeologic Regions';
+
+        case LayerId.PublicWaterSystems:
+        case SubLayerId.PublicWaterSystemsFill:
+        case SubLayerId.PublicWaterSystemsOutline:
+            return 'Public Water Systems';
+
+        case LayerId.States:
+        case SubLayerId.StateFill:
+        case SubLayerId.StateOutline:
+            return 'States';
+
+        case LayerId.Counties:
+        case SubLayerId.CountiesFill:
+        case SubLayerId.CountiesOutline:
+            return 'Counties';
+
+        case LayerId.AIANNH:
+        case SubLayerId.AIANNHFill:
+        case SubLayerId.AIANNHOutline:
+            return 'American Indian/Alaska Native Areas/Hawaiian Home Lands (AIANNH)';
+
+        case LayerId.CoreBasedStatisticalAreas:
+        case SubLayerId.CoreBasedStatisticalAreasFill:
+        case SubLayerId.CoreBasedStatisticalAreasOutline:
+            return 'Core-based statistical areas';
+
+        case LayerId.UrbanAreas:
+        case SubLayerId.UrbanAreasFill:
+        case SubLayerId.UrbanAreasOutline:
+            return 'Urban Areas';
+
+        case LayerId.Places:
+        case SubLayerId.PlacesFill:
+        case SubLayerId.PlacesOutline:
+            return 'Places';
+
+        case LayerId.Level3Ecoregions:
+        case SubLayerId.Level3EcoregionsFill:
+        case SubLayerId.Level3EcoregionsOutline:
+            return 'Level III Ecoregions';
         default:
             return '';
     }
@@ -563,9 +649,17 @@ export const getLayerColor = (
             return '#f00';
         case SubLayerId.HUC12Outline:
             return '#f00';
-        case SubLayerId.PublicWaterSystemsFill:
+        case SubLayerId.USGSNationalAquifersFill:
             return '#f00';
-        case SubLayerId.PublicWaterSystemsOutline:
+        case SubLayerId.USGSNationalAquifersOutline:
+            return '#f00';
+        case SubLayerId.USGSPrincipalAquiferFill:
+            return '#f00';
+        case SubLayerId.USGSPrincipalAquiferOutline:
+            return '#f00';
+        case SubLayerId.USGSSecondaryHydrogeologicRegionsFill:
+            return '#f00';
+        case SubLayerId.USGSSecondaryHydrogeologicRegionsOutline:
             return '#f00';
         case SubLayerId.CountiesFill:
             return '#f00';
@@ -2230,12 +2324,12 @@ export const layerDefinitions: MainLayerDefinition[] = [
         legend: false,
         config: getLayerConfig(LayerId.USGSNationalAquifers),
         subLayers: [
-            {
-                id: SubLayerId.USGSNationalAquifersFill,
-                controllable: false,
-                legend: false,
-                config: getLayerConfig(SubLayerId.USGSNationalAquifersFill),
-            },
+            // {
+            //     id: SubLayerId.USGSNationalAquifersFill,
+            //     controllable: false,
+            //     legend: false,
+            //     config: getLayerConfig(SubLayerId.USGSNationalAquifersFill),
+            // },
             {
                 id: SubLayerId.USGSNationalAquifersOutline,
                 controllable: false,
@@ -2458,4 +2552,15 @@ export const getLayerDefinition = (
     layerId: LayerId
 ): MainLayerDefinition | undefined => {
     return layerDefinitions.find(({ id }) => id === String(layerId));
+};
+
+export const getLayerDefinitionBySource = (
+    source: string
+): MainLayerDefinition | undefined => {
+    return layerDefinitions.find(
+        (def) =>
+            def.config?.source === source ||
+            (def?.subLayers &&
+                def.subLayers.some((sl) => sl.config?.source === source))
+    );
 };

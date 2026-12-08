@@ -1,4 +1,4 @@
-import { LayerId, SubLayerId } from '@/app/features/MainMap/consts';
+import { LayerId } from '@/app/features/MainMap/consts';
 import {
     TFrameSettings,
     TRiverStoreProperties,
@@ -98,7 +98,7 @@ export const initialState: TInitialState = {
     riverFeatures: [],
     frameSettings: null,
     runSettings: null,
-    referenceLayers: [LayerId.USGSNationalAquifers],
+    referenceLayers: [],
     referenceFeature: null,
     driver: DEFAULT_DRIVER,
 };

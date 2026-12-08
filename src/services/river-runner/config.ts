@@ -1,4 +1,4 @@
-import { SubLayerId } from '@/app/features/MainMap/consts';
+import { LayerId } from '@/app/features/MainMap/consts';
 
 export const CONFIG = {
     simple: {
@@ -12,34 +12,27 @@ export const CONFIG = {
 export type TRiverRunnerConfig = typeof CONFIG;
 
 export const REFERENCE_LAYERS = [
-    [
-        SubLayerId.HUC2Fill,
-        SubLayerId.HUC2Outline,
-        SubLayerId.HUC4Fill,
-        SubLayerId.HUC4Outline,
-        SubLayerId.HUC6Fill,
-        SubLayerId.HUC6Outline,
-        SubLayerId.HUC8Fill,
-        SubLayerId.HUC8Outline,
-        SubLayerId.HUC10Fill,
-        SubLayerId.HUC10Outline,
-        SubLayerId.HUC12Fill,
-        SubLayerId.HUC12Outline,
-        SubLayerId.PublicWaterSystemsFill,
-        SubLayerId.PublicWaterSystemsOutline,
-        SubLayerId.StateFill,
-        SubLayerId.StateOutline,
-        SubLayerId.CountiesFill,
-        SubLayerId.CountiesOutline,
-        SubLayerId.AIANNHFill,
-        SubLayerId.AIANNHOutline,
-        SubLayerId.CoreBasedStatisticalAreasFill,
-        SubLayerId.CoreBasedStatisticalAreasOutline,
-        SubLayerId.UrbanAreasFill,
-        SubLayerId.UrbanAreasOutline,
-        SubLayerId.PlacesFill,
-        SubLayerId.PlacesOutline,
-        SubLayerId.Level3EcoregionsFill,
-        SubLayerId.Level3EcoregionsOutline,
-    ],
+    LayerId.Gages, // Reference Gages
+    LayerId.Dams, // Reference Dams
+
+    LayerId.HUC2, // Two-digit Hydrologic Regions (HU02)
+    LayerId.HUC4, // Four-digit Hydrologic Subregion (HU04)
+    LayerId.HUC6, // Six-digit Hydrologic Basins (HU06)
+    LayerId.HUC8, // Eight-digit Hydrologic Subbasins (HU08)
+    LayerId.HUC10, // Ten-digit Watersheds (HU10)
+    LayerId.HUC12, // Twelve-digit Subwatershed (HU12)
+
+    LayerId.USGSNationalAquifers, // USGS National Aquifers
+    LayerId.USGSPrincipalAquifers, // USGS Principal Aquifers
+    LayerId.USGSSecondaryHydrogeologicRegions, // USGS Secondary Hydrogeologic Regions
+
+    LayerId.PublicWaterSystems, // Public Water Systems
+    LayerId.States, // States
+    LayerId.Counties, // Counties
+
+    LayerId.AIANNH, // American Indian/Alaska Native Areas/Hawaiian Home Lands (AIANNH)
+    LayerId.CoreBasedStatisticalAreas, // Core-based statistical areas
+    LayerId.UrbanAreas, // Urban Areas
+    LayerId.Places, // Places
+    LayerId.Level3Ecoregions, // Level III Ecoregions
 ];
