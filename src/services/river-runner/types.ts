@@ -1,3 +1,27 @@
+import { MainLayerDefinition } from '@/app/components/Map/types';
+import { LayerId, SubLayerId } from '@/app/features/MainMap/consts';
+import {
+    TGageProperties,
+    TDamProperties,
+    THUC2Properties,
+    THUC4Properties,
+    THUC6Properties,
+    THUC8Properties,
+    THUC10Properties,
+    THUC12Properties,
+    TUSGSNationalAquiferProperties,
+    TUSGSPrincipalAquiferProperties,
+    TUSGSSecondaryHydrogeologicRegionProperties,
+    TPublicWaterSystemProperties,
+    TStateProperties,
+    TCountyProperties,
+    TAIANNHProperties,
+    TCoreBasedStatisticalAreaProperties,
+    TUrbanAreaProperties,
+    TPlaceProperties,
+    TLevel3EcoregionProperties,
+} from '@/app/features/MainMap/types';
+import { MainstemData } from '@/app/types';
 import {
     Feature,
     FeatureCollection,
@@ -8,7 +32,12 @@ import {
     Polygon,
     Position,
 } from 'geojson';
-import { LngLatBoundsLike, MapMouseEvent, MapTouchEvent } from 'mapbox-gl';
+import {
+    GeoJSONFeature,
+    LngLatBoundsLike,
+    MapMouseEvent,
+    MapTouchEvent,
+} from 'mapbox-gl';
 
 // TODO: determine what this looks like for us
 // type TGeocoderEvent = MapMouseEvent;
@@ -301,3 +330,106 @@ export type TReverseGeocodeFeatureCollection<T extends 'place' = 'place'> =
     FeatureCollection<Point, TReverseGeocodeProperties<T>> & {
         attribution: string;
     };
+
+export type TReferenceLayerMap = {
+    renderedFeaturesList: Array<LayerId | SubLayerId>;
+    layerDefinitions: MainLayerDefinition[];
+};
+
+export type TFeaturePropertiesByLayer = {
+    [LayerId.Mainstems]: MainstemData; // Legacy type
+    [LayerId.Gages]: TGageProperties;
+    [LayerId.Dams]: TDamProperties;
+
+    [LayerId.HUC2]: THUC2Properties;
+    [LayerId.HUC4]: THUC4Properties;
+    [LayerId.HUC6]: THUC6Properties;
+    [LayerId.HUC8]: THUC8Properties;
+    [LayerId.HUC10]: THUC10Properties;
+    [LayerId.HUC12]: THUC12Properties;
+
+    [LayerId.USGSNationalAquifers]: TUSGSNationalAquiferProperties;
+    [LayerId.USGSPrincipalAquifers]: TUSGSPrincipalAquiferProperties;
+    [LayerId.USGSSecondaryHydrogeologicRegions]: TUSGSSecondaryHydrogeologicRegionProperties;
+
+    [LayerId.PublicWaterSystems]: TPublicWaterSystemProperties;
+    [LayerId.States]: TStateProperties;
+    [LayerId.Counties]: TCountyProperties;
+    [LayerId.AIANNH]: TAIANNHProperties;
+    [LayerId.CoreBasedStatisticalAreas]: TCoreBasedStatisticalAreaProperties;
+    [LayerId.UrbanAreas]: TUrbanAreaProperties;
+    [LayerId.Places]: TPlaceProperties;
+    [LayerId.Level3Ecoregions]: TLevel3EcoregionProperties;
+
+    [SubLayerId.HUC2Fill]: THUC2Properties;
+    [SubLayerId.HUC2Outline]: THUC2Properties;
+    [SubLayerId.HUC2Labels]: THUC2Properties;
+
+    [SubLayerId.HUC4Fill]: THUC4Properties;
+    [SubLayerId.HUC4Outline]: THUC4Properties;
+
+    [SubLayerId.HUC6Fill]: THUC6Properties;
+    [SubLayerId.HUC6Outline]: THUC6Properties;
+
+    [SubLayerId.HUC8Fill]: THUC8Properties;
+    [SubLayerId.HUC8Outline]: THUC8Properties;
+
+    [SubLayerId.HUC10Fill]: THUC10Properties;
+    [SubLayerId.HUC10Outline]: THUC10Properties;
+
+    [SubLayerId.HUC12Fill]: THUC12Properties;
+    [SubLayerId.HUC12Outline]: THUC12Properties;
+
+    [SubLayerId.USGSNationalAquifersFill]: TUSGSNationalAquiferProperties;
+    [SubLayerId.USGSNationalAquifersOutline]: TUSGSNationalAquiferProperties;
+
+    [SubLayerId.USGSPrincipalAquiferFill]: TUSGSPrincipalAquiferProperties;
+    [SubLayerId.USGSPrincipalAquiferOutline]: TUSGSPrincipalAquiferProperties;
+
+    [SubLayerId.USGSSecondaryHydrogeologicRegionsFill]: TUSGSSecondaryHydrogeologicRegionProperties;
+    [SubLayerId.USGSSecondaryHydrogeologicRegionsOutline]: TUSGSSecondaryHydrogeologicRegionProperties;
+
+    [SubLayerId.PublicWaterSystemsFill]: TPublicWaterSystemProperties;
+    [SubLayerId.PublicWaterSystemsOutline]: TPublicWaterSystemProperties;
+
+    [SubLayerId.StateFill]: TStateProperties;
+    [SubLayerId.StateOutline]: TStateProperties;
+
+    [SubLayerId.CountiesFill]: TCountyProperties;
+    [SubLayerId.CountiesOutline]: TCountyProperties;
+
+    [SubLayerId.AIANNHFill]: TAIANNHProperties;
+    [SubLayerId.AIANNHOutline]: TAIANNHProperties;
+
+    [SubLayerId.CoreBasedStatisticalAreasFill]: TCoreBasedStatisticalAreaProperties;
+    [SubLayerId.CoreBasedStatisticalAreasOutline]: TCoreBasedStatisticalAreaProperties;
+
+    [SubLayerId.UrbanAreasFill]: TUrbanAreaProperties;
+    [SubLayerId.UrbanAreasOutline]: TUrbanAreaProperties;
+
+    [SubLayerId.PlacesFill]: TPlaceProperties;
+    [SubLayerId.PlacesOutline]: TPlaceProperties;
+
+    [SubLayerId.Level3EcoregionsFill]: TLevel3EcoregionProperties;
+    [SubLayerId.Level3EcoregionsOutline]: TLevel3EcoregionProperties;
+};
+
+export type TTypedFeature = {
+    [K in keyof TFeaturePropertiesByLayer]: Omit<
+        GeoJSONFeature,
+        'layer' | 'properties'
+    > & {
+        layer: GeoJSONFeature['layer'] & { id: K };
+        properties: TFeaturePropertiesByLayer[K];
+    };
+}[keyof TFeaturePropertiesByLayer];
+
+export type TFeaturePair = {
+    fill: GeoJSONFeature;
+    outline: GeoJSONFeature;
+};
+
+export type TReferenceFeatureGroups = {
+    polygonLayers: Record<string, TFeaturePair[]>;
+    pointLayers: Record<string, GeoJSONFeature[]>;
+};

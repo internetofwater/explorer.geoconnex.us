@@ -175,7 +175,7 @@ export const MapTools: React.FC = () => {
                                                 height={8}
                                             />
                                         </div>
-                                        {getLayerName(LayerId.HUC2Boundaries)}
+                                        {getLayerName(LayerId.HUC2)}
                                     </div>
                                     <span className="font-bold">
                                         Dataset Clusters

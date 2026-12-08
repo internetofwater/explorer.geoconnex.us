@@ -91,7 +91,7 @@ export const MainMap: React.FC<Props> = (props) => {
     const datasets = useSelector(getFilteredDatasets);
 
     useDatasetFit(map);
-    useRiverRunnerLoader(map, accessToken);
+    useRiverRunnerLoader(map, persistentPopup, root, container, accessToken);
 
     const previousClusterIds = useRef('');
     const isMounted = useRef(true);
@@ -343,7 +343,7 @@ export const MainMap: React.FC<Props> = (props) => {
                 return;
             }
             const feature = map.queryRenderedFeatures(e.point, {
-                layers: [SubLayerId.HUC2BoundaryFill],
+                layers: [SubLayerId.HUC2Fill],
             })?.[0];
             if (feature) {
                 const bbox = turf.bbox(feature) as LngLatBoundsLike;
@@ -351,7 +351,7 @@ export const MainMap: React.FC<Props> = (props) => {
             }
         };
 
-        map.on('click', SubLayerId.HUC2BoundaryFill, HUC2BoundaryClickListener);
+        map.on('click', SubLayerId.HUC2Fill, HUC2BoundaryClickListener);
 
         map.on('moveend', debouncedHandleMapMove);
         map.on('zoomend', debouncedHandleMapMove);
@@ -406,7 +406,7 @@ export const MainMap: React.FC<Props> = (props) => {
             }
 
             const features = map.queryRenderedFeatures(e.point, {
-                layers: [SubLayerId.HUC2BoundaryFill],
+                layers: [SubLayerId.HUC2Fill],
             });
 
             if (features.length === 0) {

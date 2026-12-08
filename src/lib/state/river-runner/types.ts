@@ -1,3 +1,4 @@
+import { LayerId } from '@/app/features/MainMap/consts';
 import {
     TFrameSettings,
     TRiverStoreProperties,
@@ -75,6 +76,7 @@ export type TInitialState = {
     frameSettings: TFrameSettings | null;
     runSettings: TRunSettings | null;
     driver: TDriver;
+    referenceLayers: LayerId[];
 };
 
 export const initialState: TInitialState = {
@@ -95,5 +97,6 @@ export const initialState: TInitialState = {
     riverFeatures: [],
     frameSettings: null,
     runSettings: null,
+    referenceLayers: [LayerId.Gages],
     driver: DEFAULT_DRIVER,
 };

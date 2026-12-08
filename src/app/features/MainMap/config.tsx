@@ -75,21 +75,7 @@ export const sourceConfigs: SourceConfig[] = [
             clusterRadius: 50,
         },
     },
-    {
-        id: SourceId.HUC2Boundaries,
-        type: Sources.VectorTile,
-        definition: {
-            type: 'vector',
-            tiles: [
-                `https://reference.geoconnex.us/collections/hu02/tiles/WebMercatorQuad/{z}/{y}/{x}?f=mvt`,
-            ],
-            minzoom: 0,
-            maxzoom: 10,
-            tileSize: 512,
-            // Bounds from Reference Collection Metadata
-            bounds: [-179.229468, -14.42442, 179.856484, 71.439451],
-        },
-    },
+
     {
         id: SourceId.SummaryPoints,
         type: Sources.GeoJSON,
@@ -152,6 +138,316 @@ export const sourceConfigs: SourceConfig[] = [
             maxzoom: 14,
         },
     },
+
+    {
+        id: SourceId.Gages,
+        type: Sources.VectorTile,
+        definition: {
+            type: 'vector',
+            tiles: [
+                `https://reference.geoconnex.us/collections/gages/tiles/WebMercatorQuad/{z}/{y}/{x}?f=mvt`,
+            ],
+            minzoom: 0,
+            maxzoom: 16,
+            tileSize: 512,
+            // Bounds from Reference Collection Metadata
+            bounds: [-176.71498, -14.33588, 179.90979, 71.38737],
+            center: [1.59741, 28.52574, 0],
+        },
+    },
+    {
+        id: SourceId.Dams,
+        type: Sources.VectorTile,
+        definition: {
+            type: 'vector',
+            tiles: [
+                `https://reference.geoconnex.us/collections/dams/tiles/WebMercatorQuad/{z}/{y}/{x}?f=mvt`,
+            ],
+            minzoom: 0,
+            maxzoom: 16,
+            tileSize: 512,
+            // Bounds from Reference Collection Metadata
+            bounds: [-176.6873, 13.3605, -65.672, 71.26667],
+            center: [-121.17965, 42.31358, 0],
+        },
+    },
+
+    {
+        id: SourceId.HUC2,
+        type: Sources.VectorTile,
+        definition: {
+            type: 'vector',
+            tiles: [
+                `https://reference.geoconnex.us/collections/hu02/tiles/WebMercatorQuad/{z}/{y}/{x}?f=mvt`,
+            ],
+            minzoom: 0,
+            maxzoom: 10,
+            tileSize: 512,
+            // Bounds from Reference Collection Metadata
+            bounds: [-179.229468, -14.42442, 179.856484, 71.439451],
+            center: [0.31351, 28.50752, 0],
+        },
+    },
+
+    {
+        id: SourceId.HUC4,
+        type: Sources.VectorTile,
+        definition: {
+            type: 'vector',
+            tiles: [
+                `https://reference.geoconnex.us/collections/hu04/tiles/WebMercatorQuad/{z}/{y}/{x}?f=mvt`,
+            ],
+            minzoom: 0,
+            maxzoom: 16,
+            tileSize: 512,
+            // Bounds from Reference Collection Metadata
+            bounds: [-179.22947, -14.42442, 179.85648, 71.43945],
+            center: [0.31351, 28.50752, 0],
+        },
+    },
+    {
+        id: SourceId.HUC6,
+        type: Sources.VectorTile,
+        definition: {
+            type: 'vector',
+            tiles: [
+                `https://reference.geoconnex.us/collections/hu06/tiles/WebMercatorQuad/{z}/{y}/{x}?f=mvt`,
+            ],
+            minzoom: 0,
+            maxzoom: 16,
+            tileSize: 512,
+            // Bounds from Reference Collection Metadata
+            bounds: [-179.22947, -14.42442, 179.85648, 71.43945],
+            center: [0.31351, 28.50752, 0],
+        },
+    },
+    {
+        id: SourceId.HUC8,
+        type: Sources.VectorTile,
+        definition: {
+            type: 'vector',
+            tiles: [
+                `https://reference.geoconnex.us/collections/hu08/tiles/WebMercatorQuad/{z}/{y}/{x}?f=mvt`,
+            ],
+            minzoom: 0,
+            maxzoom: 16,
+            tileSize: 512,
+            // Bounds from Reference Collection Metadata
+            bounds: [-179.22947, -14.42442, 179.85648, 71.43945],
+            center: [0.31351, 28.50752, 0],
+        },
+    },
+    {
+        id: SourceId.HUC10,
+        type: Sources.VectorTile,
+        definition: {
+            type: 'vector',
+            tiles: [
+                `https://reference.geoconnex.us/collections/hu10/tiles/WebMercatorQuad/{z}/{y}/{x}?f=mvt`,
+            ],
+            minzoom: 0,
+            maxzoom: 16,
+            tileSize: 512,
+            // Bounds from Reference Collection Metadata
+            bounds: [-179.22947, -14.42442, 179.85648, 71.43945],
+            center: [0.31351, 28.50752, 0],
+        },
+    },
+    {
+        id: SourceId.HUC12,
+        type: Sources.VectorTile,
+        definition: {
+            type: 'vector',
+            tiles: [
+                `https://reference.geoconnex.us/collections/hu12/tiles/WebMercatorQuad/{z}/{y}/{x}?f=mvt`,
+            ],
+            minzoom: 0,
+            maxzoom: 16,
+            tileSize: 512,
+            // Bounds from Reference Collection Metadata
+            bounds: [-179.22966, -14.61019, 179.85667, 71.43957],
+            center: [0.31351, 28.41469, 0],
+        },
+    },
+
+    {
+        id: SourceId.USGSNationalAquifers,
+        type: Sources.VectorTile,
+        definition: {
+            type: 'vector',
+            tiles: [
+                `https://reference.geoconnex.us/collections/nat_aq/tiles/WebMercatorQuad/{z}/{y}/{x}?f=mvt`,
+            ],
+            minzoom: 0,
+            maxzoom: 16,
+            tileSize: 512,
+            // Bounds from Reference Collection Metadata
+            bounds: [-160.23487, 17.6866, -64.71938, 49.38562],
+            center: [-112.47713, 33.53611, 0],
+        },
+    },
+    {
+        id: SourceId.USGSPrincipalAquifers,
+        type: Sources.VectorTile,
+        definition: {
+            type: 'vector',
+            tiles: [
+                `https://reference.geoconnex.us/collections/principal_aq/tiles/WebMercatorQuad/{z}/{y}/{x}?f=mvt`,
+            ],
+            minzoom: 0,
+            maxzoom: 16,
+            tileSize: 512,
+            // Bounds from Reference Collection Metadata
+            bounds: [-160.23487, 17.6866, -64.71938, 49.38562],
+            center: [-112.47713, 33.53611, 0],
+        },
+    },
+    {
+        id: SourceId.USGSSecondaryHydrogeologicRegions,
+        type: Sources.VectorTile,
+        definition: {
+            type: 'vector',
+            tiles: [
+                `https://reference.geoconnex.us/collections/sec_hydrg_reg/tiles/WebMercatorQuad/{z}/{y}/{x}?f=mvt`,
+            ],
+            minzoom: 0,
+            maxzoom: 16,
+            tileSize: 512,
+            // Bounds from Reference Collection Metadata
+            bounds: [-160.23487, 17.6866, -64.71938, 49.38562],
+            center: [-112.47713, 33.53611, 0],
+        },
+    },
+
+    {
+        id: SourceId.PublicWaterSystems,
+        type: Sources.VectorTile,
+        definition: {
+            type: 'vector',
+            tiles: [
+                `https://reference.geoconnex.us/collections/pws/tiles/WebMercatorQuad/{z}/{y}/{x}?f=mvt`,
+            ],
+            minzoom: 0,
+            maxzoom: 16,
+            tileSize: 512,
+            // Bounds from Reference Collection Metadata
+            bounds: [-174.32326, 19.06403, 173.03304, 71.34019],
+            center: [-0.64511, 45.20211, 0],
+        },
+    },
+    {
+        id: SourceId.States,
+        type: Sources.VectorTile,
+        definition: {
+            type: 'vector',
+            tiles: [
+                `https://reference.geoconnex.us/collections/states/tiles/WebMercatorQuad/{z}/{y}/{x}?f=mvt`,
+            ],
+            minzoom: 0,
+            maxzoom: 16,
+            tileSize: 512,
+            // Bounds from Reference Collection Metadata
+            bounds: [-179.14891, -14.5487, 179.77847, 71.36516],
+            center: [0.31478, 28.40823, 0],
+        },
+    },
+    {
+        id: SourceId.Counties,
+        type: Sources.VectorTile,
+        definition: {
+            type: 'vector',
+            tiles: [
+                `https://reference.geoconnex.us/collections/counties/tiles/WebMercatorQuad/{z}/{y}/{x}?f=mvt`,
+            ],
+            minzoom: 0,
+            maxzoom: 16,
+            tileSize: 512,
+            // Bounds from Reference Collection Metadata
+            bounds: [-179.14891, -14.5487, 179.77847, 71.36516],
+            center: [0.31478, 28.40823, 0],
+        },
+    },
+
+    {
+        id: SourceId.AIANNH,
+        type: Sources.VectorTile,
+        definition: {
+            type: 'vector',
+            tiles: [
+                `https://reference.geoconnex.us/collections/aiannh/tiles/WebMercatorQuad/{z}/{y}/{x}?f=mvt`,
+            ],
+            minzoom: 0,
+            maxzoom: 16,
+            tileSize: 512,
+            // Bounds from Reference Collection Metadata
+            bounds: [-174.23452, 18.9106, -67.03853, 71.33971],
+            center: [-120.63652, 45.12515, 0],
+        },
+    },
+    {
+        id: SourceId.CoreBasedStatisticalAreas,
+        type: Sources.VectorTile,
+        definition: {
+            type: 'vector',
+            tiles: [
+                `https://reference.geoconnex.us/collections/cbsa/tiles/WebMercatorQuad/{z}/{y}/{x}?f=mvt`,
+            ],
+            minzoom: 0,
+            maxzoom: 16,
+            tileSize: 512,
+            // Bounds from Reference Collection Metadata
+            bounds: [-178.3347, 17.88328, -65.56427, 65.45352],
+            center: [-121.94948, 41.6684, 0],
+        },
+    },
+    {
+        id: SourceId.UrbanAreas,
+        type: Sources.VectorTile,
+        definition: {
+            type: 'vector',
+            tiles: [
+                `https://reference.geoconnex.us/collections/ua10/tiles/WebMercatorQuad/{z}/{y}/{x}?f=mvt`,
+            ],
+            minzoom: 0,
+            maxzoom: 16,
+            tileSize: 512,
+            // Bounds from Reference Collection Metadata
+            bounds: [-170.78938, -14.37374, 145.79088, 71.30684],
+            center: [-12.49925, 28.46655, 0],
+        },
+    },
+    {
+        id: SourceId.Places,
+        type: Sources.VectorTile,
+        definition: {
+            type: 'vector',
+            tiles: [
+                `https://reference.geoconnex.us/collections/places/tiles/WebMercatorQuad/{z}/{y}/{x}?f=mvt`,
+            ],
+            minzoom: 0,
+            maxzoom: 16,
+            tileSize: 512,
+            // Bounds from Reference Collection Metadata
+            bounds: [-176.69668, -14.37374, 173.42767, 71.33971],
+            center: [-1.6345, 28.48299, 0],
+        },
+    },
+    {
+        id: SourceId.Level3Ecoregions,
+        type: Sources.VectorTile,
+        definition: {
+            type: 'vector',
+            tiles: [
+                `https://reference.geoconnex.us/collections/ecoregions/level_3/tiles/WebMercatorQuad/{z}/{y}/{x}?f=mvt`,
+            ],
+            minzoom: 0,
+            maxzoom: 16,
+            tileSize: 512,
+            // Bounds from Reference Collection Metadata
+            bounds: [-124.73317, 24.54394, -66.94983, 49.38435],
+            center: [-95.8415, 36.96415, 0],
+        },
+    },
 ];
 
 /**********************************************************************
@@ -174,11 +470,11 @@ export const getLayerName = (layerId: LayerId | SubLayerId): string => {
             return 'Mainstems';
         case LayerId.MajorRivers:
             return 'Major Rivers';
-        case LayerId.HUC2Boundaries:
+        case LayerId.HUC2:
             return 'HUC2 Boundaries';
-        case SubLayerId.HUC2BoundaryLabels:
+        case SubLayerId.HUC2Labels:
             return 'Labels';
-        case SubLayerId.HUC2BoundaryFill:
+        case SubLayerId.HUC2Fill:
             return 'HUC2 Boundaries';
         case LayerId.AssociatedData:
             return 'Associated Data';
@@ -214,9 +510,9 @@ export const getLayerColor = (
             return '#7A9939';
         case LayerId.MajorRivers:
             return '#536663';
-        case LayerId.HUC2Boundaries:
+        case LayerId.HUC2:
             return '#FFF';
-        case SubLayerId.StateOutlines:
+        case SubLayerId.StateOutline:
             return '#FFF';
         case LayerId.AssociatedData:
             return ''; // Special case, no parent layer def
@@ -239,7 +535,62 @@ export const getLayerColor = (
             return '#1C76CA';
         case LayerId.SummaryPoints:
             return '#1C76CA';
-
+        case LayerId.Gages:
+            return '#f00';
+        case LayerId.Dams:
+            return '#f00';
+        case SubLayerId.HUC2Fill:
+            return '#f00';
+        case SubLayerId.HUC2Outline:
+            return '#f00';
+        case SubLayerId.HUC4Fill:
+            return '#f00';
+        case SubLayerId.HUC4Outline:
+            return '#f00';
+        case SubLayerId.HUC6Fill:
+            return '#f00';
+        case SubLayerId.HUC6Outline:
+            return '#f00';
+        case SubLayerId.HUC8Fill:
+            return '#f00';
+        case SubLayerId.HUC8Outline:
+            return '#f00';
+        case SubLayerId.HUC10Fill:
+            return '#f00';
+        case SubLayerId.HUC10Outline:
+            return '#f00';
+        case SubLayerId.HUC12Fill:
+            return '#f00';
+        case SubLayerId.HUC12Outline:
+            return '#f00';
+        case SubLayerId.PublicWaterSystemsFill:
+            return '#f00';
+        case SubLayerId.PublicWaterSystemsOutline:
+            return '#f00';
+        case SubLayerId.CountiesFill:
+            return '#f00';
+        case SubLayerId.CountiesOutline:
+            return '#f00';
+        case SubLayerId.AIANNHFill:
+            return '#f00';
+        case SubLayerId.AIANNHOutline:
+            return '#f00';
+        case SubLayerId.CoreBasedStatisticalAreasFill:
+            return '#f00';
+        case SubLayerId.CoreBasedStatisticalAreasOutline:
+            return '#f00';
+        case SubLayerId.UrbanAreasFill:
+            return '#f00';
+        case SubLayerId.UrbanAreasOutline:
+            return '#f00';
+        case SubLayerId.PlacesFill:
+            return '#f00';
+        case SubLayerId.PlacesOutline:
+            return '#f00';
+        case SubLayerId.Level3EcoregionsFill:
+            return '#f00';
+        case SubLayerId.Level3EcoregionsOutline:
+            return '#f00';
         default:
             return '#FFF';
     }
@@ -337,11 +688,11 @@ export const getLayerConfig = (
                     'line-width': 4,
                 },
             };
-        case LayerId.HUC2Boundaries:
+        case LayerId.HUC2:
             return {
-                id: LayerId.HUC2Boundaries,
+                id: LayerId.HUC2,
                 type: LayerType.Line,
-                source: SourceId.HUC2Boundaries,
+                source: SourceId.HUC2,
                 'source-layer': 'hu02',
                 layout: {
                     'line-cap': 'round',
@@ -349,14 +700,14 @@ export const getLayerConfig = (
                 },
                 paint: {
                     'line-opacity': 1,
-                    'line-color': getLayerColor(LayerId.HUC2Boundaries),
+                    'line-color': getLayerColor(LayerId.HUC2),
                     'line-width': 3,
                 },
                 filter: HUC_FILTER_EXPRESSION,
             };
-        case SubLayerId.HUC2BoundaryLabels:
+        case SubLayerId.HUC2Labels:
             return {
-                id: SubLayerId.HUC2BoundaryLabels,
+                id: SubLayerId.HUC2Labels,
                 type: LayerType.Symbol,
                 source: SourceId.HUC2GeoJSON,
                 layout: {
@@ -367,18 +718,18 @@ export const getLayerConfig = (
                     'text-ignore-placement': true,
                 },
                 paint: {
-                    'text-color': getLayerColor(LayerId.HUC2Boundaries),
+                    'text-color': getLayerColor(LayerId.HUC2),
                     'text-opacity': 0,
                     'text-halo-blur': 1,
                     'text-halo-color': '#000000',
                     'text-halo-width': 2,
                 },
             };
-        case SubLayerId.HUC2BoundaryFill:
+        case SubLayerId.HUC2Fill:
             return {
-                id: SubLayerId.HUC2BoundaryFill,
+                id: SubLayerId.HUC2Fill,
                 type: LayerType.Fill,
-                source: SourceId.HUC2Boundaries,
+                source: SourceId.HUC2,
                 'source-layer': 'hu02',
                 paint: {
                     'fill-color': '#000',
@@ -663,9 +1014,22 @@ export const getLayerConfig = (
                     'fill-opacity': 0,
                 },
             };
-        case SubLayerId.StateOutlines:
+        case SubLayerId.StateFill:
             return {
-                id: SubLayerId.StateOutlines,
+                id: SubLayerId.StateFill,
+                type: LayerType.Fill,
+                source: SourceId.States,
+                'source-layer': 'states',
+                layout: {
+                    visibility: 'none',
+                },
+                paint: {
+                    'fill-opacity': 0,
+                },
+            };
+        case SubLayerId.StateOutline:
+            return {
+                id: SubLayerId.StateOutline,
                 type: LayerType.Line,
                 source: SourceId.States,
                 'source-layer': 'states',
@@ -676,7 +1040,552 @@ export const getLayerConfig = (
                 },
                 paint: {
                     'line-opacity': 1,
-                    'line-color': getLayerColor(SubLayerId.StateOutlines),
+                    'line-color': getLayerColor(SubLayerId.StateOutline),
+                    'line-width': 1.5,
+                },
+            };
+        case LayerId.Gages:
+            return {
+                id: LayerId.Gages,
+                type: LayerType.Circle,
+                source: SourceId.Gages,
+                'source-layer': 'gages',
+                layout: {
+                    visibility: 'none',
+                },
+                paint: {
+                    'circle-radius': 4,
+                    'circle-color': getLayerColor(LayerId.Gages),
+                    'circle-opacity': 1,
+                    'circle-stroke-width': 1,
+                    'circle-stroke-color': '#fff',
+                },
+            };
+
+        case LayerId.Dams:
+            return {
+                id: LayerId.Dams,
+                type: LayerType.Circle,
+                source: SourceId.Dams,
+                'source-layer': 'dams',
+                layout: {
+                    visibility: 'none',
+                },
+                paint: {
+                    'circle-radius': 4,
+                    'circle-color': getLayerColor(LayerId.Dams),
+                    'circle-opacity': 1,
+                    'circle-stroke-width': 1,
+                    'circle-stroke-color': '#fff',
+                },
+            };
+
+        case SubLayerId.HUC2Outline:
+            return {
+                id: SubLayerId.HUC2Outline,
+                type: LayerType.Line,
+                source: SourceId.HUC2,
+                'source-layer': 'hu02',
+                layout: {
+                    'line-cap': 'round',
+                    'line-join': 'round',
+                    visibility: 'none',
+                },
+                paint: {
+                    'line-opacity': 1,
+                    'line-color': getLayerColor(SubLayerId.HUC2Outline),
+                    'line-width': 1.5,
+                },
+            };
+
+        case SubLayerId.HUC4Fill:
+            return {
+                id: SubLayerId.HUC4Fill,
+                type: LayerType.Fill,
+                source: SourceId.HUC4,
+                'source-layer': 'hu04',
+                layout: {
+                    visibility: 'none',
+                },
+                paint: {
+                    'fill-opacity': 0,
+                },
+            };
+
+        case SubLayerId.HUC4Outline:
+            return {
+                id: SubLayerId.HUC4Outline,
+                type: LayerType.Line,
+                source: SourceId.HUC4,
+                'source-layer': 'hu04',
+                layout: {
+                    'line-cap': 'round',
+                    'line-join': 'round',
+                    visibility: 'none',
+                },
+                paint: {
+                    'line-opacity': 1,
+                    'line-color': getLayerColor(SubLayerId.HUC4Outline),
+                    'line-width': 1.5,
+                },
+            };
+
+        case SubLayerId.HUC6Fill:
+            return {
+                id: SubLayerId.HUC6Fill,
+                type: LayerType.Fill,
+                source: SourceId.HUC6,
+                'source-layer': 'hu06',
+                layout: {
+                    visibility: 'none',
+                },
+                paint: {
+                    'fill-opacity': 0,
+                },
+            };
+
+        case SubLayerId.HUC6Outline:
+            return {
+                id: SubLayerId.HUC6Outline,
+                type: LayerType.Line,
+                source: SourceId.HUC6,
+                'source-layer': 'hu06',
+                layout: {
+                    'line-cap': 'round',
+                    'line-join': 'round',
+                    visibility: 'none',
+                },
+                paint: {
+                    'line-opacity': 1,
+                    'line-color': getLayerColor(SubLayerId.HUC6Outline),
+                    'line-width': 1.5,
+                },
+            };
+
+        case SubLayerId.HUC8Fill:
+            return {
+                id: SubLayerId.HUC8Fill,
+                type: LayerType.Fill,
+                source: SourceId.HUC8,
+                'source-layer': 'hu08',
+                layout: {
+                    visibility: 'none',
+                },
+                paint: {
+                    'fill-opacity': 0,
+                },
+            };
+
+        case SubLayerId.HUC8Outline:
+            return {
+                id: SubLayerId.HUC8Outline,
+                type: LayerType.Line,
+                source: SourceId.HUC8,
+                'source-layer': 'hu08',
+                layout: {
+                    'line-cap': 'round',
+                    'line-join': 'round',
+                    visibility: 'none',
+                },
+                paint: {
+                    'line-opacity': 1,
+                    'line-color': getLayerColor(SubLayerId.HUC8Outline),
+                    'line-width': 1.5,
+                },
+            };
+
+        case SubLayerId.HUC10Fill:
+            return {
+                id: SubLayerId.HUC10Fill,
+                type: LayerType.Fill,
+                source: SourceId.HUC10,
+                'source-layer': 'hu10',
+                layout: {
+                    visibility: 'none',
+                },
+                paint: {
+                    'fill-opacity': 0,
+                },
+            };
+
+        case SubLayerId.HUC10Outline:
+            return {
+                id: SubLayerId.HUC10Outline,
+                type: LayerType.Line,
+                source: SourceId.HUC10,
+                'source-layer': 'hu10',
+                layout: {
+                    'line-cap': 'round',
+                    'line-join': 'round',
+                    visibility: 'none',
+                },
+                paint: {
+                    'line-opacity': 1,
+                    'line-color': getLayerColor(SubLayerId.HUC10Outline),
+                    'line-width': 1.5,
+                },
+            };
+
+        case SubLayerId.HUC12Fill:
+            return {
+                id: SubLayerId.HUC12Fill,
+                type: LayerType.Fill,
+                source: SourceId.HUC12,
+                'source-layer': 'hu12',
+                layout: {
+                    visibility: 'none',
+                },
+                paint: {
+                    'fill-opacity': 0,
+                },
+            };
+
+        case SubLayerId.HUC12Outline:
+            return {
+                id: SubLayerId.HUC12Outline,
+                type: LayerType.Line,
+                source: SourceId.HUC12,
+                'source-layer': 'hu12',
+                layout: {
+                    'line-cap': 'round',
+                    'line-join': 'round',
+                    visibility: 'none',
+                },
+                paint: {
+                    'line-opacity': 1,
+                    'line-color': getLayerColor(SubLayerId.HUC12Outline),
+                    'line-width': 1.5,
+                },
+            };
+
+        case SubLayerId.USGSNationalAquifersFill:
+            return {
+                id: SubLayerId.USGSNationalAquifersFill,
+                type: LayerType.Fill,
+                source: SourceId.USGSNationalAquifers,
+                'source-layer': 'nat_aq',
+                layout: {
+                    visibility: 'none',
+                },
+                paint: {
+                    'fill-opacity': 0,
+                },
+            };
+
+        case SubLayerId.USGSNationalAquifersOutline:
+            return {
+                id: SubLayerId.USGSNationalAquifersOutline,
+                type: LayerType.Line,
+                source: SourceId.USGSNationalAquifers,
+                'source-layer': 'nat_aq',
+                layout: {
+                    'line-cap': 'round',
+                    'line-join': 'round',
+                    visibility: 'none',
+                },
+                paint: {
+                    'line-opacity': 1,
+                    'line-color': getLayerColor(
+                        SubLayerId.USGSNationalAquifersOutline
+                    ),
+                    'line-width': 1.5,
+                },
+            };
+
+        case SubLayerId.USGSPrincipalAquiferFill:
+            return {
+                id: SubLayerId.USGSPrincipalAquiferFill,
+                type: LayerType.Fill,
+                source: SourceId.USGSPrincipalAquifers,
+                'source-layer': 'principal_aq',
+                layout: {
+                    visibility: 'none',
+                },
+                paint: {
+                    'fill-opacity': 0,
+                },
+            };
+
+        case SubLayerId.USGSPrincipalAquiferOutline:
+            return {
+                id: SubLayerId.USGSPrincipalAquiferOutline,
+                type: LayerType.Line,
+                source: SourceId.USGSPrincipalAquifers,
+                'source-layer': 'principal_aq',
+                layout: {
+                    'line-cap': 'round',
+                    'line-join': 'round',
+                    visibility: 'none',
+                },
+                paint: {
+                    'line-opacity': 1,
+                    'line-color': getLayerColor(
+                        SubLayerId.USGSPrincipalAquiferOutline
+                    ),
+                    'line-width': 1.5,
+                },
+            };
+
+        case SubLayerId.USGSSecondaryHydrogeologicRegionsFill:
+            return {
+                id: SubLayerId.USGSSecondaryHydrogeologicRegionsFill,
+                type: LayerType.Fill,
+                source: SourceId.USGSSecondaryHydrogeologicRegions,
+                'source-layer': 'sec_hydrg_reg',
+                layout: {
+                    visibility: 'none',
+                },
+                paint: {
+                    'fill-opacity': 0,
+                },
+            };
+
+        case SubLayerId.USGSSecondaryHydrogeologicRegionsOutline:
+            return {
+                id: SubLayerId.USGSSecondaryHydrogeologicRegionsOutline,
+                type: LayerType.Line,
+                source: SourceId.USGSSecondaryHydrogeologicRegions,
+                'source-layer': 'sec_hydrg_reg',
+                layout: {
+                    'line-cap': 'round',
+                    'line-join': 'round',
+                    visibility: 'none',
+                },
+                paint: {
+                    'line-opacity': 1,
+                    'line-color': getLayerColor(
+                        SubLayerId.USGSSecondaryHydrogeologicRegionsOutline
+                    ),
+                    'line-width': 1.5,
+                },
+            };
+
+        case SubLayerId.PublicWaterSystemsFill:
+            return {
+                id: SubLayerId.PublicWaterSystemsFill,
+                type: LayerType.Fill,
+                source: SourceId.PublicWaterSystems,
+                'source-layer': 'pws',
+                layout: {
+                    visibility: 'none',
+                },
+                paint: {
+                    'fill-opacity': 0,
+                },
+            };
+
+        case SubLayerId.PublicWaterSystemsOutline:
+            return {
+                id: SubLayerId.PublicWaterSystemsOutline,
+                type: LayerType.Line,
+                source: SourceId.PublicWaterSystems,
+                'source-layer': 'pws',
+                layout: {
+                    'line-cap': 'round',
+                    'line-join': 'round',
+                    visibility: 'none',
+                },
+                paint: {
+                    'line-opacity': 1,
+                    'line-color': getLayerColor(
+                        SubLayerId.PublicWaterSystemsOutline
+                    ),
+                    'line-width': 1.5,
+                },
+            };
+
+        case SubLayerId.CountiesFill:
+            return {
+                id: SubLayerId.CountiesFill,
+                type: LayerType.Fill,
+                source: SourceId.Counties,
+                'source-layer': 'counties',
+                layout: {
+                    visibility: 'none',
+                },
+                paint: {
+                    'fill-opacity': 0,
+                },
+            };
+
+        case SubLayerId.CountiesOutline:
+            return {
+                id: SubLayerId.CountiesOutline,
+                type: LayerType.Line,
+                source: SourceId.Counties,
+                'source-layer': 'counties',
+                layout: {
+                    'line-cap': 'round',
+                    'line-join': 'round',
+                    visibility: 'none',
+                },
+                paint: {
+                    'line-opacity': 1,
+                    'line-color': getLayerColor(SubLayerId.CountiesOutline),
+                    'line-width': 1.5,
+                },
+            };
+
+        case SubLayerId.AIANNHFill:
+            return {
+                id: SubLayerId.AIANNHFill,
+                type: LayerType.Fill,
+                source: SourceId.AIANNH,
+                'source-layer': 'aiannh',
+                layout: {
+                    visibility: 'none',
+                },
+                paint: {
+                    'fill-opacity': 0,
+                },
+            };
+
+        case SubLayerId.AIANNHOutline:
+            return {
+                id: SubLayerId.AIANNHOutline,
+                type: LayerType.Line,
+                source: SourceId.AIANNH,
+                'source-layer': 'aiannh',
+                layout: {
+                    'line-cap': 'round',
+                    'line-join': 'round',
+                    visibility: 'none',
+                },
+                paint: {
+                    'line-opacity': 1,
+                    'line-color': getLayerColor(SubLayerId.AIANNHOutline),
+                    'line-width': 1.5,
+                },
+            };
+
+        case SubLayerId.CoreBasedStatisticalAreasFill:
+            return {
+                id: SubLayerId.CoreBasedStatisticalAreasFill,
+                type: LayerType.Fill,
+                source: SourceId.CoreBasedStatisticalAreas,
+                'source-layer': 'cbsa',
+                layout: {
+                    visibility: 'none',
+                },
+                paint: {
+                    'fill-opacity': 0,
+                },
+            };
+
+        case SubLayerId.CoreBasedStatisticalAreasOutline:
+            return {
+                id: SubLayerId.CoreBasedStatisticalAreasOutline,
+                type: LayerType.Line,
+                source: SourceId.CoreBasedStatisticalAreas,
+                'source-layer': 'cbsa',
+                layout: {
+                    'line-cap': 'round',
+                    'line-join': 'round',
+                    visibility: 'none',
+                },
+                paint: {
+                    'line-opacity': 1,
+                    'line-color': getLayerColor(
+                        SubLayerId.CoreBasedStatisticalAreasOutline
+                    ),
+                    'line-width': 1.5,
+                },
+            };
+
+        case SubLayerId.UrbanAreasFill:
+            return {
+                id: SubLayerId.UrbanAreasFill,
+                type: LayerType.Fill,
+                source: SourceId.UrbanAreas,
+                'source-layer': 'ua10',
+                layout: {
+                    visibility: 'none',
+                },
+                paint: {
+                    'fill-opacity': 0,
+                },
+            };
+
+        case SubLayerId.UrbanAreasOutline:
+            return {
+                id: SubLayerId.UrbanAreasOutline,
+                type: LayerType.Line,
+                source: SourceId.UrbanAreas,
+                'source-layer': 'ua10',
+                layout: {
+                    'line-cap': 'round',
+                    'line-join': 'round',
+                    visibility: 'none',
+                },
+                paint: {
+                    'line-opacity': 1,
+                    'line-color': getLayerColor(SubLayerId.UrbanAreasOutline),
+                    'line-width': 1.5,
+                },
+            };
+
+        case SubLayerId.PlacesFill:
+            return {
+                id: SubLayerId.PlacesFill,
+                type: LayerType.Fill,
+                source: SourceId.Places,
+                'source-layer': 'places',
+                layout: {
+                    visibility: 'none',
+                },
+                paint: {
+                    'fill-opacity': 0,
+                },
+            };
+
+        case SubLayerId.PlacesOutline:
+            return {
+                id: SubLayerId.PlacesOutline,
+                type: LayerType.Line,
+                source: SourceId.Places,
+                'source-layer': 'places',
+                layout: {
+                    'line-cap': 'round',
+                    'line-join': 'round',
+                    visibility: 'none',
+                },
+                paint: {
+                    'line-opacity': 1,
+                    'line-color': getLayerColor(SubLayerId.PlacesOutline),
+                    'line-width': 1.5,
+                },
+            };
+
+        case SubLayerId.Level3EcoregionsFill:
+            return {
+                id: SubLayerId.Level3EcoregionsFill,
+                type: LayerType.Fill,
+                source: SourceId.Level3Ecoregions,
+                'source-layer': 'eus_eco_l3',
+                layout: {
+                    visibility: 'none',
+                },
+                paint: {
+                    'fill-opacity': 0,
+                },
+            };
+
+        case SubLayerId.Level3EcoregionsOutline:
+            return {
+                id: SubLayerId.Level3EcoregionsOutline,
+                type: LayerType.Line,
+                source: SourceId.Level3Ecoregions,
+                'source-layer': 'eus_eco_l3',
+                layout: {
+                    'line-cap': 'round',
+                    'line-join': 'round',
+                    visibility: 'none',
+                },
+                paint: {
+                    'line-opacity': 1,
+                    'line-color': getLayerColor(
+                        SubLayerId.Level3EcoregionsOutline
+                    ),
                     'line-width': 1.5,
                 },
             };
@@ -741,7 +1650,7 @@ export const getLayerHoverFunction = (
                     hoverOnCluster = true;
                     map.getCanvas().style.cursor = 'pointer';
                 };
-            case SubLayerId.HUC2BoundaryFill:
+            case SubLayerId.HUC2Fill:
                 return (e) => {
                     if (store.getState().main.mode === MODE.RiverRunner) {
                         return;
@@ -755,7 +1664,7 @@ export const getLayerHoverFunction = (
                         if (feature && feature.properties) {
                             const id = String(feature.properties.id);
                             map.setPaintProperty(
-                                SubLayerId.HUC2BoundaryLabels,
+                                SubLayerId.HUC2Labels,
                                 'text-opacity',
                                 ['case', ['==', ['get', 'id'], id], 1, 0]
                             );
@@ -822,7 +1731,7 @@ export const getLayerCustomHoverExitFunction = (
                     }
                     hoverPopup.remove();
                 };
-            case SubLayerId.HUC2BoundaryFill:
+            case SubLayerId.HUC2Fill:
                 return () => {
                     if (store.getState().main.mode === MODE.RiverRunner) {
                         return;
@@ -830,7 +1739,7 @@ export const getLayerCustomHoverExitFunction = (
 
                     map.getCanvas().style.cursor = '';
                     map.setPaintProperty(
-                        SubLayerId.HUC2BoundaryLabels,
+                        SubLayerId.HUC2Labels,
                         'text-opacity',
                         0
                     );
@@ -881,7 +1790,7 @@ export const getLayerMouseMoveFunction = (
                     hoverOnCluster = true;
                     map.getCanvas().style.cursor = 'pointer';
                 };
-            case SubLayerId.HUC2BoundaryFill:
+            case SubLayerId.HUC2Fill:
                 return (e) => {
                     if (store.getState().main.mode === MODE.RiverRunner) {
                         return;
@@ -895,7 +1804,7 @@ export const getLayerMouseMoveFunction = (
                             map.getCanvas().style.cursor = 'pointer';
                             const id = String(feature.properties.id);
                             map.setPaintProperty(
-                                SubLayerId.HUC2BoundaryLabels,
+                                SubLayerId.HUC2Labels,
                                 'text-opacity',
                                 ['case', ['==', ['get', 'id'], id], 1, 0]
                             );
@@ -1055,29 +1964,27 @@ export const layerDefinitions: MainLayerDefinition[] = [
         config: getLayerConfig(LayerId.MainstemsHighlight),
     },
     {
-        id: LayerId.HUC2Boundaries,
+        id: LayerId.HUC2,
         controllable: true,
         legend: false,
-        config: getLayerConfig(LayerId.HUC2Boundaries),
+        config: getLayerConfig(LayerId.HUC2),
         subLayers: [
             {
-                id: SubLayerId.HUC2BoundaryFill,
+                id: SubLayerId.HUC2Fill,
                 controllable: false,
                 legend: false,
-                config: getLayerConfig(SubLayerId.HUC2BoundaryFill),
-                hoverFunction: getLayerHoverFunction(
-                    SubLayerId.HUC2BoundaryFill
-                ),
+                config: getLayerConfig(SubLayerId.HUC2Fill),
+                hoverFunction: getLayerHoverFunction(SubLayerId.HUC2Fill),
                 customHoverExitFunction: getLayerCustomHoverExitFunction(
-                    SubLayerId.HUC2BoundaryFill
+                    SubLayerId.HUC2Fill
                 ),
                 mouseMoveFunction: getLayerMouseMoveFunction(
-                    SubLayerId.HUC2BoundaryFill
+                    SubLayerId.HUC2Fill
                 ),
             },
             // Hack to allow layer toggles to turn the labels on/off
             {
-                id: SubLayerId.HUC2BoundaryLabels,
+                id: SubLayerId.HUC2Labels,
                 controllable: true,
                 legend: false,
                 config: null,
@@ -1150,25 +2057,12 @@ export const layerDefinitions: MainLayerDefinition[] = [
     },
     // Treat as a separate layer to allow draw over the datapoints
     {
-        id: SubLayerId.HUC2BoundaryLabels,
+        id: SubLayerId.HUC2Labels,
         controllable: false,
         legend: false,
-        config: getLayerConfig(SubLayerId.HUC2BoundaryLabels),
+        config: getLayerConfig(SubLayerId.HUC2Labels),
     },
-    {
-        id: LayerId.States,
-        controllable: false,
-        legend: false,
-        config: getLayerConfig(LayerId.States),
-        subLayers: [
-            {
-                id: SubLayerId.StateOutlines,
-                controllable: false,
-                legend: false,
-                config: getLayerConfig(SubLayerId.StateOutlines),
-            },
-        ],
-    },
+
     {
         id: LayerId.RiverRunnerFlowlines,
         controllable: false,
@@ -1197,4 +2091,307 @@ export const layerDefinitions: MainLayerDefinition[] = [
             },
         ],
     },
+    {
+        id: LayerId.Gages,
+        controllable: false,
+        legend: false,
+        config: getLayerConfig(LayerId.Gages),
+    },
+    {
+        id: LayerId.Dams,
+        controllable: false,
+        legend: false,
+        config: getLayerConfig(LayerId.Dams),
+    },
+
+    // {
+    //     id: LayerId.HUC2,
+    //     controllable: false,
+    //     legend: false,
+    //     config: getLayerConfig(LayerId.HUC2),
+    //     subLayers: [
+    //         {
+    //             id: SubLayerId.HUC2Fill,
+    //             controllable: false,
+    //             legend: false,
+    //             config: getLayerConfig(SubLayerId.HUC2Fill),
+    //         },
+    //         {
+    //             id: SubLayerId.HUC2Outline,
+    //             controllable: false,
+    //             legend: false,
+    //             config: getLayerConfig(SubLayerId.HUC2Outline),
+    //         },
+    //     ],
+    // },
+    {
+        id: LayerId.HUC4,
+        controllable: false,
+        legend: false,
+        config: getLayerConfig(LayerId.HUC4),
+        subLayers: [
+            {
+                id: SubLayerId.HUC4Fill,
+                controllable: false,
+                legend: false,
+                config: getLayerConfig(SubLayerId.HUC4Fill),
+            },
+            {
+                id: SubLayerId.HUC4Outline,
+                controllable: false,
+                legend: false,
+                config: getLayerConfig(SubLayerId.HUC4Outline),
+            },
+        ],
+    },
+    {
+        id: LayerId.HUC6,
+        controllable: false,
+        legend: false,
+        config: getLayerConfig(LayerId.HUC6),
+        subLayers: [
+            {
+                id: SubLayerId.HUC6Fill,
+                controllable: false,
+                legend: false,
+                config: getLayerConfig(SubLayerId.HUC6Fill),
+            },
+            {
+                id: SubLayerId.HUC6Outline,
+                controllable: false,
+                legend: false,
+                config: getLayerConfig(SubLayerId.HUC6Outline),
+            },
+        ],
+    },
+    {
+        id: LayerId.HUC8,
+        controllable: false,
+        legend: false,
+        config: getLayerConfig(LayerId.HUC8),
+        subLayers: [
+            {
+                id: SubLayerId.HUC8Fill,
+                controllable: false,
+                legend: false,
+                config: getLayerConfig(SubLayerId.HUC8Fill),
+            },
+            {
+                id: SubLayerId.HUC8Outline,
+                controllable: false,
+                legend: false,
+                config: getLayerConfig(SubLayerId.HUC8Outline),
+            },
+        ],
+    },
+    {
+        id: LayerId.HUC10,
+        controllable: false,
+        legend: false,
+        config: getLayerConfig(LayerId.HUC10),
+        subLayers: [
+            {
+                id: SubLayerId.HUC10Fill,
+                controllable: false,
+                legend: false,
+                config: getLayerConfig(SubLayerId.HUC10Fill),
+            },
+            {
+                id: SubLayerId.HUC10Outline,
+                controllable: false,
+                legend: false,
+                config: getLayerConfig(SubLayerId.HUC10Outline),
+            },
+        ],
+    },
+    {
+        id: LayerId.HUC12,
+        controllable: false,
+        legend: false,
+        config: getLayerConfig(LayerId.HUC12),
+        subLayers: [
+            {
+                id: SubLayerId.HUC12Fill,
+                controllable: false,
+                legend: false,
+                config: getLayerConfig(SubLayerId.HUC12Fill),
+            },
+            {
+                id: SubLayerId.HUC12Outline,
+                controllable: false,
+                legend: false,
+                config: getLayerConfig(SubLayerId.HUC12Outline),
+            },
+        ],
+    },
+    {
+        id: LayerId.PublicWaterSystems,
+        controllable: false,
+        legend: false,
+        config: getLayerConfig(LayerId.PublicWaterSystems),
+        subLayers: [
+            {
+                id: SubLayerId.PublicWaterSystemsFill,
+                controllable: false,
+                legend: false,
+                config: getLayerConfig(SubLayerId.PublicWaterSystemsFill),
+            },
+            {
+                id: SubLayerId.PublicWaterSystemsOutline,
+                controllable: false,
+                legend: false,
+                config: getLayerConfig(SubLayerId.PublicWaterSystemsOutline),
+            },
+        ],
+    },
+    {
+        id: LayerId.States,
+        controllable: false,
+        legend: false,
+        config: getLayerConfig(LayerId.States),
+        subLayers: [
+            {
+                id: SubLayerId.StateFill,
+                controllable: false,
+                legend: false,
+                config: getLayerConfig(SubLayerId.StateFill),
+            },
+            {
+                id: SubLayerId.StateOutline,
+                controllable: false,
+                legend: false,
+                config: getLayerConfig(SubLayerId.StateOutline),
+            },
+        ],
+    },
+    {
+        id: LayerId.Counties,
+        controllable: false,
+        legend: false,
+        config: getLayerConfig(LayerId.Counties),
+        subLayers: [
+            {
+                id: SubLayerId.CountiesFill,
+                controllable: false,
+                legend: false,
+                config: getLayerConfig(SubLayerId.CountiesFill),
+            },
+            {
+                id: SubLayerId.CountiesOutline,
+                controllable: false,
+                legend: false,
+                config: getLayerConfig(SubLayerId.CountiesOutline),
+            },
+        ],
+    },
+    {
+        id: LayerId.AIANNH,
+        controllable: false,
+        legend: false,
+        config: getLayerConfig(LayerId.AIANNH),
+        subLayers: [
+            {
+                id: SubLayerId.AIANNHFill,
+                controllable: false,
+                legend: false,
+                config: getLayerConfig(SubLayerId.AIANNHFill),
+            },
+            {
+                id: SubLayerId.AIANNHOutline,
+                controllable: false,
+                legend: false,
+                config: getLayerConfig(SubLayerId.AIANNHOutline),
+            },
+        ],
+    },
+    {
+        id: LayerId.CoreBasedStatisticalAreas,
+        controllable: false,
+        legend: false,
+        config: getLayerConfig(LayerId.CoreBasedStatisticalAreas),
+        subLayers: [
+            {
+                id: SubLayerId.CoreBasedStatisticalAreasFill,
+                controllable: false,
+                legend: false,
+                config: getLayerConfig(
+                    SubLayerId.CoreBasedStatisticalAreasFill
+                ),
+            },
+            {
+                id: SubLayerId.CoreBasedStatisticalAreasOutline,
+                controllable: false,
+                legend: false,
+                config: getLayerConfig(
+                    SubLayerId.CoreBasedStatisticalAreasOutline
+                ),
+            },
+        ],
+    },
+    {
+        id: LayerId.UrbanAreas,
+        controllable: false,
+        legend: false,
+        config: getLayerConfig(LayerId.UrbanAreas),
+        subLayers: [
+            {
+                id: SubLayerId.UrbanAreasFill,
+                controllable: false,
+                legend: false,
+                config: getLayerConfig(SubLayerId.UrbanAreasFill),
+            },
+            {
+                id: SubLayerId.UrbanAreasOutline,
+                controllable: false,
+                legend: false,
+                config: getLayerConfig(SubLayerId.UrbanAreasOutline),
+            },
+        ],
+    },
+    {
+        id: LayerId.Places,
+        controllable: false,
+        legend: false,
+        config: getLayerConfig(LayerId.Places),
+        subLayers: [
+            {
+                id: SubLayerId.PlacesFill,
+                controllable: false,
+                legend: false,
+                config: getLayerConfig(SubLayerId.PlacesFill),
+            },
+            {
+                id: SubLayerId.PlacesOutline,
+                controllable: false,
+                legend: false,
+                config: getLayerConfig(SubLayerId.PlacesOutline),
+            },
+        ],
+    },
+    {
+        id: LayerId.Level3Ecoregions,
+        controllable: false,
+        legend: false,
+        config: getLayerConfig(LayerId.Level3Ecoregions),
+        subLayers: [
+            {
+                id: SubLayerId.Level3EcoregionsFill,
+                controllable: false,
+                legend: false,
+                config: getLayerConfig(SubLayerId.Level3EcoregionsFill),
+            },
+            {
+                id: SubLayerId.Level3EcoregionsOutline,
+                controllable: false,
+                legend: false,
+                config: getLayerConfig(SubLayerId.Level3EcoregionsOutline),
+            },
+        ],
+    },
 ];
+
+export const getLayerDefinition = (
+    layerId: LayerId
+): MainLayerDefinition | undefined => {
+    return layerDefinitions.find(({ id }) => id === String(layerId));
+};

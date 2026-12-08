@@ -44,12 +44,8 @@ export const useModeSwitcher = () => {
                 );
             }
 
-            if (map.getLayer(LayerId.HUC2Boundaries)) {
-                map.setPaintProperty(
-                    LayerId.HUC2Boundaries,
-                    'line-opacity',
-                    0.6
-                );
+            if (map.getLayer(LayerId.HUC2)) {
+                map.setPaintProperty(LayerId.HUC2, 'line-opacity', 0.6);
             }
         };
 
@@ -60,9 +56,9 @@ export const useModeSwitcher = () => {
             dispatch(
                 setLayerVisibility({
                     [LayerId.MajorRivers]: true,
-                    [LayerId.HUC2Boundaries]: true,
+                    [LayerId.HUC2]: true,
                     [LayerId.Mainstems]: false,
-                    [SubLayerId.HUC2BoundaryLabels]: false,
+                    [SubLayerId.HUC2Labels]: false,
                     [LayerId.AssociatedData]: false,
                     [SubLayerId.AssociatedDataClusterCount]: false,
                     [SubLayerId.AssociatedDataClusters]: false,
@@ -97,12 +93,8 @@ export const useModeSwitcher = () => {
                     );
                 }
 
-                if (map.getLayer(LayerId.HUC2Boundaries)) {
-                    map.setPaintProperty(
-                        LayerId.HUC2Boundaries,
-                        'line-opacity',
-                        0.6
-                    );
+                if (map.getLayer(LayerId.HUC2)) {
+                    map.setPaintProperty(LayerId.HUC2, 'line-opacity', 0.6);
                 }
 
                 map.setMaxBounds(MAX_BOUNDS);
@@ -143,12 +135,8 @@ export const useModeSwitcher = () => {
                     );
                 }
 
-                if (map.getLayer(LayerId.HUC2Boundaries)) {
-                    map.setPaintProperty(
-                        LayerId.HUC2Boundaries,
-                        'line-opacity',
-                        1
-                    );
+                if (map.getLayer(LayerId.HUC2)) {
+                    map.setPaintProperty(LayerId.HUC2, 'line-opacity', 1);
                 }
 
                 const hasMaxBounds = map.getMaxBounds() !== null;

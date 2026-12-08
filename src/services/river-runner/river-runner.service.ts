@@ -1,11 +1,19 @@
 'use client';
 
-import type { GeoJSONSource, LngLat, LngLatBoundsLike, Map } from 'mapbox-gl';
+import type {
+    GeoJSONSource,
+    LngLat,
+    LngLatBoundsLike,
+    Map,
+    Popup,
+} from 'mapbox-gl';
 import {
     TMapInteraction,
     TRunSettings,
     TFrameSettings,
     TRiverProperties,
+    TReferenceLayerMap,
+    TReferenceFeatureGroups,
 } from '@/services/river-runner/types';
 import { RiverRunnerStateService } from '@/services/river-runner/river-runner.state';
 import LoadingManager from '@/managers/loading.manager';
@@ -39,7 +47,7 @@ import { positionCamera } from '@/services/river-runner/utils/positionCamera';
 import { getDataBounds } from '@/services/river-runner/utils/getDataBounds';
 import { LOADING_TYPE } from '@/lib/state/loading/types';
 import type { InitialState as TMainInitialState } from '@/lib/state/main/types';
-import { MAP_ID } from '@/app/features/MainMap/config';
+import { getLayerDefinition, MAP_ID } from '@/app/features/MainMap/config';
 import {
     SourceId,
     LayerId,
@@ -55,6 +63,15 @@ import { NOTIFICATION_TYPE } from '@/lib/state/notifications/types';
 import { MainstemData } from '@/app/types';
 import { clipLine } from '@/services/river-runner/utils/clipLine';
 import { findClosestFeatureToPoint } from '@/services/river-runner/utils/findClosestFeatureToPoint';
+import {
+    getFeatureId,
+    getLayerId,
+    getReferenceFeatureGroups,
+    isTFeaturePair,
+} from './utils/getReferenceFeatureGroups';
+import { findNearestFeature } from './utils/findNearestFeature';
+import { Root } from 'react-dom/client';
+import { showRiverRunnerPopup } from '@/app/features/RiverRunner/Popup/show';
 
 export type TRiverRunnerDependencies = {
     loadingManager: LoadingManager;
@@ -74,9 +91,15 @@ export class RiverRunnerService {
     private deps: TRiverRunnerDependencies;
     protected map: Map | null = null;
     protected miniMap: Map | null = null;
+    protected popup: Popup | null = null;
+    protected root: Root | null = null;
+    protected container: HTMLDivElement | null = null;
     private advanced: boolean;
     private visibleLayers: TMainInitialState['visibleLayers'] | null = null;
     private originalStyle: BasemapStyles | null = null;
+    private referenceFeatureGroups: TReferenceFeatureGroups | null = null;
+    private activePopupGroupId: string | null = null;
+    private activePopupFeatureId: string | null = null;
 
     constructor(
         deps: TRiverRunnerDependencies,
@@ -98,9 +121,9 @@ export class RiverRunnerService {
         this.visibleLayers = this.deps.stateService.getLayerVisiblity();
         this.deps.stateService.setLayerVisiblity({
             [LayerId.MajorRivers]: false,
-            [LayerId.HUC2Boundaries]: false,
+            [LayerId.HUC2]: false,
             [LayerId.Mainstems]: false,
-            [SubLayerId.HUC2BoundaryLabels]: false,
+            [SubLayerId.HUC2Labels]: false,
             [LayerId.AssociatedData]: false,
             [SubLayerId.AssociatedDataClusterCount]: false,
             [SubLayerId.AssociatedDataClusters]: false,
@@ -157,6 +180,142 @@ export class RiverRunnerService {
         }
     }
 
+    private getPopupFeature() {
+        if (
+            !this.activePopupGroupId ||
+            !this.activePopupFeatureId ||
+            !this.referenceFeatureGroups
+        ) {
+            console.error('Missing active group or feature Id.');
+            return;
+        }
+
+        const pointLayers =
+            this.referenceFeatureGroups.pointLayers[this.activePopupGroupId];
+
+        if (pointLayers) {
+            return pointLayers.find(
+                (l) => getFeatureId(l) === this.activePopupFeatureId
+            );
+        }
+
+        const polygonLayers =
+            this.referenceFeatureGroups.polygonLayers[this.activePopupGroupId];
+
+        if (polygonLayers) {
+            return polygonLayers.find(
+                (l) =>
+                    getFeatureId(l.fill) === this.activePopupFeatureId ||
+                    getFeatureId(l.outline) === this.activePopupFeatureId
+            )?.outline;
+        }
+    }
+
+    // Making this an arrow function keeps the 'this' context explicit
+    private getNextPopup = () => {
+        if (
+            !this.activePopupGroupId ||
+            !this.activePopupFeatureId ||
+            !this.referenceFeatureGroups
+        ) {
+            console.error('Missing active group or feature Id.');
+            return;
+        }
+
+        const pointLayers =
+            this.referenceFeatureGroups.pointLayers[this.activePopupGroupId];
+
+        if (pointLayers) {
+            const currentIndex = pointLayers.findIndex(
+                (l) => getFeatureId(l) === this.activePopupFeatureId
+            );
+
+            if (currentIndex !== -1) {
+                const nextIndex =
+                    currentIndex === pointLayers.length - 1
+                        ? 0
+                        : currentIndex + 1;
+                this.activePopupFeatureId = getFeatureId(
+                    pointLayers[nextIndex]
+                );
+            } else {
+                console.error('Unable to find next popup feature index.');
+            }
+        }
+
+        const polygonLayers =
+            this.referenceFeatureGroups.polygonLayers[this.activePopupGroupId];
+
+        if (polygonLayers) {
+            const currentIndex = polygonLayers.findIndex(
+                (l) =>
+                    getFeatureId(l.fill) === this.activePopupFeatureId ||
+                    getFeatureId(l.outline) === this.activePopupFeatureId
+            );
+
+            if (currentIndex !== -1) {
+                const nextIndex =
+                    currentIndex === polygonLayers.length - 1
+                        ? 0
+                        : currentIndex + 1;
+                this.activePopupFeatureId = getFeatureId(
+                    polygonLayers[nextIndex].outline
+                );
+            } else {
+                console.error('Unable to find next popup feature index.');
+            }
+        }
+
+        this.showPopup();
+    };
+
+    private showPopup() {
+        if (
+            !this.activePopupGroupId ||
+            !this.activePopupFeatureId ||
+            !this.referenceFeatureGroups
+        ) {
+            console.error('Missing active group or feature Id.');
+            return;
+        }
+
+        if (!this.hasMap()) {
+            return;
+        }
+
+        if (!this.hasPopup()) {
+            return;
+        }
+
+        if (!this.hasRoot()) {
+            return;
+        }
+
+        if (!this.hasContainer()) {
+            return;
+        }
+
+        const feature = this.getPopupFeature();
+
+        if (!feature) {
+            console.error('Unable to locate feature for popup.');
+            return;
+        }
+
+        showRiverRunnerPopup(
+            this.map,
+            feature,
+            this.root,
+            this.container,
+            this.popup,
+            true,
+            this.getNextPopup,
+            this.getNextPopup,
+            this.getNextPopup,
+            this.getNextPopup
+        );
+    }
+
     setMap(map: Map) {
         this.map = map;
 
@@ -173,6 +332,40 @@ export class RiverRunnerService {
         return Boolean(this.miniMap);
     }
 
+    private hasMiniMap(): this is this & { miniMap: Map } {
+        return this.miniMap !== null;
+    }
+
+    setPopup(popup: Popup) {
+        this.popup = popup;
+
+        return Boolean(this.popup);
+    }
+
+    private hasPopup(): this is this & { popup: Popup } {
+        return this.popup !== null;
+    }
+
+    setRoot(root: Root) {
+        this.root = root;
+
+        return Boolean(this.root);
+    }
+
+    private hasRoot(): this is this & { root: Root } {
+        return this.root !== null;
+    }
+
+    setContainer(container: HTMLDivElement) {
+        this.container = container;
+
+        return Boolean(this.container);
+    }
+
+    private hasContainer(): this is this & { container: HTMLDivElement } {
+        return this.container !== null;
+    }
+
     private async manage<T>(fetcher: () => Promise<T>): Promise<T | undefined> {
         try {
             return await fetcher();
@@ -185,10 +378,6 @@ export class RiverRunnerService {
                 8000
             );
         }
-    }
-
-    private hasMiniMap(): this is this & { miniMap: Map } {
-        return this.miniMap !== null;
     }
 
     setDriver(driver: Partial<TDriver>) {
@@ -785,6 +974,12 @@ export class RiverRunnerService {
         this.deps.stateService.setDriver(DEFAULT_DRIVER);
         this.deps.stateService.setFlag({ paused: false });
 
+        for (const layerId of this.deps.stateService.getReferenceLayers()) {
+            if (this.map.getLayer(layerId)) {
+                this.map.setLayoutProperty(layerId, 'visibility', 'visible');
+            }
+        }
+
         // SL: Fly to clicked point and pitch camera (initial "raindrop" animation)
         this.map.flyTo({
             center: settings.center,
@@ -1082,6 +1277,8 @@ export class RiverRunnerService {
                 );
                 const currentLocation = featureCollection([point(alongTarget)]);
                 this.addCurrentPositionToMiniMap(currentLocation);
+                this.exposeReferenceFeatures(alongTarget);
+
                 lastStoreUpdate = time;
             }
             frameSettings.tick = frameSettings.tick + 1;
@@ -1090,6 +1287,132 @@ export class RiverRunnerService {
         };
 
         window?.requestAnimationFrame(frame);
+    }
+
+    // export type TReferenceLayerMap = {
+    //     renderedFeaturesList: Array<LayerId | SubLayerId>;
+    //     layerDefinitions: MainLayerDefinition[];
+    // };
+    private createLayerMap(): TReferenceLayerMap | undefined {
+        if (!this.hasMap()) {
+            // TODO: handling
+            console.error('No map provided');
+            return;
+        }
+
+        const referenceLayers = this.deps.stateService.getReferenceLayers();
+
+        const referenceLayerMap: TReferenceLayerMap = {
+            renderedFeaturesList: [],
+            layerDefinitions: [],
+        };
+
+        for (const layerId of referenceLayers) {
+            const layerDefinition = getLayerDefinition(layerId);
+
+            if (layerDefinition) {
+                let existInMap = false;
+                if (this.map?.getLayer(layerId)) {
+                    referenceLayerMap.renderedFeaturesList.push(layerId);
+                    existInMap = true;
+                }
+
+                for (const { id } of layerDefinition?.subLayers ?? []) {
+                    if (this.map?.getLayer(id)) {
+                        referenceLayerMap.renderedFeaturesList.push(layerId);
+                        existInMap = true;
+                    }
+                }
+
+                if (existInMap) {
+                    referenceLayerMap.layerDefinitions.push(layerDefinition);
+                } else {
+                    console.warn(
+                        'No layers or sub-layers found in map for reference layer: ',
+                        layerId
+                    );
+                }
+            } else {
+                console.warn(
+                    'Unable to locate layer definition for reference layer: ',
+                    layerId
+                );
+            }
+        }
+
+        return referenceLayerMap;
+    }
+
+    private exposeReferenceFeatures(position: Position) {
+        if (!this.hasMap()) {
+            // TODO: handling
+            console.error('No map provided');
+            return;
+        }
+
+        const layerMap = this.createLayerMap();
+
+        if (!layerMap) {
+            console.error('Unable to create a layer map.');
+            return;
+        }
+
+        const features = this.map.queryRenderedFeatures({
+            layers: layerMap.renderedFeaturesList,
+        });
+
+        const closestFeature = findNearestFeature(position, features);
+        if (!closestFeature) {
+            console.error('Unable to locate closest feature');
+            return;
+        }
+
+        // The popup for the current feature is still visible
+        if (
+            this.activePopupFeatureId &&
+            this.activePopupGroupId &&
+            features.some(
+                (f) =>
+                    getLayerId(f.layer) === this.activePopupGroupId &&
+                    getFeatureId(f) === this.activePopupFeatureId
+            )
+        ) {
+            return;
+        }
+        const featureGroups = getReferenceFeatureGroups(features);
+
+        if (!featureGroups) {
+            return;
+        }
+
+        this.referenceFeatureGroups = featureGroups;
+
+        const entries = [
+            ...Object.entries(this.referenceFeatureGroups.pointLayers),
+            ...Object.entries(this.referenceFeatureGroups.polygonLayers),
+        ];
+
+        const firstGroupId = entries.find(([, features]) =>
+            features.some((feature) =>
+                isTFeaturePair(feature)
+                    ? getFeatureId(feature.fill) ===
+                          getFeatureId(closestFeature) ||
+                      getFeatureId(feature.outline) ===
+                          getFeatureId(closestFeature)
+                    : getFeatureId(feature) === getFeatureId(closestFeature)
+            )
+        )?.[0];
+
+        if (!firstGroupId) {
+            console.error('Unable to locate first feature group.');
+            return;
+        }
+
+        this.activePopupGroupId = firstGroupId;
+        this.activePopupFeatureId = getFeatureId(closestFeature);
+
+        // Show first popup
+        this.showPopup();
     }
 
     private exitNavigation({ coordinatePath }: { coordinatePath: Position[] }) {

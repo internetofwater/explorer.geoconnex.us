@@ -6,6 +6,7 @@ import {
     setFlag,
     setFrameSettings,
     setPhaseJump,
+    setReferenceLayers,
     setRiverFeatures,
     setRunSettings,
     setStart,
@@ -88,6 +89,14 @@ export class RiverRunnerStateService {
     }
     setPhaseJump(payload: TInitialState['phaseJump']) {
         this.store.dispatch(setPhaseJump(payload));
+    }
+
+    // Reference Layers
+    getReferenceLayers() {
+        return this.store.getState().riverRunner.referenceLayers;
+    }
+    setReferenceLayers(payload: TInitialState['referenceLayers']) {
+        this.store.dispatch(setReferenceLayers(payload));
     }
 
     getRiverFeatures() {

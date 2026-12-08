@@ -29,9 +29,9 @@ const initialState: InitialState = {
     view: 'map',
     visibleLayers: {
         [LayerId.MajorRivers]: true,
-        [LayerId.HUC2Boundaries]: true,
+        [LayerId.HUC2]: true,
         [LayerId.Mainstems]: true,
-        [SubLayerId.HUC2BoundaryLabels]: true,
+        [SubLayerId.HUC2Labels]: true,
         [LayerId.AssociatedData]: true,
         [SubLayerId.AssociatedDataClusterCount]: true,
         [SubLayerId.AssociatedDataClusters]: true,
