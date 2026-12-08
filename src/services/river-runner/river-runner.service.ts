@@ -29,6 +29,7 @@ import {
 import {
     along,
     bbox,
+    centroid,
     distance,
     feature,
     featureCollection,
@@ -196,7 +197,7 @@ export class RiverRunnerService {
                 ][0] ??
                 this.referenceFeatureGroups.polygonLayers[
                     this.activePopupSourceId
-                ][0]?.outline ??
+                ][0] ??
                 null;
 
             this.deps.stateService.setReferenceFeature(
@@ -208,15 +209,15 @@ export class RiverRunnerService {
         const pointLayers =
             this.referenceFeatureGroups.pointLayers[this.activePopupSourceId];
 
-        if (pointLayers) {
+        if (pointLayers && pointLayers.length > 0) {
             const currentIndex = pointLayers.findIndex(
                 (l) => getFeatureId(l) === getFeatureId(referenceFeature)
             );
 
             if (currentIndex !== -1) {
                 const nextIndex =
-                    currentIndex === pointLayers.length - 1
-                        ? 0
+                    currentIndex === 0
+                        ? pointLayers.length - 1
                         : currentIndex - 1;
 
                 const nextFeature = pointLayers[nextIndex];
@@ -231,11 +232,9 @@ export class RiverRunnerService {
         const polygonLayers =
             this.referenceFeatureGroups.polygonLayers[this.activePopupSourceId];
 
-        if (polygonLayers) {
+        if (polygonLayers && polygonLayers.length > 0) {
             const currentIndex = polygonLayers.findIndex(
-                (l) =>
-                    getFeatureId(l.fill) === getFeatureId(referenceFeature) ||
-                    getFeatureId(l.outline) === getFeatureId(referenceFeature)
+                (l) => getFeatureId(l) === getFeatureId(referenceFeature)
             );
 
             if (currentIndex !== -1) {
@@ -243,7 +242,7 @@ export class RiverRunnerService {
                     currentIndex === 0
                         ? polygonLayers.length - 1
                         : currentIndex - 1;
-                const nextFeature = polygonLayers[nextIndex].outline;
+                const nextFeature = polygonLayers[nextIndex];
                 this.deps.stateService.setReferenceFeature(
                     feature(nextFeature.geometry, nextFeature.properties)
                 );
@@ -270,7 +269,7 @@ export class RiverRunnerService {
                 ][0] ??
                 this.referenceFeatureGroups.polygonLayers[
                     this.activePopupSourceId
-                ][0]?.outline ??
+                ][0] ??
                 null;
 
             this.deps.stateService.setReferenceFeature(
@@ -282,15 +281,15 @@ export class RiverRunnerService {
         const pointLayers =
             this.referenceFeatureGroups.pointLayers[this.activePopupSourceId];
 
-        if (pointLayers) {
+        if (pointLayers && pointLayers.length > 0) {
             const currentIndex = pointLayers.findIndex(
                 (l) => getFeatureId(l) === getFeatureId(referenceFeature)
             );
 
             if (currentIndex !== -1) {
                 const nextIndex =
-                    currentIndex === 0
-                        ? pointLayers.length - 1
+                    currentIndex === pointLayers.length - 1
+                        ? 0
                         : currentIndex + 1;
 
                 const nextFeature = pointLayers[nextIndex];
@@ -305,11 +304,9 @@ export class RiverRunnerService {
         const polygonLayers =
             this.referenceFeatureGroups.polygonLayers[this.activePopupSourceId];
 
-        if (polygonLayers) {
+        if (polygonLayers && polygonLayers.length > 0) {
             const currentIndex = polygonLayers.findIndex(
-                (l) =>
-                    getFeatureId(l.fill) === getFeatureId(referenceFeature) ||
-                    getFeatureId(l.outline) === getFeatureId(referenceFeature)
+                (l) => getFeatureId(l) === getFeatureId(referenceFeature)
             );
 
             if (currentIndex !== -1) {
@@ -317,7 +314,7 @@ export class RiverRunnerService {
                     currentIndex === polygonLayers.length - 1
                         ? 0
                         : currentIndex + 1;
-                const nextFeature = polygonLayers[nextIndex].outline;
+                const nextFeature = polygonLayers[nextIndex];
                 this.deps.stateService.setReferenceFeature(
                     feature(nextFeature.geometry, nextFeature.properties)
                 );
@@ -1466,9 +1463,20 @@ export class RiverRunnerService {
             return;
         }
 
-        const features = this.map.queryRenderedFeatures({
-            layers: layerMap.renderedFeaturesList,
-        });
+        // Add 100px padding to not grab features near the edge of the screen
+        const padding = 100;
+
+        const canvas = this.map.getCanvas();
+
+        const features = this.map.queryRenderedFeatures(
+            [
+                [padding, padding],
+                [canvas.width - padding, canvas.height - padding],
+            ],
+            {
+                layers: layerMap.renderedFeaturesList,
+            }
+        );
 
         // No features visible, non-issue
         if (features.length === 0) {
@@ -1495,16 +1503,52 @@ export class RiverRunnerService {
         // The popup for the current feature is still visible
         // Returning at this point will allow the feature groups
         // to update regardless
-        if (
-            referenceFeature &&
-            this.activePopupSourceId &&
-            features.some(
-                (f) =>
-                    getLayerId(f.layer) === this.activePopupSourceId &&
-                    getFeatureId(f) === getFeatureId(referenceFeature)
-            )
-        ) {
-            return;
+
+        if (referenceFeature && this.activePopupSourceId) {
+            // Move the reference feature
+            if (this.hasPopup()) {
+                // Is there another tiled feature we can replace the current with?
+                const onScreenFeatures = features.filter(
+                    (f) =>
+                        getLayerId(f.layer) === this.activePopupSourceId &&
+                        getFeatureId(f) === getFeatureId(referenceFeature)
+                );
+
+                // Is our specific feature still on screen
+                const onScreenFeature = onScreenFeatures.find(
+                    (f) =>
+                        f?.properties?.fid === referenceFeature?.properties?.fid
+                );
+
+                // Is our popup still visible
+                if (
+                    onScreenFeature &&
+                    this.map.getBounds().contains(this.popup.getLngLat())
+                ) {
+                    return;
+                }
+
+                const closestFeature = findNearestFeature(
+                    position,
+                    onScreenFeatures
+                );
+                if (closestFeature) {
+                    this.popup.setLngLat(
+                        centroid(closestFeature).geometry.coordinates as [
+                            number,
+                            number,
+                        ]
+                    );
+                    this.deps.stateService.setReferenceFeature(
+                        feature(
+                            closestFeature.geometry,
+                            closestFeature.properties
+                        )
+                    );
+
+                    return;
+                }
+            }
         }
 
         const entries = [
