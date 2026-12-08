@@ -14,13 +14,12 @@ import {
     Map,
     Popup,
 } from 'mapbox-gl';
-import { defaultGeoJson } from '@/lib/state/consts';
 import { basemaps } from '@/app/components/Map/consts';
 import { huc02Centers } from '@/data/huc02Centers';
 import { getLineTracingEvent } from '@/app/features/MainMap/utils';
+import { Root } from 'react-dom/client';
 import {
     CLUSTER_TRANSITION_ZOOM,
-    GHOST_SUFFIX,
     HUC_FILTER_EXPRESSION,
     MAINSTEM_COLOR_EXPRESSION,
     MAINSTEM_DRAINAGE_PROPERTY,
@@ -28,54 +27,17 @@ import {
     MAINSTEM_GHOST_WIDTH_EXPRESSION,
     LARGE_MAINSTEM_VISIBLE_ZOOM,
     MAINSTEM_WIDTH_EXPRESSION,
+    SourceId,
+    LayerId,
+    SubLayerId,
 } from '@/app/features/MainMap/consts';
+import { getDefaultGeojson } from '@/lib/state/utils';
+import store from '@/lib/state/store';
+import { MODE } from '@/lib/state/main/types';
 
 export const MAP_ID = 'main';
 
 export const BASEMAP = basemaps[BasemapId.Dark];
-
-const APPLICATION_PREFIX = 'expl-application';
-
-export const REGISTERED_PREFIXES = [APPLICATION_PREFIX] as const;
-
-export enum SourceId {
-    Mainstems = `${APPLICATION_PREFIX}-mainstems_v3`,
-    MajorRivers = `${APPLICATION_PREFIX}-major-rivers-source`,
-    HUC2Boundaries = `${APPLICATION_PREFIX}-hu02`,
-    AssociatedData = `${APPLICATION_PREFIX}-associated-data-source`,
-    HUC2GeoJSON = `${APPLICATION_PREFIX}-huc-02-geojson`,
-    SummaryPoints = `${APPLICATION_PREFIX}-summary-points`,
-    GeocoderResult = `${APPLICATION_PREFIX}-geocoder-result-source`,
-}
-
-export enum LayerId {
-    Mainstems = `${APPLICATION_PREFIX}-mainstems-layer`,
-    HUC2Boundaries = `${APPLICATION_PREFIX}-huc-2-boundaries`,
-    MajorRivers = `${APPLICATION_PREFIX}-major-rivers`,
-    AssociatedData = `${APPLICATION_PREFIX}-associated-data`,
-    SummaryPoints = `${APPLICATION_PREFIX}-summary-points`,
-    MainstemsHighlight = `${APPLICATION_PREFIX}-mainstems-highlight`,
-    GeocoderResultLine = `${APPLICATION_PREFIX}-geocoder-result-line`,
-    GeocoderResultCircle = `${APPLICATION_PREFIX}-geocoder-result-circle`,
-}
-
-export enum SubLayerId {
-    MainstemsGhost = `${APPLICATION_PREFIX}-` +
-        LayerId.Mainstems +
-        GHOST_SUFFIX,
-    HUC2BoundaryLabels = `${APPLICATION_PREFIX}-huc-2-boundaries-labels`,
-    HUC2BoundaryFill = `${APPLICATION_PREFIX}-huc-2-boundaries-Fill`,
-    AssociatedDataClusters = `${APPLICATION_PREFIX}-associated-data-clusters`,
-    AssociatedDataClusterCount = `${APPLICATION_PREFIX}-associated-data-cluster-count`,
-    AssociatedDataUnclustered = `${APPLICATION_PREFIX}-associated-data-unclustered-point`,
-    SummaryPointsSiteName = `${APPLICATION_PREFIX}-summary-points-site-name`,
-    SummaryPointsTotal = `${APPLICATION_PREFIX}-summary-points-site-total`,
-}
-
-export const allLayerIds = [
-    ...Object.values(LayerId),
-    ...Object.values(SubLayerId),
-];
 
 /**********************************************************************
  * Define the various datasources this map will use
@@ -96,9 +58,9 @@ export const sourceConfigs: SourceConfig[] = [
                 `https://reference.geoconnex.us/collections/mainstems_v3/tiles/WebMercatorQuad/{z}/{y}/{x}?f=mvt`,
             ],
             minzoom: 0,
-
             maxzoom: 10,
             tileSize: 512,
+            // Bounds from Reference Collection Metadata
             bounds: [-124.707777, 25.190876, -67.05824, 49.376613],
         },
     },
@@ -107,7 +69,7 @@ export const sourceConfigs: SourceConfig[] = [
         type: Sources.GeoJSON,
         definition: {
             type: 'geojson',
-            data: defaultGeoJson,
+            data: getDefaultGeojson(),
             cluster: true,
             clusterMaxZoom: 20, // Max zoom to cluster points on
             clusterRadius: 50,
@@ -122,9 +84,9 @@ export const sourceConfigs: SourceConfig[] = [
                 `https://reference.geoconnex.us/collections/hu02/tiles/WebMercatorQuad/{z}/{y}/{x}?f=mvt`,
             ],
             minzoom: 0,
-
             maxzoom: 10,
             tileSize: 512,
+            // Bounds from Reference Collection Metadata
             bounds: [-179.229468, -14.42442, 179.856484, 71.439451],
         },
     },
@@ -133,11 +95,23 @@ export const sourceConfigs: SourceConfig[] = [
         type: Sources.GeoJSON,
         definition: {
             type: 'geojson',
-            data: {
-                type: 'FeatureCollection',
-                features: [],
-            },
+            data: getDefaultGeojson(),
             cluster: false,
+        },
+    },
+    {
+        id: SourceId.States,
+        type: Sources.VectorTile,
+        definition: {
+            type: 'vector',
+            tiles: [
+                `https://reference.geoconnex.us/collections/states/tiles/WebMercatorQuad/{z}/{y}/{x}?f=mvt`,
+            ],
+            minzoom: 0,
+            maxzoom: 16,
+            tileSize: 512,
+            // Bounds from Reference Collection Metadata
+            bounds: [-179.148909, -14.548699, 179.77847011250077, 71.365162],
         },
     },
     {
@@ -154,11 +128,28 @@ export const sourceConfigs: SourceConfig[] = [
         type: Sources.GeoJSON,
         definition: {
             type: 'geojson',
-            data: {
-                type: 'FeatureCollection',
-                features: [],
-            },
+            data: getDefaultGeojson(),
             cluster: false,
+        },
+    },
+    {
+        id: SourceId.RiverRunnerFlowlines,
+        type: Sources.GeoJSON,
+        definition: {
+            type: 'geojson',
+            data: getDefaultGeojson(),
+            cluster: false,
+            lineMetrics: true,
+        },
+    },
+    {
+        id: SourceId.Terrain,
+        type: Sources.Vector,
+        definition: {
+            type: 'raster-dem',
+            url: 'mapbox://mapbox.mapbox-terrain-dem-v1',
+            tileSize: 512,
+            maxzoom: 14,
         },
     },
 ];
@@ -224,6 +215,8 @@ export const getLayerColor = (
         case LayerId.MajorRivers:
             return '#536663';
         case LayerId.HUC2Boundaries:
+            return '#FFF';
+        case SubLayerId.StateOutlines:
             return '#FFF';
         case LayerId.AssociatedData:
             return ''; // Special case, no parent layer def
@@ -595,7 +588,98 @@ export const getLayerConfig = (
                     'circle-radius': 6,
                 },
             };
+        case SubLayerId.RiverRunnerFlowlinesMain:
+            return {
+                id: SubLayerId.RiverRunnerFlowlinesMain,
+                type: LayerType.Line,
+                source: SourceId.RiverRunnerFlowlines,
+                layout: {
+                    'line-cap': 'round',
+                    'line-join': 'round',
+                },
+                paint: {
+                    'line-color': '#6BC5D2',
+                    'line-gradient': [
+                        'interpolate',
+                        ['linear'],
+                        ['line-progress'],
+                        0,
+                        '#6BC5D2',
+                        0.5,
+                        '#7AD1DB',
+                        1,
+                        '#5DAFBE',
+                    ],
+                    'line-width': 15,
 
+                    // 'line-width': 80,
+                    'line-blur': 0.5,
+                },
+            };
+        case SubLayerId.RiverRunnerFlowlinesOutline:
+            return {
+                id: SubLayerId.RiverRunnerFlowlinesOutline,
+                type: LayerType.Line,
+                source: SourceId.RiverRunnerFlowlines,
+                layout: {
+                    'line-cap': 'round',
+                    'line-join': 'round',
+                },
+                paint: {
+                    // 'line-color': '#0F0',
+                    'line-color': '#4A7885',
+                    // 'line-width': 85,
+                    'line-width': 20,
+                    'line-opacity': 0.8,
+                    'line-blur': 1.25,
+                },
+            };
+        case SubLayerId.RiverRunnerFlowlinesHighlight:
+            return {
+                id: SubLayerId.RiverRunnerFlowlinesHighlight,
+                type: LayerType.Line,
+                source: SourceId.RiverRunnerFlowlines,
+                layout: {
+                    'line-cap': 'round',
+                    'line-join': 'round',
+                },
+                paint: {
+                    'line-color': '#BCEBF2',
+                    // 'line-color': '#F00',
+                    'line-width': 8,
+                    'line-opacity': 0.6,
+                },
+            };
+        case LayerId.States:
+            return {
+                id: LayerId.States,
+                type: LayerType.Fill,
+                source: SourceId.States,
+                'source-layer': 'states',
+                layout: {
+                    visibility: 'none',
+                },
+                paint: {
+                    'fill-opacity': 0,
+                },
+            };
+        case SubLayerId.StateOutlines:
+            return {
+                id: SubLayerId.StateOutlines,
+                type: LayerType.Line,
+                source: SourceId.States,
+                'source-layer': 'states',
+                layout: {
+                    'line-cap': 'round',
+                    'line-join': 'round',
+                    visibility: 'none',
+                },
+                paint: {
+                    'line-opacity': 1,
+                    'line-color': getLayerColor(SubLayerId.StateOutlines),
+                    'line-width': 1.5,
+                },
+            };
         default:
             return null;
     }
@@ -607,13 +691,27 @@ let hoverOnCluster = false;
 export const getLayerHoverFunction = (
     id: LayerId | SubLayerId
 ): CustomListenerFunction => {
-    return (map: Map, hoverPopup: Popup, persistentPopup: Popup) => {
+    return (
+        map: Map,
+        hoverPopup: Popup,
+        persistentPopup: Popup,
+        root: Root,
+        container: HTMLDivElement
+    ) => {
         switch (id) {
             case SubLayerId.MainstemsGhost:
-                return (e) =>
+                return (e) => {
+                    if (store.getState().main.mode === MODE.RiverRunner) {
+                        return;
+                    }
                     getLineTracingEvent(e, map, hoverPopup, LayerId.Mainstems);
+                };
             case LayerId.Mainstems:
                 return (e) => {
+                    if (store.getState().main.mode === MODE.RiverRunner) {
+                        return;
+                    }
+
                     if (!hoverOnCluster) {
                         const zoom = map.getZoom();
                         if (zoom > LARGE_MAINSTEM_VISIBLE_ZOOM) {
@@ -636,11 +734,19 @@ export const getLayerHoverFunction = (
 
             case SubLayerId.AssociatedDataClusters:
                 return () => {
+                    if (store.getState().main.mode === MODE.RiverRunner) {
+                        return;
+                    }
+
                     hoverOnCluster = true;
                     map.getCanvas().style.cursor = 'pointer';
                 };
             case SubLayerId.HUC2BoundaryFill:
                 return (e) => {
+                    if (store.getState().main.mode === MODE.RiverRunner) {
+                        return;
+                    }
+
                     const zoom = map.getZoom();
                     if (zoom < LARGE_MAINSTEM_VISIBLE_ZOOM) {
                         map.getCanvas().style.cursor = 'pointer';
@@ -663,6 +769,8 @@ export const getLayerHoverFunction = (
                     console.log('Available Popups: ');
                     console.log('Hover: ', hoverPopup);
                     console.log('Persistent: ', persistentPopup);
+                    console.log('Content Root: ', root);
+                    console.log('Content Container: ', container);
 
                     map.getCanvas().style.cursor = 'pointer';
                 };
@@ -685,15 +793,29 @@ export const getLayerHoverFunction = (
 export const getLayerCustomHoverExitFunction = (
     id: LayerId | SubLayerId
 ): CustomListenerFunction => {
-    return (map: Map, hoverPopup: Popup, persistentPopup: Popup) => {
+    return (
+        map: Map,
+        hoverPopup: Popup,
+        persistentPopup: Popup,
+        root: Root,
+        container: HTMLDivElement
+    ) => {
         switch (id) {
             case SubLayerId.AssociatedDataClusters:
                 return () => {
+                    if (store.getState().main.mode === MODE.RiverRunner) {
+                        return;
+                    }
+
                     hoverOnCluster = false;
                     map.getCanvas().style.cursor = '';
                 };
             case LayerId.Mainstems:
                 return () => {
+                    if (store.getState().main.mode === MODE.RiverRunner) {
+                        return;
+                    }
+
                     const zoom = map.getZoom();
                     if (zoom > LARGE_MAINSTEM_VISIBLE_ZOOM) {
                         map.getCanvas().style.cursor = '';
@@ -702,6 +824,10 @@ export const getLayerCustomHoverExitFunction = (
                 };
             case SubLayerId.HUC2BoundaryFill:
                 return () => {
+                    if (store.getState().main.mode === MODE.RiverRunner) {
+                        return;
+                    }
+
                     map.getCanvas().style.cursor = '';
                     map.setPaintProperty(
                         SubLayerId.HUC2BoundaryLabels,
@@ -716,6 +842,8 @@ export const getLayerCustomHoverExitFunction = (
                     console.log('Available Popups: ');
                     console.log('Hover: ', hoverPopup);
                     console.log('Persistent: ', persistentPopup);
+                    console.log('Content Root: ', root);
+                    console.log('Content Container: ', container);
                 };
         }
     };
@@ -736,15 +864,29 @@ export const getLayerCustomHoverExitFunction = (
 export const getLayerMouseMoveFunction = (
     id: LayerId | SubLayerId
 ): CustomListenerFunction => {
-    return (map: Map, hoverPopup: Popup, persistentPopup: Popup) => {
+    return (
+        map: Map,
+        hoverPopup: Popup,
+        persistentPopup: Popup,
+        root: Root,
+        container: HTMLDivElement
+    ) => {
         switch (id) {
             case SubLayerId.AssociatedDataClusters:
                 return () => {
+                    if (store.getState().main.mode === MODE.RiverRunner) {
+                        return;
+                    }
+
                     hoverOnCluster = true;
                     map.getCanvas().style.cursor = 'pointer';
                 };
             case SubLayerId.HUC2BoundaryFill:
                 return (e) => {
+                    if (store.getState().main.mode === MODE.RiverRunner) {
+                        return;
+                    }
+
                     const zoom = map.getZoom();
                     if (zoom < LARGE_MAINSTEM_VISIBLE_ZOOM) {
                         const feature = e.features?.[0] as
@@ -767,6 +909,8 @@ export const getLayerMouseMoveFunction = (
                     console.log('Available Popups: ');
                     console.log('Hover: ', hoverPopup);
                     console.log('Persistent: ', persistentPopup);
+                    console.log('Content Root: ', root);
+                    console.log('Content Container: ', container);
                 };
         }
     };
@@ -786,10 +930,20 @@ export const getLayerMouseMoveFunction = (
 export const getLayerClickFunction = (
     id: LayerId | SubLayerId
 ): CustomListenerFunction => {
-    return (map: Map, hoverPopup: Popup, persistentPopup: Popup) => {
+    return (
+        map: Map,
+        hoverPopup: Popup,
+        persistentPopup: Popup,
+        root: Root,
+        container: HTMLDivElement
+    ) => {
         switch (id) {
             case SubLayerId.AssociatedDataClusters:
                 return (e) => {
+                    if (store.getState().main.mode === MODE.RiverRunner) {
+                        return;
+                    }
+
                     const features = map.queryRenderedFeatures(e.point, {
                         layers: [SubLayerId.AssociatedDataClusters],
                     });
@@ -830,6 +984,8 @@ export const getLayerClickFunction = (
                     console.log('Available Popups: ');
                     console.log('Hover: ', hoverPopup);
                     console.log('Persistent: ', persistentPopup);
+                    console.log('Content Root: ', root);
+                    console.log('Content Container: ', container);
                 };
         }
     };
@@ -998,5 +1154,47 @@ export const layerDefinitions: MainLayerDefinition[] = [
         controllable: false,
         legend: false,
         config: getLayerConfig(SubLayerId.HUC2BoundaryLabels),
+    },
+    {
+        id: LayerId.States,
+        controllable: false,
+        legend: false,
+        config: getLayerConfig(LayerId.States),
+        subLayers: [
+            {
+                id: SubLayerId.StateOutlines,
+                controllable: false,
+                legend: false,
+                config: getLayerConfig(SubLayerId.StateOutlines),
+            },
+        ],
+    },
+    {
+        id: LayerId.RiverRunnerFlowlines,
+        controllable: false,
+        legend: false,
+        config: null,
+        subLayers: [
+            {
+                id: SubLayerId.RiverRunnerFlowlinesOutline,
+                controllable: false,
+                legend: false,
+                config: getLayerConfig(SubLayerId.RiverRunnerFlowlinesOutline),
+            },
+            {
+                id: SubLayerId.RiverRunnerFlowlinesMain,
+                controllable: false,
+                legend: false,
+                config: getLayerConfig(SubLayerId.RiverRunnerFlowlinesMain),
+            },
+            {
+                id: SubLayerId.RiverRunnerFlowlinesHighlight,
+                controllable: false,
+                legend: false,
+                config: getLayerConfig(
+                    SubLayerId.RiverRunnerFlowlinesHighlight
+                ),
+            },
+        ],
     },
 ];

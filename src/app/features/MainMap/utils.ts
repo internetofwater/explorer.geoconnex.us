@@ -6,7 +6,7 @@ import {
     PointLike,
     Popup,
 } from 'mapbox-gl';
-import { LayerId, SourceId, SubLayerId } from '@/app/features/MainMap/config';
+import { LayerId, SourceId, SubLayerId } from '@/app/features/MainMap/consts';
 import { Feature, FeatureCollection, LineString, Point } from 'geojson';
 import * as turf from '@turf/turf';
 import { Dataset } from '@/app/types';
@@ -153,6 +153,7 @@ export const createSummaryPoints = async (
         const summarySource = map.getSource(
             SourceId.SummaryPoints
         ) as GeoJSONSource;
+
         summarySource.setData(summarizedPoints);
         return true;
     } catch (error) {
@@ -173,6 +174,7 @@ export const deleteSummaryPoints = (map: Map) => {
         SourceId.SummaryPoints
     ) as GeoJSONSource;
     if (!summarySource) return;
+
     summarySource.setData({
         type: 'FeatureCollection',
         features: [],

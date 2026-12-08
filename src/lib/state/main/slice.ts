@@ -2,83 +2,19 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { createSummary, getDatasetsInBounds } from '@/lib/state/utils';
 import { FeatureCollection, Point } from 'geojson';
-import { LayerId, SubLayerId } from '@/app/features/MainMap/config';
+import { LayerId, SubLayerId } from '@/app/features/MainMap/consts';
 import { Dataset } from '@/app/types';
 import { Map } from 'mapbox-gl';
 import { defaultGeoJson } from '@/lib/state/consts';
 import { RootState } from '@/lib/state/store';
-import { BasemapId, BasemapStyles } from '@/app/components/Map/types';
+import { BasemapId } from '@/app/components/Map/types';
 import { basemaps } from '@/app/components/Map/consts';
-import { TDatasetCount } from '@/sparql/queries/getDatasetCount';
-import { TTotalSites } from '@/sparql/queries/getTotalSites';
-import { TVariablesMeasured } from '@/sparql/queries/getVariablesMeasured';
-import { TTypes } from '@/sparql/queries/getTypes';
-import { TDistributionNames } from '@/sparql/queries/getDistributionNames';
-import type { GeocoderResult } from '@/app/hooks/useGeocoder';
+import { InitialState, MODE, Summary } from '@/lib/state/main/types';
 
 export type SummaryData = Record<string, number>;
 
-export type MainstemMetrics = {
-    id: string;
-    name: string;
-    length: number;
-    datasetCount: TDatasetCount;
-    totalSites: TTotalSites;
-    variables: TVariablesMeasured;
-    distributionNames: TDistributionNames;
-    types: TTypes;
-};
-
-export type Summary = {
-    id: string;
-    name: string;
-    length: number;
-    totalDatasets: number;
-    totalSites: number;
-    variables: SummaryData;
-    types: SummaryData;
-};
-
-export const enum EOverlay {
-    Help = 'help',
-    Mainstem = 'mainstem',
-}
-
-export type InitialState = {
-    showSidePanel: boolean;
-    showHelp: boolean;
-    showResults: boolean;
-    selectedBasemap: BasemapStyles;
-    overlay: EOverlay | null;
-    mapMoved: number | null;
-    hoverId: string | null;
-    searchResultIds: string[];
-    status: string;
-    error: string | null;
-    datasets: FeatureCollection<Point, Dataset>;
-    view: 'map' | 'table' | 'about';
-    visibleLayers: {
-        [LayerId.MajorRivers]: boolean;
-        [LayerId.HUC2Boundaries]: boolean;
-        [LayerId.Mainstems]: boolean;
-        [SubLayerId.HUC2BoundaryLabels]: boolean;
-        [LayerId.AssociatedData]: boolean;
-        [SubLayerId.AssociatedDataClusterCount]: boolean;
-        [SubLayerId.AssociatedDataClusters]: boolean;
-        [SubLayerId.AssociatedDataUnclustered]: boolean;
-    };
-    filter: {
-        distributionNames?: string[];
-        siteNames?: string[];
-        types?: string[];
-        variables?: string[];
-        startTemporalCoverage?: string;
-        endTemporalCoverage?: string;
-    };
-    geocoderResult: GeocoderResult | null;
-};
-
 const initialState: InitialState = {
+    mode: MODE.RiverRunner,
     showSidePanel: true,
     showHelp: false,
     showResults: false,
@@ -253,6 +189,9 @@ export const mainSlice = createSlice({
     name: 'main',
     initialState: initialState,
     reducers: {
+        setMode: (state, action: PayloadAction<InitialState['mode']>) => {
+            state.mode = action.payload;
+        },
         setShowSidePanel: (
             state,
             action: PayloadAction<InitialState['showSidePanel']>
@@ -354,6 +293,7 @@ export const mainSlice = createSlice({
 });
 
 export const {
+    setMode,
     setShowSidePanel,
     setShowHelp,
     setShowResults,

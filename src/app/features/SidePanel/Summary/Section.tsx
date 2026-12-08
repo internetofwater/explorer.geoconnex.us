@@ -11,7 +11,7 @@ import {
     useRef,
     useState,
 } from 'react';
-import { SummaryData } from '@/lib/state/main/slice';
+import { SummaryData } from '@/lib/state/main/types';
 import { SummaryTable } from '@/app/features/SidePanel/Summary/Table';
 import { Chart } from 'chart.js';
 
