@@ -8,9 +8,12 @@ import {
 } from '@/app/components/Map/types';
 import { Feature, LineString, Point } from 'geojson';
 import {
+    CircleLayerSpecification,
     DataDrivenPropertyValueSpecification,
+    FillLayerSpecification,
     GeoJSONSource,
     LayerSpecification,
+    LineLayerSpecification,
     Map,
     Popup,
 } from 'mapbox-gl';
@@ -622,72 +625,120 @@ export const getLayerColor = (
         case LayerId.SummaryPoints:
             return '#1C76CA';
         case LayerId.Gages:
-            return '#f00';
+            return '#a6cee3';
         case LayerId.Dams:
-            return '#f00';
+            return '#b2df8a';
         case SubLayerId.HUC2Fill:
-            return '#f00';
         case SubLayerId.HUC2Outline:
-            return '#f00';
+            return '#1f78b4';
         case SubLayerId.HUC4Fill:
-            return '#f00';
         case SubLayerId.HUC4Outline:
-            return '#f00';
+            return '#33a02c';
         case SubLayerId.HUC6Fill:
-            return '#f00';
         case SubLayerId.HUC6Outline:
-            return '#f00';
+            return '#fb9a99';
         case SubLayerId.HUC8Fill:
-            return '#f00';
         case SubLayerId.HUC8Outline:
-            return '#f00';
+            return '#fdbf6f';
         case SubLayerId.HUC10Fill:
-            return '#f00';
         case SubLayerId.HUC10Outline:
-            return '#f00';
+            return '#cab2d6';
         case SubLayerId.HUC12Fill:
-            return '#f00';
         case SubLayerId.HUC12Outline:
-            return '#f00';
+            return '#ffff99';
         case SubLayerId.USGSNationalAquifersFill:
-            return '#f00';
         case SubLayerId.USGSNationalAquifersOutline:
-            return '#f00';
+            return '#e31a1c';
         case SubLayerId.USGSPrincipalAquiferFill:
-            return '#f00';
         case SubLayerId.USGSPrincipalAquiferOutline:
-            return '#f00';
+            return '#ff7f00';
         case SubLayerId.USGSSecondaryHydrogeologicRegionsFill:
-            return '#f00';
         case SubLayerId.USGSSecondaryHydrogeologicRegionsOutline:
-            return '#f00';
+            return '#b15928';
         case SubLayerId.CountiesFill:
-            return '#f00';
         case SubLayerId.CountiesOutline:
-            return '#f00';
+            return '#ADEEC5';
         case SubLayerId.AIANNHFill:
-            return '#f00';
         case SubLayerId.AIANNHOutline:
-            return '#f00';
+            return '#D62A81';
         case SubLayerId.CoreBasedStatisticalAreasFill:
-            return '#f00';
         case SubLayerId.CoreBasedStatisticalAreasOutline:
-            return '#f00';
+            return '#0878AE';
         case SubLayerId.UrbanAreasFill:
-            return '#f00';
         case SubLayerId.UrbanAreasOutline:
-            return '#f00';
+            return '#972606';
         case SubLayerId.PlacesFill:
-            return '#f00';
         case SubLayerId.PlacesOutline:
-            return '#f00';
+            return '#83AD63';
         case SubLayerId.Level3EcoregionsFill:
-            return '#f00';
         case SubLayerId.Level3EcoregionsOutline:
-            return '#f00';
+            return '#A1BD00';
         default:
             return '#FFF';
     }
+};
+
+export const getReferencePointLayerConfig = (
+    id: LayerId | SubLayerId,
+    source: SourceId,
+    sourceLayer: string
+): CircleLayerSpecification => {
+    return {
+        id,
+        type: LayerType.Circle,
+        source,
+        'source-layer': sourceLayer,
+        layout: {
+            visibility: 'none',
+        },
+        paint: {
+            'circle-radius': 4,
+            'circle-color': getLayerColor(id),
+            'circle-opacity': 1,
+            'circle-stroke-width': 1,
+            'circle-stroke-color': '#fff',
+        },
+    };
+};
+export const getReferenceFillLayerConfig = (
+    id: LayerId | SubLayerId,
+    source: SourceId,
+    sourceLayer: string
+): FillLayerSpecification => {
+    return {
+        id,
+        type: LayerType.Fill,
+        source,
+        'source-layer': sourceLayer,
+        layout: {
+            visibility: 'none',
+        },
+        paint: {
+            'fill-opacity': 0,
+        },
+    };
+};
+export const getReferenceOutlineLayerConfig = (
+    id: LayerId | SubLayerId,
+    source: SourceId,
+    sourceLayer: string
+): LineLayerSpecification => {
+    return {
+        id,
+        type: LayerType.Line,
+        source,
+        'source-layer': sourceLayer,
+        layout: {
+            'line-cap': 'round',
+            'line-join': 'round',
+            visibility: 'none',
+        },
+        paint: {
+            'line-opacity': 1,
+            'line-color': getLayerColor(id),
+            'line-width': 1.5,
+        },
+    };
 };
 
 /**
@@ -1096,593 +1147,256 @@ export const getLayerConfig = (
                 },
             };
         case LayerId.States:
-            return {
-                id: LayerId.States,
-                type: LayerType.Fill,
-                source: SourceId.States,
-                'source-layer': 'states',
-                layout: {
-                    visibility: 'none',
-                },
-                paint: {
-                    'fill-opacity': 0,
-                },
-            };
+            return getReferenceFillLayerConfig(
+                LayerId.States,
+                SourceId.States,
+                'states'
+            );
+
         case SubLayerId.StateFill:
-            return {
-                id: SubLayerId.StateFill,
-                type: LayerType.Fill,
-                source: SourceId.States,
-                'source-layer': 'states',
-                layout: {
-                    visibility: 'none',
-                },
-                paint: {
-                    'fill-opacity': 0,
-                },
-            };
+            return getReferenceFillLayerConfig(
+                SubLayerId.StateFill,
+                SourceId.States,
+                'states'
+            );
+
         case SubLayerId.StateOutline:
-            return {
-                id: SubLayerId.StateOutline,
-                type: LayerType.Line,
-                source: SourceId.States,
-                'source-layer': 'states',
-                layout: {
-                    'line-cap': 'round',
-                    'line-join': 'round',
-                    visibility: 'none',
-                },
-                paint: {
-                    'line-opacity': 1,
-                    'line-color': getLayerColor(SubLayerId.StateOutline),
-                    'line-width': 1.5,
-                },
-            };
+            return getReferenceOutlineLayerConfig(
+                SubLayerId.StateOutline,
+                SourceId.States,
+                'states'
+            );
+
         case LayerId.Gages:
-            return {
-                id: LayerId.Gages,
-                type: LayerType.Circle,
-                source: SourceId.Gages,
-                'source-layer': 'gages',
-                layout: {
-                    visibility: 'none',
-                },
-                paint: {
-                    'circle-radius': 4,
-                    'circle-color': getLayerColor(LayerId.Gages),
-                    'circle-opacity': 1,
-                    'circle-stroke-width': 1,
-                    'circle-stroke-color': '#fff',
-                },
-            };
+            return getReferencePointLayerConfig(
+                LayerId.Gages,
+                SourceId.Gages,
+                'gages'
+            );
 
         case LayerId.Dams:
-            return {
-                id: LayerId.Dams,
-                type: LayerType.Circle,
-                source: SourceId.Dams,
-                'source-layer': 'dams',
-                layout: {
-                    visibility: 'none',
-                },
-                paint: {
-                    'circle-radius': 4,
-                    'circle-color': getLayerColor(LayerId.Dams),
-                    'circle-opacity': 1,
-                    'circle-stroke-width': 1,
-                    'circle-stroke-color': '#fff',
-                },
-            };
+            return getReferencePointLayerConfig(
+                LayerId.Dams,
+                SourceId.Dams,
+                'dams'
+            );
 
         case SubLayerId.HUC2Outline:
-            return {
-                id: SubLayerId.HUC2Outline,
-                type: LayerType.Line,
-                source: SourceId.HUC2,
-                'source-layer': 'hu02',
-                layout: {
-                    'line-cap': 'round',
-                    'line-join': 'round',
-                    visibility: 'none',
-                },
-                paint: {
-                    'line-opacity': 1,
-                    'line-color': getLayerColor(SubLayerId.HUC2Outline),
-                    'line-width': 1.5,
-                },
-            };
+            return getReferenceOutlineLayerConfig(
+                SubLayerId.HUC2Outline,
+                SourceId.HUC2,
+                'hu02'
+            );
 
         case SubLayerId.HUC4Fill:
-            return {
-                id: SubLayerId.HUC4Fill,
-                type: LayerType.Fill,
-                source: SourceId.HUC4,
-                'source-layer': 'hu04',
-                layout: {
-                    visibility: 'none',
-                },
-                paint: {
-                    'fill-opacity': 0,
-                },
-            };
+            return getReferenceFillLayerConfig(
+                SubLayerId.HUC4Fill,
+                SourceId.HUC4,
+                'hu04'
+            );
 
         case SubLayerId.HUC4Outline:
-            return {
-                id: SubLayerId.HUC4Outline,
-                type: LayerType.Line,
-                source: SourceId.HUC4,
-                'source-layer': 'hu04',
-                layout: {
-                    'line-cap': 'round',
-                    'line-join': 'round',
-                    visibility: 'none',
-                },
-                paint: {
-                    'line-opacity': 1,
-                    'line-color': getLayerColor(SubLayerId.HUC4Outline),
-                    'line-width': 1.5,
-                },
-            };
+            return getReferenceOutlineLayerConfig(
+                SubLayerId.HUC4Outline,
+                SourceId.HUC4,
+                'hu04'
+            );
 
         case SubLayerId.HUC6Fill:
-            return {
-                id: SubLayerId.HUC6Fill,
-                type: LayerType.Fill,
-                source: SourceId.HUC6,
-                'source-layer': 'hu06',
-                layout: {
-                    visibility: 'none',
-                },
-                paint: {
-                    'fill-opacity': 0,
-                },
-            };
+            return getReferenceFillLayerConfig(
+                SubLayerId.HUC6Fill,
+                SourceId.HUC6,
+                'hu06'
+            );
 
         case SubLayerId.HUC6Outline:
-            return {
-                id: SubLayerId.HUC6Outline,
-                type: LayerType.Line,
-                source: SourceId.HUC6,
-                'source-layer': 'hu06',
-                layout: {
-                    'line-cap': 'round',
-                    'line-join': 'round',
-                    visibility: 'none',
-                },
-                paint: {
-                    'line-opacity': 1,
-                    'line-color': getLayerColor(SubLayerId.HUC6Outline),
-                    'line-width': 1.5,
-                },
-            };
+            return getReferenceOutlineLayerConfig(
+                SubLayerId.HUC6Outline,
+                SourceId.HUC6,
+                'hu06'
+            );
 
         case SubLayerId.HUC8Fill:
-            return {
-                id: SubLayerId.HUC8Fill,
-                type: LayerType.Fill,
-                source: SourceId.HUC8,
-                'source-layer': 'hu08',
-                layout: {
-                    visibility: 'none',
-                },
-                paint: {
-                    'fill-opacity': 0,
-                },
-            };
+            return getReferenceFillLayerConfig(
+                SubLayerId.HUC8Fill,
+                SourceId.HUC8,
+                'hu08'
+            );
 
         case SubLayerId.HUC8Outline:
-            return {
-                id: SubLayerId.HUC8Outline,
-                type: LayerType.Line,
-                source: SourceId.HUC8,
-                'source-layer': 'hu08',
-                layout: {
-                    'line-cap': 'round',
-                    'line-join': 'round',
-                    visibility: 'none',
-                },
-                paint: {
-                    'line-opacity': 1,
-                    'line-color': getLayerColor(SubLayerId.HUC8Outline),
-                    'line-width': 1.5,
-                },
-            };
+            return getReferenceOutlineLayerConfig(
+                SubLayerId.HUC8Outline,
+                SourceId.HUC8,
+                'hu08'
+            );
 
         case SubLayerId.HUC10Fill:
-            return {
-                id: SubLayerId.HUC10Fill,
-                type: LayerType.Fill,
-                source: SourceId.HUC10,
-                'source-layer': 'hu10',
-                layout: {
-                    visibility: 'none',
-                },
-                paint: {
-                    'fill-opacity': 0,
-                },
-            };
+            return getReferenceFillLayerConfig(
+                SubLayerId.HUC10Fill,
+                SourceId.HUC10,
+                'hu10'
+            );
 
         case SubLayerId.HUC10Outline:
-            return {
-                id: SubLayerId.HUC10Outline,
-                type: LayerType.Line,
-                source: SourceId.HUC10,
-                'source-layer': 'hu10',
-                layout: {
-                    'line-cap': 'round',
-                    'line-join': 'round',
-                    visibility: 'none',
-                },
-                paint: {
-                    'line-opacity': 1,
-                    'line-color': getLayerColor(SubLayerId.HUC10Outline),
-                    'line-width': 1.5,
-                },
-            };
+            return getReferenceOutlineLayerConfig(
+                SubLayerId.HUC10Outline,
+                SourceId.HUC10,
+                'hu10'
+            );
 
         case SubLayerId.HUC12Fill:
-            return {
-                id: SubLayerId.HUC12Fill,
-                type: LayerType.Fill,
-                source: SourceId.HUC12,
-                'source-layer': 'hu12',
-                layout: {
-                    visibility: 'none',
-                },
-                paint: {
-                    'fill-opacity': 0,
-                },
-            };
+            return getReferenceFillLayerConfig(
+                SubLayerId.HUC12Fill,
+                SourceId.HUC12,
+                'hu12'
+            );
 
         case SubLayerId.HUC12Outline:
-            return {
-                id: SubLayerId.HUC12Outline,
-                type: LayerType.Line,
-                source: SourceId.HUC12,
-                'source-layer': 'hu12',
-                layout: {
-                    'line-cap': 'round',
-                    'line-join': 'round',
-                    visibility: 'none',
-                },
-                paint: {
-                    'line-opacity': 1,
-                    'line-color': getLayerColor(SubLayerId.HUC12Outline),
-                    'line-width': 1.5,
-                },
-            };
+            return getReferenceOutlineLayerConfig(
+                SubLayerId.HUC12Outline,
+                SourceId.HUC12,
+                'hu12'
+            );
 
         case SubLayerId.USGSNationalAquifersFill:
-            return {
-                id: SubLayerId.USGSNationalAquifersFill,
-                type: LayerType.Fill,
-                source: SourceId.USGSNationalAquifers,
-                'source-layer': 'nat_aq',
-                layout: {
-                    visibility: 'none',
-                },
-                paint: {
-                    'fill-opacity': 0,
-                },
-            };
+            return getReferenceFillLayerConfig(
+                SubLayerId.USGSNationalAquifersFill,
+                SourceId.USGSNationalAquifers,
+                'nat_aq'
+            );
 
         case SubLayerId.USGSNationalAquifersOutline:
-            return {
-                id: SubLayerId.USGSNationalAquifersOutline,
-                type: LayerType.Line,
-                source: SourceId.USGSNationalAquifers,
-                'source-layer': 'nat_aq',
-                layout: {
-                    'line-cap': 'round',
-                    'line-join': 'round',
-                    visibility: 'none',
-                },
-                paint: {
-                    'line-opacity': 1,
-                    'line-color': getLayerColor(
-                        SubLayerId.USGSNationalAquifersOutline
-                    ),
-                    'line-width': 1.5,
-                },
-            };
+            return getReferenceOutlineLayerConfig(
+                SubLayerId.USGSNationalAquifersOutline,
+                SourceId.USGSNationalAquifers,
+                'nat_aq'
+            );
 
         case SubLayerId.USGSPrincipalAquiferFill:
-            return {
-                id: SubLayerId.USGSPrincipalAquiferFill,
-                type: LayerType.Fill,
-                source: SourceId.USGSPrincipalAquifers,
-                'source-layer': 'principal_aq',
-                layout: {
-                    visibility: 'none',
-                },
-                paint: {
-                    'fill-opacity': 0,
-                },
-            };
+            return getReferenceFillLayerConfig(
+                SubLayerId.USGSPrincipalAquiferFill,
+                SourceId.USGSPrincipalAquifers,
+                'principal_aq'
+            );
 
         case SubLayerId.USGSPrincipalAquiferOutline:
-            return {
-                id: SubLayerId.USGSPrincipalAquiferOutline,
-                type: LayerType.Line,
-                source: SourceId.USGSPrincipalAquifers,
-                'source-layer': 'principal_aq',
-                layout: {
-                    'line-cap': 'round',
-                    'line-join': 'round',
-                    visibility: 'none',
-                },
-                paint: {
-                    'line-opacity': 1,
-                    'line-color': getLayerColor(
-                        SubLayerId.USGSPrincipalAquiferOutline
-                    ),
-                    'line-width': 1.5,
-                },
-            };
+            return getReferenceOutlineLayerConfig(
+                SubLayerId.USGSPrincipalAquiferOutline,
+                SourceId.USGSPrincipalAquifers,
+                'principal_aq'
+            );
 
         case SubLayerId.USGSSecondaryHydrogeologicRegionsFill:
-            return {
-                id: SubLayerId.USGSSecondaryHydrogeologicRegionsFill,
-                type: LayerType.Fill,
-                source: SourceId.USGSSecondaryHydrogeologicRegions,
-                'source-layer': 'sec_hydrg_reg',
-                layout: {
-                    visibility: 'none',
-                },
-                paint: {
-                    'fill-opacity': 0,
-                },
-            };
+            return getReferenceFillLayerConfig(
+                SubLayerId.USGSSecondaryHydrogeologicRegionsFill,
+                SourceId.USGSSecondaryHydrogeologicRegions,
+                'sec_hydrg_reg'
+            );
 
         case SubLayerId.USGSSecondaryHydrogeologicRegionsOutline:
-            return {
-                id: SubLayerId.USGSSecondaryHydrogeologicRegionsOutline,
-                type: LayerType.Line,
-                source: SourceId.USGSSecondaryHydrogeologicRegions,
-                'source-layer': 'sec_hydrg_reg',
-                layout: {
-                    'line-cap': 'round',
-                    'line-join': 'round',
-                    visibility: 'none',
-                },
-                paint: {
-                    'line-opacity': 1,
-                    'line-color': getLayerColor(
-                        SubLayerId.USGSSecondaryHydrogeologicRegionsOutline
-                    ),
-                    'line-width': 1.5,
-                },
-            };
+            return getReferenceOutlineLayerConfig(
+                SubLayerId.USGSSecondaryHydrogeologicRegionsOutline,
+                SourceId.USGSSecondaryHydrogeologicRegions,
+                'sec_hydrg_reg'
+            );
 
         case SubLayerId.PublicWaterSystemsFill:
-            return {
-                id: SubLayerId.PublicWaterSystemsFill,
-                type: LayerType.Fill,
-                source: SourceId.PublicWaterSystems,
-                'source-layer': 'pws',
-                layout: {
-                    visibility: 'none',
-                },
-                paint: {
-                    'fill-opacity': 0,
-                },
-            };
+            return getReferenceFillLayerConfig(
+                SubLayerId.PublicWaterSystemsFill,
+                SourceId.PublicWaterSystems,
+                'pws'
+            );
 
         case SubLayerId.PublicWaterSystemsOutline:
-            return {
-                id: SubLayerId.PublicWaterSystemsOutline,
-                type: LayerType.Line,
-                source: SourceId.PublicWaterSystems,
-                'source-layer': 'pws',
-                layout: {
-                    'line-cap': 'round',
-                    'line-join': 'round',
-                    visibility: 'none',
-                },
-                paint: {
-                    'line-opacity': 1,
-                    'line-color': getLayerColor(
-                        SubLayerId.PublicWaterSystemsOutline
-                    ),
-                    'line-width': 1.5,
-                },
-            };
+            return getReferenceOutlineLayerConfig(
+                SubLayerId.PublicWaterSystemsOutline,
+                SourceId.PublicWaterSystems,
+                'pws'
+            );
 
         case SubLayerId.CountiesFill:
-            return {
-                id: SubLayerId.CountiesFill,
-                type: LayerType.Fill,
-                source: SourceId.Counties,
-                'source-layer': 'counties',
-                layout: {
-                    visibility: 'none',
-                },
-                paint: {
-                    'fill-opacity': 0,
-                },
-            };
+            return getReferenceFillLayerConfig(
+                SubLayerId.CountiesFill,
+                SourceId.Counties,
+                'counties'
+            );
 
         case SubLayerId.CountiesOutline:
-            return {
-                id: SubLayerId.CountiesOutline,
-                type: LayerType.Line,
-                source: SourceId.Counties,
-                'source-layer': 'counties',
-                layout: {
-                    'line-cap': 'round',
-                    'line-join': 'round',
-                    visibility: 'none',
-                },
-                paint: {
-                    'line-opacity': 1,
-                    'line-color': getLayerColor(SubLayerId.CountiesOutline),
-                    'line-width': 1.5,
-                },
-            };
+            return getReferenceOutlineLayerConfig(
+                SubLayerId.CountiesOutline,
+                SourceId.Counties,
+                'counties'
+            );
 
         case SubLayerId.AIANNHFill:
-            return {
-                id: SubLayerId.AIANNHFill,
-                type: LayerType.Fill,
-                source: SourceId.AIANNH,
-                'source-layer': 'aiannh',
-                layout: {
-                    visibility: 'none',
-                },
-                paint: {
-                    'fill-opacity': 0,
-                },
-            };
+            return getReferenceFillLayerConfig(
+                SubLayerId.AIANNHFill,
+                SourceId.AIANNH,
+                'aiannh'
+            );
 
         case SubLayerId.AIANNHOutline:
-            return {
-                id: SubLayerId.AIANNHOutline,
-                type: LayerType.Line,
-                source: SourceId.AIANNH,
-                'source-layer': 'aiannh',
-                layout: {
-                    'line-cap': 'round',
-                    'line-join': 'round',
-                    visibility: 'none',
-                },
-                paint: {
-                    'line-opacity': 1,
-                    'line-color': getLayerColor(SubLayerId.AIANNHOutline),
-                    'line-width': 1.5,
-                },
-            };
+            return getReferenceOutlineLayerConfig(
+                SubLayerId.AIANNHOutline,
+                SourceId.AIANNH,
+                'aiannh'
+            );
 
         case SubLayerId.CoreBasedStatisticalAreasFill:
-            return {
-                id: SubLayerId.CoreBasedStatisticalAreasFill,
-                type: LayerType.Fill,
-                source: SourceId.CoreBasedStatisticalAreas,
-                'source-layer': 'cbsa',
-                layout: {
-                    visibility: 'none',
-                },
-                paint: {
-                    'fill-opacity': 0,
-                },
-            };
+            return getReferenceFillLayerConfig(
+                SubLayerId.CoreBasedStatisticalAreasFill,
+                SourceId.CoreBasedStatisticalAreas,
+                'cbsa'
+            );
 
         case SubLayerId.CoreBasedStatisticalAreasOutline:
-            return {
-                id: SubLayerId.CoreBasedStatisticalAreasOutline,
-                type: LayerType.Line,
-                source: SourceId.CoreBasedStatisticalAreas,
-                'source-layer': 'cbsa',
-                layout: {
-                    'line-cap': 'round',
-                    'line-join': 'round',
-                    visibility: 'none',
-                },
-                paint: {
-                    'line-opacity': 1,
-                    'line-color': getLayerColor(
-                        SubLayerId.CoreBasedStatisticalAreasOutline
-                    ),
-                    'line-width': 1.5,
-                },
-            };
+            return getReferenceOutlineLayerConfig(
+                SubLayerId.CoreBasedStatisticalAreasOutline,
+                SourceId.CoreBasedStatisticalAreas,
+                'cbsa'
+            );
 
         case SubLayerId.UrbanAreasFill:
-            return {
-                id: SubLayerId.UrbanAreasFill,
-                type: LayerType.Fill,
-                source: SourceId.UrbanAreas,
-                'source-layer': 'ua10',
-                layout: {
-                    visibility: 'none',
-                },
-                paint: {
-                    'fill-opacity': 0,
-                },
-            };
+            return getReferenceFillLayerConfig(
+                SubLayerId.UrbanAreasFill,
+                SourceId.UrbanAreas,
+                'ua10'
+            );
 
         case SubLayerId.UrbanAreasOutline:
-            return {
-                id: SubLayerId.UrbanAreasOutline,
-                type: LayerType.Line,
-                source: SourceId.UrbanAreas,
-                'source-layer': 'ua10',
-                layout: {
-                    'line-cap': 'round',
-                    'line-join': 'round',
-                    visibility: 'none',
-                },
-                paint: {
-                    'line-opacity': 1,
-                    'line-color': getLayerColor(SubLayerId.UrbanAreasOutline),
-                    'line-width': 1.5,
-                },
-            };
+            return getReferenceOutlineLayerConfig(
+                SubLayerId.UrbanAreasOutline,
+                SourceId.UrbanAreas,
+                'ua10'
+            );
 
         case SubLayerId.PlacesFill:
-            return {
-                id: SubLayerId.PlacesFill,
-                type: LayerType.Fill,
-                source: SourceId.Places,
-                'source-layer': 'places',
-                layout: {
-                    visibility: 'none',
-                },
-                paint: {
-                    'fill-opacity': 0,
-                },
-            };
+            return getReferenceFillLayerConfig(
+                SubLayerId.PlacesFill,
+                SourceId.Places,
+                'places'
+            );
 
         case SubLayerId.PlacesOutline:
-            return {
-                id: SubLayerId.PlacesOutline,
-                type: LayerType.Line,
-                source: SourceId.Places,
-                'source-layer': 'places',
-                layout: {
-                    'line-cap': 'round',
-                    'line-join': 'round',
-                    visibility: 'none',
-                },
-                paint: {
-                    'line-opacity': 1,
-                    'line-color': getLayerColor(SubLayerId.PlacesOutline),
-                    'line-width': 1.5,
-                },
-            };
+            return getReferenceOutlineLayerConfig(
+                SubLayerId.PlacesOutline,
+                SourceId.Places,
+                'places'
+            );
 
         case SubLayerId.Level3EcoregionsFill:
-            return {
-                id: SubLayerId.Level3EcoregionsFill,
-                type: LayerType.Fill,
-                source: SourceId.Level3Ecoregions,
-                'source-layer': 'eus_eco_l3',
-                layout: {
-                    visibility: 'none',
-                },
-                paint: {
-                    'fill-opacity': 0,
-                },
-            };
+            return getReferenceFillLayerConfig(
+                SubLayerId.Level3EcoregionsFill,
+                SourceId.Level3Ecoregions,
+                'eus_eco_l3'
+            );
 
         case SubLayerId.Level3EcoregionsOutline:
-            return {
-                id: SubLayerId.Level3EcoregionsOutline,
-                type: LayerType.Line,
-                source: SourceId.Level3Ecoregions,
-                'source-layer': 'eus_eco_l3',
-                layout: {
-                    'line-cap': 'round',
-                    'line-join': 'round',
-                    visibility: 'none',
-                },
-                paint: {
-                    'line-opacity': 1,
-                    'line-color': getLayerColor(
-                        SubLayerId.Level3EcoregionsOutline
-                    ),
-                    'line-width': 1.5,
-                },
-            };
+            return getReferenceOutlineLayerConfig(
+                SubLayerId.Level3EcoregionsOutline,
+                SourceId.Level3Ecoregions,
+                'eus_eco_l3'
+            );
         default:
             return null;
     }
@@ -2188,32 +1902,32 @@ export const layerDefinitions: MainLayerDefinition[] = [
     {
         id: LayerId.Gages,
         controllable: false,
-        legend: false,
+        legend: true,
         config: getLayerConfig(LayerId.Gages),
     },
     {
         id: LayerId.Dams,
         controllable: false,
-        legend: false,
+        legend: true,
         config: getLayerConfig(LayerId.Dams),
     },
 
     // {
     //     id: LayerId.HUC2,
     //     controllable: false,
-    //     legend: false,
+    //     legend: true,
     //     config: getLayerConfig(LayerId.HUC2),
     //     subLayers: [
     //         {
     //             id: SubLayerId.HUC2Fill,
     //             controllable: false,
-    //             legend: false,
+    //             legend: true,
     //             config: getLayerConfig(SubLayerId.HUC2Fill),
     //         },
     //         {
     //             id: SubLayerId.HUC2Outline,
     //             controllable: false,
-    //             legend: false,
+    //             legend: true,
     //             config: getLayerConfig(SubLayerId.HUC2Outline),
     //         },
     //     ],
@@ -2224,16 +1938,16 @@ export const layerDefinitions: MainLayerDefinition[] = [
         legend: false,
         config: getLayerConfig(LayerId.HUC4),
         subLayers: [
-            {
-                id: SubLayerId.HUC4Fill,
-                controllable: false,
-                legend: false,
-                config: getLayerConfig(SubLayerId.HUC4Fill),
-            },
+            // {
+            // id: SubLayerId.HUC4Fill,
+            // controllable: false,
+            // legend: true,
+            // config: getLayerConfig(SubLayerId.HUC4Fill),
+            // },
             {
                 id: SubLayerId.HUC4Outline,
                 controllable: false,
-                legend: false,
+                legend: true,
                 config: getLayerConfig(SubLayerId.HUC4Outline),
             },
         ],
@@ -2244,16 +1958,16 @@ export const layerDefinitions: MainLayerDefinition[] = [
         legend: false,
         config: getLayerConfig(LayerId.HUC6),
         subLayers: [
-            {
-                id: SubLayerId.HUC6Fill,
-                controllable: false,
-                legend: false,
-                config: getLayerConfig(SubLayerId.HUC6Fill),
-            },
+            // {
+            // id: SubLayerId.HUC6Fill,
+            // controllable: false,
+            // legend: true,
+            // config: getLayerConfig(SubLayerId.HUC6Fill),
+            // },
             {
                 id: SubLayerId.HUC6Outline,
                 controllable: false,
-                legend: false,
+                legend: true,
                 config: getLayerConfig(SubLayerId.HUC6Outline),
             },
         ],
@@ -2264,16 +1978,16 @@ export const layerDefinitions: MainLayerDefinition[] = [
         legend: false,
         config: getLayerConfig(LayerId.HUC8),
         subLayers: [
-            {
-                id: SubLayerId.HUC8Fill,
-                controllable: false,
-                legend: false,
-                config: getLayerConfig(SubLayerId.HUC8Fill),
-            },
+            // {
+            // id: SubLayerId.HUC8Fill,
+            // controllable: false,
+            // legend: true,
+            // config: getLayerConfig(SubLayerId.HUC8Fill),
+            // },
             {
                 id: SubLayerId.HUC8Outline,
                 controllable: false,
-                legend: false,
+                legend: true,
                 config: getLayerConfig(SubLayerId.HUC8Outline),
             },
         ],
@@ -2284,16 +1998,16 @@ export const layerDefinitions: MainLayerDefinition[] = [
         legend: false,
         config: getLayerConfig(LayerId.HUC10),
         subLayers: [
-            {
-                id: SubLayerId.HUC10Fill,
-                controllable: false,
-                legend: false,
-                config: getLayerConfig(SubLayerId.HUC10Fill),
-            },
+            // {
+            // id: SubLayerId.HUC10Fill,
+            // controllable: false,
+            // legend: true,
+            // config: getLayerConfig(SubLayerId.HUC10Fill),
+            // },
             {
                 id: SubLayerId.HUC10Outline,
                 controllable: false,
-                legend: false,
+                legend: true,
                 config: getLayerConfig(SubLayerId.HUC10Outline),
             },
         ],
@@ -2304,16 +2018,16 @@ export const layerDefinitions: MainLayerDefinition[] = [
         legend: false,
         config: getLayerConfig(LayerId.HUC12),
         subLayers: [
-            {
-                id: SubLayerId.HUC12Fill,
-                controllable: false,
-                legend: false,
-                config: getLayerConfig(SubLayerId.HUC12Fill),
-            },
+            // {
+            // id: SubLayerId.HUC12Fill,
+            // controllable: false,
+            // legend: true,
+            // config: getLayerConfig(SubLayerId.HUC12Fill),
+            // },
             {
                 id: SubLayerId.HUC12Outline,
                 controllable: false,
-                legend: false,
+                legend: true,
                 config: getLayerConfig(SubLayerId.HUC12Outline),
             },
         ],
@@ -2327,13 +2041,13 @@ export const layerDefinitions: MainLayerDefinition[] = [
             // {
             //     id: SubLayerId.USGSNationalAquifersFill,
             //     controllable: false,
-            //     legend: false,
+            //     legend: true,
             //     config: getLayerConfig(SubLayerId.USGSNationalAquifersFill),
             // },
             {
                 id: SubLayerId.USGSNationalAquifersOutline,
                 controllable: false,
-                legend: false,
+                legend: true,
                 config: getLayerConfig(SubLayerId.USGSNationalAquifersOutline),
             },
         ],
@@ -2344,16 +2058,16 @@ export const layerDefinitions: MainLayerDefinition[] = [
         legend: false,
         config: getLayerConfig(LayerId.USGSPrincipalAquifers),
         subLayers: [
-            {
-                id: SubLayerId.USGSPrincipalAquiferFill,
-                controllable: false,
-                legend: false,
-                config: getLayerConfig(SubLayerId.USGSPrincipalAquiferFill),
-            },
+            // {
+            // id: SubLayerId.USGSPrincipalAquiferFill,
+            // controllable: false,
+            // legend: true,
+            // config: getLayerConfig(SubLayerId.USGSPrincipalAquiferFill),
+            // },
             {
                 id: SubLayerId.USGSPrincipalAquiferOutline,
                 controllable: false,
-                legend: false,
+                legend: true,
                 config: getLayerConfig(SubLayerId.USGSPrincipalAquiferOutline),
             },
         ],
@@ -2364,18 +2078,18 @@ export const layerDefinitions: MainLayerDefinition[] = [
         legend: false,
         config: getLayerConfig(LayerId.USGSSecondaryHydrogeologicRegions),
         subLayers: [
-            {
-                id: SubLayerId.USGSSecondaryHydrogeologicRegionsFill,
-                controllable: false,
-                legend: false,
-                config: getLayerConfig(
-                    SubLayerId.USGSSecondaryHydrogeologicRegionsFill
-                ),
-            },
+            // {
+            //     id: SubLayerId.USGSSecondaryHydrogeologicRegionsFill,
+            // controllable: false,
+            // legend: true,
+            // config: getLayerConfig(
+            // SubLayerId.USGSSecondaryHydrogeologicRegionsFill
+            // ),
+            // },
             {
                 id: SubLayerId.USGSSecondaryHydrogeologicRegionsOutline,
                 controllable: false,
-                legend: false,
+                legend: true,
                 config: getLayerConfig(
                     SubLayerId.USGSSecondaryHydrogeologicRegionsOutline
                 ),
@@ -2388,16 +2102,16 @@ export const layerDefinitions: MainLayerDefinition[] = [
         legend: false,
         config: getLayerConfig(LayerId.PublicWaterSystems),
         subLayers: [
-            {
-                id: SubLayerId.PublicWaterSystemsFill,
-                controllable: false,
-                legend: false,
-                config: getLayerConfig(SubLayerId.PublicWaterSystemsFill),
-            },
+            // {
+            // id: SubLayerId.PublicWaterSystemsFill,
+            // controllable: false,
+            // legend: true,
+            // config: getLayerConfig(SubLayerId.PublicWaterSystemsFill),
+            // },
             {
                 id: SubLayerId.PublicWaterSystemsOutline,
                 controllable: false,
-                legend: false,
+                legend: true,
                 config: getLayerConfig(SubLayerId.PublicWaterSystemsOutline),
             },
         ],
@@ -2408,16 +2122,16 @@ export const layerDefinitions: MainLayerDefinition[] = [
         legend: false,
         config: getLayerConfig(LayerId.States),
         subLayers: [
-            {
-                id: SubLayerId.StateFill,
-                controllable: false,
-                legend: false,
-                config: getLayerConfig(SubLayerId.StateFill),
-            },
+            // {
+            // id: SubLayerId.StateFill,
+            // controllable: false,
+            // legend: true,
+            // config: getLayerConfig(SubLayerId.StateFill),
+            // },
             {
                 id: SubLayerId.StateOutline,
                 controllable: false,
-                legend: false,
+                legend: true,
                 config: getLayerConfig(SubLayerId.StateOutline),
             },
         ],
@@ -2428,16 +2142,16 @@ export const layerDefinitions: MainLayerDefinition[] = [
         legend: false,
         config: getLayerConfig(LayerId.Counties),
         subLayers: [
-            {
-                id: SubLayerId.CountiesFill,
-                controllable: false,
-                legend: false,
-                config: getLayerConfig(SubLayerId.CountiesFill),
-            },
+            // {
+            // id: SubLayerId.CountiesFill,
+            // controllable: false,
+            // legend: true,
+            // config: getLayerConfig(SubLayerId.CountiesFill),
+            // },
             {
                 id: SubLayerId.CountiesOutline,
                 controllable: false,
-                legend: false,
+                legend: true,
                 config: getLayerConfig(SubLayerId.CountiesOutline),
             },
         ],
@@ -2448,16 +2162,16 @@ export const layerDefinitions: MainLayerDefinition[] = [
         legend: false,
         config: getLayerConfig(LayerId.AIANNH),
         subLayers: [
-            {
-                id: SubLayerId.AIANNHFill,
-                controllable: false,
-                legend: false,
-                config: getLayerConfig(SubLayerId.AIANNHFill),
-            },
+            // {
+            // id: SubLayerId.AIANNHFill,
+            // controllable: false,
+            // legend: true,
+            // config: getLayerConfig(SubLayerId.AIANNHFill),
+            // },
             {
                 id: SubLayerId.AIANNHOutline,
                 controllable: false,
-                legend: false,
+                legend: true,
                 config: getLayerConfig(SubLayerId.AIANNHOutline),
             },
         ],
@@ -2468,18 +2182,18 @@ export const layerDefinitions: MainLayerDefinition[] = [
         legend: false,
         config: getLayerConfig(LayerId.CoreBasedStatisticalAreas),
         subLayers: [
-            {
-                id: SubLayerId.CoreBasedStatisticalAreasFill,
-                controllable: false,
-                legend: false,
-                config: getLayerConfig(
-                    SubLayerId.CoreBasedStatisticalAreasFill
-                ),
-            },
+            // {
+            // id: SubLayerId.CoreBasedStatisticalAreasFill,
+            // controllable: false,
+            // legend: true,
+            // config: getLayerConfig(
+            // SubLayerId.CoreBasedStatisticalAreasFill
+            // ),
+            // },
             {
                 id: SubLayerId.CoreBasedStatisticalAreasOutline,
                 controllable: false,
-                legend: false,
+                legend: true,
                 config: getLayerConfig(
                     SubLayerId.CoreBasedStatisticalAreasOutline
                 ),
@@ -2492,16 +2206,16 @@ export const layerDefinitions: MainLayerDefinition[] = [
         legend: false,
         config: getLayerConfig(LayerId.UrbanAreas),
         subLayers: [
-            {
-                id: SubLayerId.UrbanAreasFill,
-                controllable: false,
-                legend: false,
-                config: getLayerConfig(SubLayerId.UrbanAreasFill),
-            },
+            // {
+            // id: SubLayerId.UrbanAreasFill,
+            // controllable: false,
+            // legend: true,
+            // config: getLayerConfig(SubLayerId.UrbanAreasFill),
+            // },
             {
                 id: SubLayerId.UrbanAreasOutline,
                 controllable: false,
-                legend: false,
+                legend: true,
                 config: getLayerConfig(SubLayerId.UrbanAreasOutline),
             },
         ],
@@ -2512,16 +2226,16 @@ export const layerDefinitions: MainLayerDefinition[] = [
         legend: false,
         config: getLayerConfig(LayerId.Places),
         subLayers: [
-            {
-                id: SubLayerId.PlacesFill,
-                controllable: false,
-                legend: false,
-                config: getLayerConfig(SubLayerId.PlacesFill),
-            },
+            // {
+            // id: SubLayerId.PlacesFill,
+            // controllable: false,
+            // legend: true,
+            // config: getLayerConfig(SubLayerId.PlacesFill),
+            // },
             {
                 id: SubLayerId.PlacesOutline,
                 controllable: false,
-                legend: false,
+                legend: true,
                 config: getLayerConfig(SubLayerId.PlacesOutline),
             },
         ],
@@ -2532,16 +2246,16 @@ export const layerDefinitions: MainLayerDefinition[] = [
         legend: false,
         config: getLayerConfig(LayerId.Level3Ecoregions),
         subLayers: [
-            {
-                id: SubLayerId.Level3EcoregionsFill,
-                controllable: false,
-                legend: false,
-                config: getLayerConfig(SubLayerId.Level3EcoregionsFill),
-            },
+            // {
+            // id: SubLayerId.Level3EcoregionsFill,
+            // controllable: false,
+            // legend: true,
+            // config: getLayerConfig(SubLayerId.Level3EcoregionsFill),
+            // },
             {
                 id: SubLayerId.Level3EcoregionsOutline,
                 controllable: false,
-                legend: false,
+                legend: true,
                 config: getLayerConfig(SubLayerId.Level3EcoregionsOutline),
             },
         ],
