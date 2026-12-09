@@ -429,7 +429,4 @@ export type TFeaturePair = {
     outline: Feature;
 };
 
-export type TReferenceFeatureGroups = {
-    polygonLayers: Record<string, Feature[]>;
-    pointLayers: Record<string, Feature[]>;
-};
+export type TReferenceFeatureGroups = Record<string, Feature[]>;

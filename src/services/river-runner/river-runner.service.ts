@@ -69,7 +69,6 @@ import {
     getFeatureId,
     getLayerId,
     getReferenceFeatureGroups,
-    isTFeaturePair,
 } from './utils/getReferenceFeatureGroups';
 import { findNearestFeature } from './utils/findNearestFeature';
 import { Root } from 'react-dom/client';
@@ -181,8 +180,7 @@ export class RiverRunnerService {
         }
     }
 
-    // Making this an arrow function keeps the 'this' context explicit
-    getPreviousPopup() {
+    private navigatePopup(direction: 1 | -1) {
         if (!this.activePopupSourceId || !this.referenceFeatureGroups) {
             console.error('Missing active group or feature Id.');
             return;
@@ -190,140 +188,50 @@ export class RiverRunnerService {
 
         const referenceFeature = this.deps.stateService.getReferenceFeature();
 
-        if (!referenceFeature) {
-            const nextFeature =
-                this.referenceFeatureGroups.pointLayers[
-                    this.activePopupSourceId
-                ][0] ??
-                this.referenceFeatureGroups.polygonLayers[
-                    this.activePopupSourceId
-                ][0] ??
-                null;
+        const features = this.referenceFeatureGroups[this.activePopupSourceId];
 
-            this.deps.stateService.setReferenceFeature(
-                feature(nextFeature.geometry, nextFeature.properties)
-            );
+        if (features.length === 0) {
             return;
         }
 
-        const pointLayers =
-            this.referenceFeatureGroups.pointLayers[this.activePopupSourceId];
+        if (!referenceFeature) {
+            const firstFeature = features[0];
 
-        if (pointLayers && pointLayers.length > 0) {
-            const currentIndex = pointLayers.findIndex(
-                (l) => getFeatureId(l) === getFeatureId(referenceFeature)
+            this.deps.stateService.setReferenceFeature(
+                feature(firstFeature.geometry, firstFeature.properties)
             );
 
-            if (currentIndex !== -1) {
-                const nextIndex =
-                    currentIndex === 0
-                        ? pointLayers.length - 1
-                        : currentIndex - 1;
-
-                const nextFeature = pointLayers[nextIndex];
-                this.deps.stateService.setReferenceFeature(
-                    feature(nextFeature.geometry, nextFeature.properties)
-                );
-            } else {
-                console.error('Unable to find next popup feature index.');
-            }
+            this.showPopup();
+            return;
         }
 
-        const polygonLayers =
-            this.referenceFeatureGroups.polygonLayers[this.activePopupSourceId];
+        const currentIndex = features.findIndex(
+            (f) => getFeatureId(f) === getFeatureId(referenceFeature)
+        );
 
-        if (polygonLayers && polygonLayers.length > 0) {
-            const currentIndex = polygonLayers.findIndex(
-                (l) => getFeatureId(l) === getFeatureId(referenceFeature)
-            );
-
-            if (currentIndex !== -1) {
-                const nextIndex =
-                    currentIndex === 0
-                        ? polygonLayers.length - 1
-                        : currentIndex - 1;
-                const nextFeature = polygonLayers[nextIndex];
-                this.deps.stateService.setReferenceFeature(
-                    feature(nextFeature.geometry, nextFeature.properties)
-                );
-            } else {
-                console.error('Unable to find next popup feature index.');
-            }
+        if (currentIndex === -1) {
+            console.error('Unable to find popup feature index.');
+            return;
         }
+
+        const nextIndex =
+            (currentIndex + direction + features.length) % features.length;
+
+        const nextFeature = features[nextIndex];
+
+        this.deps.stateService.setReferenceFeature(
+            feature(nextFeature.geometry, nextFeature.properties)
+        );
 
         this.showPopup();
     }
 
     getNextPopup() {
-        if (!this.activePopupSourceId || !this.referenceFeatureGroups) {
-            console.error('Missing active group or feature Id.');
-            return;
-        }
+        this.navigatePopup(1);
+    }
 
-        const referenceFeature = this.deps.stateService.getReferenceFeature();
-
-        if (!referenceFeature) {
-            const nextFeature =
-                this.referenceFeatureGroups.pointLayers[
-                    this.activePopupSourceId
-                ][0] ??
-                this.referenceFeatureGroups.polygonLayers[
-                    this.activePopupSourceId
-                ][0] ??
-                null;
-
-            this.deps.stateService.setReferenceFeature(
-                feature(nextFeature.geometry, nextFeature.properties)
-            );
-            return;
-        }
-
-        const pointLayers =
-            this.referenceFeatureGroups.pointLayers[this.activePopupSourceId];
-
-        if (pointLayers && pointLayers.length > 0) {
-            const currentIndex = pointLayers.findIndex(
-                (l) => getFeatureId(l) === getFeatureId(referenceFeature)
-            );
-
-            if (currentIndex !== -1) {
-                const nextIndex =
-                    currentIndex === pointLayers.length - 1
-                        ? 0
-                        : currentIndex + 1;
-
-                const nextFeature = pointLayers[nextIndex];
-                this.deps.stateService.setReferenceFeature(
-                    feature(nextFeature.geometry, nextFeature.properties)
-                );
-            } else {
-                console.error('Unable to find next popup feature index.');
-            }
-        }
-
-        const polygonLayers =
-            this.referenceFeatureGroups.polygonLayers[this.activePopupSourceId];
-
-        if (polygonLayers && polygonLayers.length > 0) {
-            const currentIndex = polygonLayers.findIndex(
-                (l) => getFeatureId(l) === getFeatureId(referenceFeature)
-            );
-
-            if (currentIndex !== -1) {
-                const nextIndex =
-                    currentIndex === polygonLayers.length - 1
-                        ? 0
-                        : currentIndex + 1;
-                const nextFeature = polygonLayers[nextIndex];
-                this.deps.stateService.setReferenceFeature(
-                    feature(nextFeature.geometry, nextFeature.properties)
-                );
-            } else {
-                console.error('Unable to find next popup feature index.');
-            }
-        }
-
-        this.showPopup();
+    getPreviousPopup() {
+        this.navigatePopup(-1);
     }
 
     private showPopup() {
@@ -1551,19 +1459,12 @@ export class RiverRunnerService {
             }
         }
 
-        const entries = [
-            ...Object.entries(this.referenceFeatureGroups.pointLayers),
-            ...Object.entries(this.referenceFeatureGroups.polygonLayers),
-        ];
+        const entries = Object.entries(this.referenceFeatureGroups);
 
         const firstGroupId = entries.find(([, features]) =>
-            features.some((feature) =>
-                isTFeaturePair(feature)
-                    ? getFeatureId(feature.fill) ===
-                          getFeatureId(closestFeature) ||
-                      getFeatureId(feature.outline) ===
-                          getFeatureId(closestFeature)
-                    : getFeatureId(feature) === getFeatureId(closestFeature)
+            features.some(
+                (feature) =>
+                    getFeatureId(feature) === getFeatureId(closestFeature)
             )
         )?.[0];
 

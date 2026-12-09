@@ -159,7 +159,6 @@ export const Guide: React.FC = () => {
     const handleAltitudeChange = (altitudeMultiplier: number) => {
         riverRunnerService.setDriver({ altitudeMultiplier });
     };
-    console.log('aqui', psuedoVisibleLayers);
 
     return (
         <div className="absolute z-[99999] top-4 left-2 ">

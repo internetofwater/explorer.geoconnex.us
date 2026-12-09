@@ -32,8 +32,7 @@ export const getLayerId = (layer: LayerSpecification | undefined) => {
 export const getReferenceFeatureGroups = (
     features: GeoJSONFeature[]
 ): TReferenceFeatureGroups => {
-    const polygonLayers: Record<string, Feature[]> = {};
-    const pointLayers: Record<string, Feature[]> = {};
+    const featureGroups: Record<string, Feature[]> = {};
 
     for (const f of features) {
         if (!f.layer) {
@@ -49,45 +48,16 @@ export const getReferenceFeatureGroups = (
 
         const turfFeature = feature(f.geometry, f.properties);
 
-        switch (f.layer.type) {
-            case 'circle': {
-                pointLayers[layerId] ??= [];
+        featureGroups[layerId] ??= [];
 
-                if (
-                    !pointLayers[layerId].some(
-                        (existing) => getFeatureId(existing) === getFeatureId(f)
-                    )
-                ) {
-                    pointLayers[layerId].push(turfFeature);
-                }
-
-                break;
-            }
-
-            case 'fill':
-            case 'line': {
-                polygonLayers[layerId] ??= [];
-
-                if (
-                    !polygonLayers[layerId].some(
-                        (existing) => getFeatureId(existing) === getFeatureId(f)
-                    )
-                ) {
-                    polygonLayers[layerId].push(turfFeature);
-                }
-
-                break;
-            }
-
-            default:
-                console.warn(
-                    `Layer type: ${f.layer.type} is not currently supported`
-                );
+        if (
+            !featureGroups[layerId].some(
+                (existing) => getFeatureId(existing) === getFeatureId(f)
+            )
+        ) {
+            featureGroups[layerId].push(turfFeature);
         }
     }
 
-    return {
-        polygonLayers,
-        pointLayers,
-    };
+    return featureGroups;
 };
