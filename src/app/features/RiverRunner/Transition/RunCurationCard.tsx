@@ -69,7 +69,7 @@ export const RunCurationCard: React.FC<Props> = (props) => {
                         <ul className="pl-8">
                             {riverFeatures.map((r) => (
                                 <li
-                                    key={`river-feature-${r.name}`}
+                                    key={`river-feature-${r.feature_data_index}`}
                                     className="list-disc break-words whitespace-normal"
                                 >
                                     <a href={r.uri} target="_blank">

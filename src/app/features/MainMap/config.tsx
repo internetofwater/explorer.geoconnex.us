@@ -1626,6 +1626,7 @@ export const getLayerCustomHoverExitFunction = (
             case SubLayerId.HUC2Fill:
                 return () => {
                     if (store.getState().main.mode === MODE.RiverRunner) {
+                        map.getCanvas().style.cursor = 'pointer';
                         return;
                     }
 
@@ -1635,6 +1636,27 @@ export const getLayerCustomHoverExitFunction = (
                         'text-opacity',
                         0
                     );
+                };
+            case SubLayerId.StateFill:
+            case LayerId.Gages:
+            case LayerId.Dams:
+            case SubLayerId.HUC4Fill:
+            case SubLayerId.HUC6Fill:
+            case SubLayerId.HUC8Fill:
+            case SubLayerId.HUC10Fill:
+            case SubLayerId.HUC12Fill:
+            case SubLayerId.USGSNationalAquifersFill:
+            case SubLayerId.USGSPrincipalAquiferFill:
+            case SubLayerId.USGSSecondaryHydrogeologicRegionsFill:
+            case SubLayerId.PublicWaterSystemsFill:
+            case SubLayerId.CountiesFill:
+            case SubLayerId.AIANNHFill:
+            case SubLayerId.CoreBasedStatisticalAreasFill:
+            case SubLayerId.UrbanAreasFill:
+            case SubLayerId.PlacesFill:
+            case SubLayerId.Level3EcoregionsFill:
+                return () => {
+                    map.getCanvas().style.cursor = 'pointer';
                 };
             default:
                 return (e) => {
@@ -1702,6 +1724,28 @@ export const getLayerMouseMoveFunction = (
                             );
                         }
                     }
+                };
+
+            case SubLayerId.StateFill:
+            case LayerId.Gages:
+            case LayerId.Dams:
+            case SubLayerId.HUC4Fill:
+            case SubLayerId.HUC6Fill:
+            case SubLayerId.HUC8Fill:
+            case SubLayerId.HUC10Fill:
+            case SubLayerId.HUC12Fill:
+            case SubLayerId.USGSNationalAquifersFill:
+            case SubLayerId.USGSPrincipalAquiferFill:
+            case SubLayerId.USGSSecondaryHydrogeologicRegionsFill:
+            case SubLayerId.PublicWaterSystemsFill:
+            case SubLayerId.CountiesFill:
+            case SubLayerId.AIANNHFill:
+            case SubLayerId.CoreBasedStatisticalAreasFill:
+            case SubLayerId.UrbanAreasFill:
+            case SubLayerId.PlacesFill:
+            case SubLayerId.Level3EcoregionsFill:
+                return () => {
+                    map.getCanvas().style.cursor = 'pointer';
                 };
             default:
                 return (e) => {
@@ -2032,20 +2076,6 @@ export const layerDefinitions: MainLayerDefinition[] = [
             },
         ],
     },
-    {
-        id: LayerId.Gages,
-        controllable: false,
-        legend: true,
-        config: getLayerConfig(LayerId.Gages),
-        clickFunction: getLayerClickFunction(LayerId.Gages),
-    },
-    {
-        id: LayerId.Dams,
-        controllable: false,
-        legend: true,
-        config: getLayerConfig(LayerId.Dams),
-        clickFunction: getLayerClickFunction(LayerId.Dams),
-    },
 
     // {
     //     id: LayerId.HUC2,
@@ -2079,6 +2109,10 @@ export const layerDefinitions: MainLayerDefinition[] = [
                 legend: true,
                 config: getLayerConfig(SubLayerId.HUC4Fill),
                 clickFunction: getLayerClickFunction(SubLayerId.HUC4Fill),
+                hoverFunction: getLayerHoverFunction(SubLayerId.HUC4Fill),
+                mouseMoveFunction: getLayerMouseMoveFunction(
+                    SubLayerId.HUC4Fill
+                ),
             },
             {
                 id: SubLayerId.HUC4Outline,
@@ -2100,6 +2134,10 @@ export const layerDefinitions: MainLayerDefinition[] = [
                 legend: true,
                 config: getLayerConfig(SubLayerId.HUC6Fill),
                 clickFunction: getLayerClickFunction(SubLayerId.HUC6Fill),
+                hoverFunction: getLayerHoverFunction(SubLayerId.HUC6Fill),
+                mouseMoveFunction: getLayerMouseMoveFunction(
+                    SubLayerId.HUC6Fill
+                ),
             },
             {
                 id: SubLayerId.HUC6Outline,
@@ -2121,6 +2159,10 @@ export const layerDefinitions: MainLayerDefinition[] = [
                 legend: true,
                 config: getLayerConfig(SubLayerId.HUC8Fill),
                 clickFunction: getLayerClickFunction(SubLayerId.HUC8Fill),
+                hoverFunction: getLayerHoverFunction(SubLayerId.HUC8Fill),
+                mouseMoveFunction: getLayerMouseMoveFunction(
+                    SubLayerId.HUC8Fill
+                ),
             },
             {
                 id: SubLayerId.HUC8Outline,
@@ -2142,6 +2184,10 @@ export const layerDefinitions: MainLayerDefinition[] = [
                 legend: true,
                 config: getLayerConfig(SubLayerId.HUC10Fill),
                 clickFunction: getLayerClickFunction(SubLayerId.HUC10Fill),
+                hoverFunction: getLayerHoverFunction(SubLayerId.HUC10Fill),
+                mouseMoveFunction: getLayerMouseMoveFunction(
+                    SubLayerId.HUC10Fill
+                ),
             },
             {
                 id: SubLayerId.HUC10Outline,
@@ -2164,6 +2210,10 @@ export const layerDefinitions: MainLayerDefinition[] = [
                 legend: true,
                 config: getLayerConfig(SubLayerId.HUC12Fill),
                 clickFunction: getLayerClickFunction(SubLayerId.HUC12Fill),
+                hoverFunction: getLayerHoverFunction(SubLayerId.HUC12Fill),
+                mouseMoveFunction: getLayerMouseMoveFunction(
+                    SubLayerId.HUC12Fill
+                ),
             },
             {
                 id: SubLayerId.HUC12Outline,
@@ -2187,6 +2237,12 @@ export const layerDefinitions: MainLayerDefinition[] = [
                 clickFunction: getLayerClickFunction(
                     SubLayerId.USGSNationalAquifersFill
                 ),
+                hoverFunction: getLayerHoverFunction(
+                    SubLayerId.USGSNationalAquifersFill
+                ),
+                mouseMoveFunction: getLayerMouseMoveFunction(
+                    SubLayerId.USGSNationalAquifersFill
+                ),
             },
             {
                 id: SubLayerId.USGSNationalAquifersOutline,
@@ -2208,6 +2264,12 @@ export const layerDefinitions: MainLayerDefinition[] = [
                 legend: true,
                 config: getLayerConfig(SubLayerId.USGSPrincipalAquiferFill),
                 clickFunction: getLayerClickFunction(
+                    SubLayerId.USGSPrincipalAquiferFill
+                ),
+                hoverFunction: getLayerHoverFunction(
+                    SubLayerId.USGSPrincipalAquiferFill
+                ),
+                mouseMoveFunction: getLayerMouseMoveFunction(
                     SubLayerId.USGSPrincipalAquiferFill
                 ),
             },
@@ -2235,6 +2297,12 @@ export const layerDefinitions: MainLayerDefinition[] = [
                 clickFunction: getLayerClickFunction(
                     SubLayerId.USGSSecondaryHydrogeologicRegionsFill
                 ),
+                hoverFunction: getLayerHoverFunction(
+                    SubLayerId.USGSSecondaryHydrogeologicRegionsFill
+                ),
+                mouseMoveFunction: getLayerMouseMoveFunction(
+                    SubLayerId.USGSSecondaryHydrogeologicRegionsFill
+                ),
             },
             {
                 id: SubLayerId.USGSSecondaryHydrogeologicRegionsOutline,
@@ -2260,6 +2328,12 @@ export const layerDefinitions: MainLayerDefinition[] = [
                 clickFunction: getLayerClickFunction(
                     SubLayerId.PublicWaterSystemsFill
                 ),
+                hoverFunction: getLayerHoverFunction(
+                    SubLayerId.PublicWaterSystemsFill
+                ),
+                mouseMoveFunction: getLayerMouseMoveFunction(
+                    SubLayerId.PublicWaterSystemsFill
+                ),
             },
             {
                 id: SubLayerId.PublicWaterSystemsOutline,
@@ -2281,6 +2355,10 @@ export const layerDefinitions: MainLayerDefinition[] = [
                 legend: true,
                 config: getLayerConfig(SubLayerId.StateFill),
                 clickFunction: getLayerClickFunction(SubLayerId.StateFill),
+                hoverFunction: getLayerHoverFunction(SubLayerId.StateFill),
+                mouseMoveFunction: getLayerMouseMoveFunction(
+                    SubLayerId.StateFill
+                ),
             },
             {
                 id: SubLayerId.StateOutline,
@@ -2302,6 +2380,10 @@ export const layerDefinitions: MainLayerDefinition[] = [
                 legend: true,
                 config: getLayerConfig(SubLayerId.CountiesFill),
                 clickFunction: getLayerClickFunction(SubLayerId.CountiesFill),
+                hoverFunction: getLayerHoverFunction(SubLayerId.CountiesFill),
+                mouseMoveFunction: getLayerMouseMoveFunction(
+                    SubLayerId.CountiesFill
+                ),
             },
             {
                 id: SubLayerId.CountiesOutline,
@@ -2323,6 +2405,10 @@ export const layerDefinitions: MainLayerDefinition[] = [
                 legend: true,
                 config: getLayerConfig(SubLayerId.AIANNHFill),
                 clickFunction: getLayerClickFunction(SubLayerId.AIANNHFill),
+                hoverFunction: getLayerHoverFunction(SubLayerId.AIANNHFill),
+                mouseMoveFunction: getLayerMouseMoveFunction(
+                    SubLayerId.AIANNHFill
+                ),
             },
             {
                 id: SubLayerId.AIANNHOutline,
@@ -2348,6 +2434,12 @@ export const layerDefinitions: MainLayerDefinition[] = [
                 clickFunction: getLayerClickFunction(
                     SubLayerId.CoreBasedStatisticalAreasFill
                 ),
+                hoverFunction: getLayerHoverFunction(
+                    SubLayerId.CoreBasedStatisticalAreasFill
+                ),
+                mouseMoveFunction: getLayerMouseMoveFunction(
+                    SubLayerId.CoreBasedStatisticalAreasFill
+                ),
             },
             {
                 id: SubLayerId.CoreBasedStatisticalAreasOutline,
@@ -2371,6 +2463,10 @@ export const layerDefinitions: MainLayerDefinition[] = [
                 legend: true,
                 config: getLayerConfig(SubLayerId.UrbanAreasFill),
                 clickFunction: getLayerClickFunction(SubLayerId.UrbanAreasFill),
+                hoverFunction: getLayerHoverFunction(SubLayerId.UrbanAreasFill),
+                mouseMoveFunction: getLayerMouseMoveFunction(
+                    SubLayerId.UrbanAreasFill
+                ),
             },
             {
                 id: SubLayerId.UrbanAreasOutline,
@@ -2392,6 +2488,10 @@ export const layerDefinitions: MainLayerDefinition[] = [
                 legend: true,
                 config: getLayerConfig(SubLayerId.PlacesFill),
                 clickFunction: getLayerClickFunction(SubLayerId.PlacesFill),
+                hoverFunction: getLayerHoverFunction(SubLayerId.PlacesFill),
+                mouseMoveFunction: getLayerMouseMoveFunction(
+                    SubLayerId.PlacesFill
+                ),
             },
             {
                 id: SubLayerId.PlacesOutline,
@@ -2415,6 +2515,12 @@ export const layerDefinitions: MainLayerDefinition[] = [
                 clickFunction: getLayerClickFunction(
                     SubLayerId.Level3EcoregionsFill
                 ),
+                hoverFunction: getLayerHoverFunction(
+                    SubLayerId.Level3EcoregionsFill
+                ),
+                mouseMoveFunction: getLayerMouseMoveFunction(
+                    SubLayerId.Level3EcoregionsFill
+                ),
             },
             {
                 id: SubLayerId.Level3EcoregionsOutline,
@@ -2423,6 +2529,24 @@ export const layerDefinitions: MainLayerDefinition[] = [
                 config: getLayerConfig(SubLayerId.Level3EcoregionsOutline),
             },
         ],
+    },
+    {
+        id: LayerId.Gages,
+        controllable: false,
+        legend: true,
+        config: getLayerConfig(LayerId.Gages),
+        clickFunction: getLayerClickFunction(LayerId.Gages),
+        hoverFunction: getLayerHoverFunction(LayerId.Gages),
+        mouseMoveFunction: getLayerMouseMoveFunction(LayerId.Gages),
+    },
+    {
+        id: LayerId.Dams,
+        controllable: false,
+        legend: true,
+        config: getLayerConfig(LayerId.Dams),
+        clickFunction: getLayerClickFunction(LayerId.Dams),
+        hoverFunction: getLayerHoverFunction(LayerId.Dams),
+        mouseMoveFunction: getLayerMouseMoveFunction(LayerId.Dams),
     },
 ];
 

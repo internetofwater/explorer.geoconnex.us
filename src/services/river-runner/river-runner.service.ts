@@ -246,7 +246,7 @@ export class RiverRunnerService {
 
         const features = this.referenceFeatureGroups[referenceSourceId];
 
-        if (features.length === 0) {
+        if (features && features.length === 0) {
             return;
         }
 

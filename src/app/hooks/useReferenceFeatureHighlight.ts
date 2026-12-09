@@ -4,12 +4,17 @@ import {
     getSpecificFeatureId,
 } from '@/services/river-runner/utils/getReferenceFeatureGroups';
 import { Map } from 'mapbox-gl';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import {
     getLayerColor,
     getLayerDefinitionBySource,
 } from '../features/MainMap/config';
 import { SubLayerId } from '../features/MainMap/consts';
+
+type TLastFeature = {
+    layerId: string;
+    type: 'line' | 'circle';
+};
 
 export const useReferenceFeatureHighlight = (map: Map | null) => {
     const referenceFeature = useAppSelector(
@@ -19,9 +24,32 @@ export const useReferenceFeatureHighlight = (map: Map | null) => {
         (s) => s.riverRunner.referenceSourceId
     );
 
+    const lastFeature = useRef<TLastFeature | null>(null);
+
     useEffect(() => {
         if (!map || !referenceSourceId) {
             return;
+        }
+
+        // Restore previous layer
+        if (lastFeature.current) {
+            const { layerId, type } = lastFeature.current;
+
+            if (type === 'line') {
+                map.setPaintProperty(
+                    layerId,
+                    'line-color',
+                    getLayerColor(layerId as SubLayerId)
+                );
+
+                map.setLayoutProperty(layerId, 'line-sort-key', 1);
+            }
+
+            if (type === 'circle') {
+                map.setPaintProperty(layerId, 'circle-stroke-color', '#000');
+            }
+
+            lastFeature.current = null;
         }
 
         const layerDefinition = getLayerDefinitionBySource(referenceSourceId);
