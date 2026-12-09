@@ -199,7 +199,7 @@ const ReactSelect = <T extends OptionBase>(props: Props<T>) => {
                 MultiValue,
                 MultiValueRemove,
             }}
-            hideSelectedOptions={false}
+            hideSelectedOptions={hideSelectedOptions}
             placeholder={placeholder}
             options={_options}
             isSearchable={isSearchable}

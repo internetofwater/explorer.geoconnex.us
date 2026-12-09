@@ -44,6 +44,8 @@ describe(`${LABEL}: river-runner`, () => {
                 abort: false,
                 paused: true,
                 error: false,
+                hasMoreThanOneFeature: false,
+                hasMoreThanOneFeatureGroup: false,
             });
         });
 
@@ -55,6 +57,8 @@ describe(`${LABEL}: river-runner`, () => {
                         abort: true,
                         paused: false,
                         error: true,
+                        hasMoreThanOneFeature: false,
+                        hasMoreThanOneFeatureGroup: false,
                     },
                 },
                 setFlag({ paused: true })
@@ -64,6 +68,8 @@ describe(`${LABEL}: river-runner`, () => {
                 abort: true,
                 paused: true,
                 error: true,
+                hasMoreThanOneFeature: false,
+                hasMoreThanOneFeatureGroup: false,
             });
         });
     });

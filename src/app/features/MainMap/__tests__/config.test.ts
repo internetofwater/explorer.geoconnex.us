@@ -11,6 +11,13 @@ const TYPE = TestType.MapComponent;
 
 const LABEL = getTestTypeLabel(TYPE);
 
+jest.mock('@/services/init/init', () => ({
+    factoryService: {},
+    datasetService: {},
+    riverRunnerDataService: {},
+    riverRunnerService: {},
+}));
+
 describe(`${LABEL}: Config`, () => {
     test('getLayerName returns appropriate layer name', () => {
         const result = getLayerName(LayerId.Mainstems);
