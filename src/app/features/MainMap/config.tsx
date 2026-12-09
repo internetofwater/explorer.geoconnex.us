@@ -122,6 +122,22 @@ export const sourceConfigs: SourceConfig[] = [
         },
     },
     {
+        id: SourceId.HUC2Expl,
+        type: Sources.VectorTile,
+        definition: {
+            type: 'vector',
+            tiles: [
+                `https://reference.geoconnex.us/collections/hu02/tiles/WebMercatorQuad/{z}/{y}/{x}?f=mvt`,
+            ],
+            minzoom: 0,
+            maxzoom: 10,
+            tileSize: 512,
+            // Bounds from Reference Collection Metadata
+            bounds: [-179.229468, -14.42442, 179.856484, 71.439451],
+            center: [0.31351, 28.50752, 0],
+        },
+    },
+    {
         id: SourceId.GeocoderResult,
         type: Sources.GeoJSON,
         definition: {
@@ -679,7 +695,7 @@ export const getLayerColor = (
             return '#7A9939';
         case LayerId.MajorRivers:
             return '#536663';
-        case LayerId.HUC2:
+        case LayerId.HUC2Expl:
             return '#FFF';
         case SubLayerId.StateOutline:
             return '#FFF';
@@ -917,11 +933,11 @@ export const getLayerConfig = (
                     'line-width': 4,
                 },
             };
-        case LayerId.HUC2:
+        case LayerId.HUC2Expl:
             return {
-                id: LayerId.HUC2,
+                id: LayerId.HUC2Expl,
                 type: LayerType.Line,
-                source: SourceId.HUC2,
+                source: SourceId.HUC2Expl,
                 'source-layer': 'hu02',
                 layout: {
                     'line-cap': 'round',
@@ -929,7 +945,7 @@ export const getLayerConfig = (
                 },
                 paint: {
                     'line-opacity': 1,
-                    'line-color': getLayerColor(LayerId.HUC2),
+                    'line-color': getLayerColor(LayerId.HUC2Expl),
                     'line-width': 3,
                 },
                 filter: HUC_FILTER_EXPRESSION,
@@ -947,18 +963,18 @@ export const getLayerConfig = (
                     'text-ignore-placement': true,
                 },
                 paint: {
-                    'text-color': getLayerColor(LayerId.HUC2),
+                    'text-color': getLayerColor(LayerId.HUC2Expl),
                     'text-opacity': 0,
                     'text-halo-blur': 1,
                     'text-halo-color': '#000000',
                     'text-halo-width': 2,
                 },
             };
-        case SubLayerId.HUC2Fill:
+        case SubLayerId.HUC2ExplFill:
             return {
-                id: SubLayerId.HUC2Fill,
+                id: SubLayerId.HUC2ExplFill,
                 type: LayerType.Fill,
-                source: SourceId.HUC2,
+                source: SourceId.HUC2Expl,
                 'source-layer': 'hu02',
                 paint: {
                     'fill-color': '#000',
@@ -1265,6 +1281,13 @@ export const getLayerConfig = (
                 'dams'
             );
 
+        case SubLayerId.HUC2Fill:
+            return getReferenceFillLayerConfig(
+                SubLayerId.HUC2Fill,
+                SourceId.HUC2,
+                'hu02'
+            );
+
         case SubLayerId.HUC2Outline:
             return getReferenceOutlineLayerConfig(
                 SubLayerId.HUC2Outline,
@@ -1542,7 +1565,7 @@ export const getLayerHoverFunction = (
                     hoverOnCluster = true;
                     map.getCanvas().style.cursor = 'pointer';
                 };
-            case SubLayerId.HUC2Fill:
+            case SubLayerId.HUC2ExplFill:
                 return (e) => {
                     if (store.getState().main.mode === MODE.RiverRunner) {
                         return;
@@ -1562,6 +1585,28 @@ export const getLayerHoverFunction = (
                             );
                         }
                     }
+                };
+            case SubLayerId.StateFill:
+            case LayerId.Gages:
+            case LayerId.Dams:
+            case SubLayerId.HUC2Fill:
+            case SubLayerId.HUC4Fill:
+            case SubLayerId.HUC6Fill:
+            case SubLayerId.HUC8Fill:
+            case SubLayerId.HUC10Fill:
+            case SubLayerId.HUC12Fill:
+            case SubLayerId.USGSNationalAquifersFill:
+            case SubLayerId.USGSPrincipalAquiferFill:
+            case SubLayerId.USGSSecondaryHydrogeologicRegionsFill:
+            case SubLayerId.PublicWaterSystemsFill:
+            case SubLayerId.CountiesFill:
+            case SubLayerId.AIANNHFill:
+            case SubLayerId.CoreBasedStatisticalAreasFill:
+            case SubLayerId.UrbanAreasFill:
+            case SubLayerId.PlacesFill:
+            case SubLayerId.Level3EcoregionsFill:
+                return () => {
+                    map.getCanvas().style.cursor = 'pointer';
                 };
             default:
                 return (e) => {
@@ -1623,7 +1668,7 @@ export const getLayerCustomHoverExitFunction = (
                     }
                     hoverPopup.remove();
                 };
-            case SubLayerId.HUC2Fill:
+            case SubLayerId.HUC2ExplFill:
                 return () => {
                     if (store.getState().main.mode === MODE.RiverRunner) {
                         map.getCanvas().style.cursor = 'pointer';
@@ -1637,27 +1682,7 @@ export const getLayerCustomHoverExitFunction = (
                         0
                     );
                 };
-            case SubLayerId.StateFill:
-            case LayerId.Gages:
-            case LayerId.Dams:
-            case SubLayerId.HUC4Fill:
-            case SubLayerId.HUC6Fill:
-            case SubLayerId.HUC8Fill:
-            case SubLayerId.HUC10Fill:
-            case SubLayerId.HUC12Fill:
-            case SubLayerId.USGSNationalAquifersFill:
-            case SubLayerId.USGSPrincipalAquiferFill:
-            case SubLayerId.USGSSecondaryHydrogeologicRegionsFill:
-            case SubLayerId.PublicWaterSystemsFill:
-            case SubLayerId.CountiesFill:
-            case SubLayerId.AIANNHFill:
-            case SubLayerId.CoreBasedStatisticalAreasFill:
-            case SubLayerId.UrbanAreasFill:
-            case SubLayerId.PlacesFill:
-            case SubLayerId.Level3EcoregionsFill:
-                return () => {
-                    map.getCanvas().style.cursor = 'pointer';
-                };
+
             default:
                 return (e) => {
                     console.log('Hover Exit Event Triggered: ', e);
@@ -1704,7 +1729,7 @@ export const getLayerMouseMoveFunction = (
                     hoverOnCluster = true;
                     map.getCanvas().style.cursor = 'pointer';
                 };
-            case SubLayerId.HUC2Fill:
+            case SubLayerId.HUC2ExplFill:
                 return (e) => {
                     if (store.getState().main.mode === MODE.RiverRunner) {
                         return;
@@ -1729,6 +1754,7 @@ export const getLayerMouseMoveFunction = (
             case SubLayerId.StateFill:
             case LayerId.Gages:
             case LayerId.Dams:
+            case SubLayerId.HUC2Fill:
             case SubLayerId.HUC4Fill:
             case SubLayerId.HUC6Fill:
             case SubLayerId.HUC8Fill:
@@ -1854,6 +1880,7 @@ export const getLayerClickFunction = (
             case SubLayerId.StateFill:
             case LayerId.Gages:
             case LayerId.Dams:
+            case SubLayerId.HUC2Fill:
             case SubLayerId.HUC4Fill:
             case SubLayerId.HUC6Fill:
             case SubLayerId.HUC8Fill:
@@ -1949,22 +1976,22 @@ export const layerDefinitions: MainLayerDefinition[] = [
         config: getLayerConfig(LayerId.MainstemsHighlight),
     },
     {
-        id: LayerId.HUC2,
+        id: LayerId.HUC2Expl,
         controllable: true,
         legend: false,
-        config: getLayerConfig(LayerId.HUC2),
+        config: getLayerConfig(LayerId.HUC2Expl),
         subLayers: [
             {
-                id: SubLayerId.HUC2Fill,
+                id: SubLayerId.HUC2ExplFill,
                 controllable: false,
                 legend: false,
-                config: getLayerConfig(SubLayerId.HUC2Fill),
-                hoverFunction: getLayerHoverFunction(SubLayerId.HUC2Fill),
+                config: getLayerConfig(SubLayerId.HUC2ExplFill),
+                hoverFunction: getLayerHoverFunction(SubLayerId.HUC2ExplFill),
                 customHoverExitFunction: getLayerCustomHoverExitFunction(
-                    SubLayerId.HUC2Fill
+                    SubLayerId.HUC2ExplFill
                 ),
                 mouseMoveFunction: getLayerMouseMoveFunction(
-                    SubLayerId.HUC2Fill
+                    SubLayerId.HUC2ExplFill
                 ),
             },
             // Hack to allow layer toggles to turn the labels on/off
@@ -2049,54 +2076,30 @@ export const layerDefinitions: MainLayerDefinition[] = [
     },
 
     {
-        id: LayerId.RiverRunnerFlowlines,
+        id: LayerId.HUC2,
         controllable: false,
-        legend: false,
-        config: null,
+        legend: true,
+        config: getLayerConfig(LayerId.HUC2),
         subLayers: [
             {
-                id: SubLayerId.RiverRunnerFlowlinesOutline,
+                id: SubLayerId.HUC2Fill,
                 controllable: false,
                 legend: false,
-                config: getLayerConfig(SubLayerId.RiverRunnerFlowlinesOutline),
-            },
-            {
-                id: SubLayerId.RiverRunnerFlowlinesMain,
-                controllable: false,
-                legend: false,
-                config: getLayerConfig(SubLayerId.RiverRunnerFlowlinesMain),
-            },
-            {
-                id: SubLayerId.RiverRunnerFlowlinesHighlight,
-                controllable: false,
-                legend: false,
-                config: getLayerConfig(
-                    SubLayerId.RiverRunnerFlowlinesHighlight
+                config: getLayerConfig(SubLayerId.HUC2Fill),
+                clickFunction: getLayerClickFunction(SubLayerId.HUC2Fill),
+                hoverFunction: getLayerHoverFunction(SubLayerId.HUC2Fill),
+                mouseMoveFunction: getLayerMouseMoveFunction(
+                    SubLayerId.HUC2Fill
                 ),
+            },
+            {
+                id: SubLayerId.HUC2Outline,
+                controllable: false,
+                legend: true,
+                config: getLayerConfig(SubLayerId.HUC2Outline),
             },
         ],
     },
-
-    // {
-    //     id: LayerId.HUC2,
-    //     controllable: false,
-    //     legend: true,
-    //     config: getLayerConfig(LayerId.HUC2),
-    //     subLayers: [
-    //         {
-    //             id: SubLayerId.HUC2Fill,
-    //             controllable: false,
-    //             legend: true,
-    //             config: getLayerConfig(SubLayerId.HUC2Fill),
-    //         },
-    //         {
-    //             id: SubLayerId.HUC2Outline,
-    //             controllable: false,
-    //             legend: true,
-    //             config: getLayerConfig(SubLayerId.HUC2Outline),
-    //         },
-    //     ],
-    // },
     {
         id: LayerId.HUC4,
         controllable: false,
@@ -2106,7 +2109,7 @@ export const layerDefinitions: MainLayerDefinition[] = [
             {
                 id: SubLayerId.HUC4Fill,
                 controllable: false,
-                legend: true,
+                legend: false,
                 config: getLayerConfig(SubLayerId.HUC4Fill),
                 clickFunction: getLayerClickFunction(SubLayerId.HUC4Fill),
                 hoverFunction: getLayerHoverFunction(SubLayerId.HUC4Fill),
@@ -2131,7 +2134,7 @@ export const layerDefinitions: MainLayerDefinition[] = [
             {
                 id: SubLayerId.HUC6Fill,
                 controllable: false,
-                legend: true,
+                legend: false,
                 config: getLayerConfig(SubLayerId.HUC6Fill),
                 clickFunction: getLayerClickFunction(SubLayerId.HUC6Fill),
                 hoverFunction: getLayerHoverFunction(SubLayerId.HUC6Fill),
@@ -2156,7 +2159,7 @@ export const layerDefinitions: MainLayerDefinition[] = [
             {
                 id: SubLayerId.HUC8Fill,
                 controllable: false,
-                legend: true,
+                legend: false,
                 config: getLayerConfig(SubLayerId.HUC8Fill),
                 clickFunction: getLayerClickFunction(SubLayerId.HUC8Fill),
                 hoverFunction: getLayerHoverFunction(SubLayerId.HUC8Fill),
@@ -2181,7 +2184,7 @@ export const layerDefinitions: MainLayerDefinition[] = [
             {
                 id: SubLayerId.HUC10Fill,
                 controllable: false,
-                legend: true,
+                legend: false,
                 config: getLayerConfig(SubLayerId.HUC10Fill),
                 clickFunction: getLayerClickFunction(SubLayerId.HUC10Fill),
                 hoverFunction: getLayerHoverFunction(SubLayerId.HUC10Fill),
@@ -2207,7 +2210,7 @@ export const layerDefinitions: MainLayerDefinition[] = [
             {
                 id: SubLayerId.HUC12Fill,
                 controllable: false,
-                legend: true,
+                legend: false,
                 config: getLayerConfig(SubLayerId.HUC12Fill),
                 clickFunction: getLayerClickFunction(SubLayerId.HUC12Fill),
                 hoverFunction: getLayerHoverFunction(SubLayerId.HUC12Fill),
@@ -2232,7 +2235,7 @@ export const layerDefinitions: MainLayerDefinition[] = [
             {
                 id: SubLayerId.USGSNationalAquifersFill,
                 controllable: false,
-                legend: true,
+                legend: false,
                 config: getLayerConfig(SubLayerId.USGSNationalAquifersFill),
                 clickFunction: getLayerClickFunction(
                     SubLayerId.USGSNationalAquifersFill
@@ -2261,7 +2264,7 @@ export const layerDefinitions: MainLayerDefinition[] = [
             {
                 id: SubLayerId.USGSPrincipalAquiferFill,
                 controllable: false,
-                legend: true,
+                legend: false,
                 config: getLayerConfig(SubLayerId.USGSPrincipalAquiferFill),
                 clickFunction: getLayerClickFunction(
                     SubLayerId.USGSPrincipalAquiferFill
@@ -2290,7 +2293,7 @@ export const layerDefinitions: MainLayerDefinition[] = [
             {
                 id: SubLayerId.USGSSecondaryHydrogeologicRegionsFill,
                 controllable: false,
-                legend: true,
+                legend: false,
                 config: getLayerConfig(
                     SubLayerId.USGSSecondaryHydrogeologicRegionsFill
                 ),
@@ -2323,7 +2326,7 @@ export const layerDefinitions: MainLayerDefinition[] = [
             {
                 id: SubLayerId.PublicWaterSystemsFill,
                 controllable: false,
-                legend: true,
+                legend: false,
                 config: getLayerConfig(SubLayerId.PublicWaterSystemsFill),
                 clickFunction: getLayerClickFunction(
                     SubLayerId.PublicWaterSystemsFill
@@ -2352,7 +2355,7 @@ export const layerDefinitions: MainLayerDefinition[] = [
             {
                 id: SubLayerId.StateFill,
                 controllable: false,
-                legend: true,
+                legend: false,
                 config: getLayerConfig(SubLayerId.StateFill),
                 clickFunction: getLayerClickFunction(SubLayerId.StateFill),
                 hoverFunction: getLayerHoverFunction(SubLayerId.StateFill),
@@ -2377,7 +2380,7 @@ export const layerDefinitions: MainLayerDefinition[] = [
             {
                 id: SubLayerId.CountiesFill,
                 controllable: false,
-                legend: true,
+                legend: false,
                 config: getLayerConfig(SubLayerId.CountiesFill),
                 clickFunction: getLayerClickFunction(SubLayerId.CountiesFill),
                 hoverFunction: getLayerHoverFunction(SubLayerId.CountiesFill),
@@ -2402,7 +2405,7 @@ export const layerDefinitions: MainLayerDefinition[] = [
             {
                 id: SubLayerId.AIANNHFill,
                 controllable: false,
-                legend: true,
+                legend: false,
                 config: getLayerConfig(SubLayerId.AIANNHFill),
                 clickFunction: getLayerClickFunction(SubLayerId.AIANNHFill),
                 hoverFunction: getLayerHoverFunction(SubLayerId.AIANNHFill),
@@ -2427,7 +2430,7 @@ export const layerDefinitions: MainLayerDefinition[] = [
             {
                 id: SubLayerId.CoreBasedStatisticalAreasFill,
                 controllable: false,
-                legend: true,
+                legend: false,
                 config: getLayerConfig(
                     SubLayerId.CoreBasedStatisticalAreasFill
                 ),
@@ -2460,7 +2463,7 @@ export const layerDefinitions: MainLayerDefinition[] = [
             {
                 id: SubLayerId.UrbanAreasFill,
                 controllable: false,
-                legend: true,
+                legend: false,
                 config: getLayerConfig(SubLayerId.UrbanAreasFill),
                 clickFunction: getLayerClickFunction(SubLayerId.UrbanAreasFill),
                 hoverFunction: getLayerHoverFunction(SubLayerId.UrbanAreasFill),
@@ -2485,7 +2488,7 @@ export const layerDefinitions: MainLayerDefinition[] = [
             {
                 id: SubLayerId.PlacesFill,
                 controllable: false,
-                legend: true,
+                legend: false,
                 config: getLayerConfig(SubLayerId.PlacesFill),
                 clickFunction: getLayerClickFunction(SubLayerId.PlacesFill),
                 hoverFunction: getLayerHoverFunction(SubLayerId.PlacesFill),
@@ -2510,7 +2513,7 @@ export const layerDefinitions: MainLayerDefinition[] = [
             {
                 id: SubLayerId.Level3EcoregionsFill,
                 controllable: false,
-                legend: true,
+                legend: false,
                 config: getLayerConfig(SubLayerId.Level3EcoregionsFill),
                 clickFunction: getLayerClickFunction(
                     SubLayerId.Level3EcoregionsFill
@@ -2527,6 +2530,34 @@ export const layerDefinitions: MainLayerDefinition[] = [
                 controllable: false,
                 legend: true,
                 config: getLayerConfig(SubLayerId.Level3EcoregionsOutline),
+            },
+        ],
+    },
+    {
+        id: LayerId.RiverRunnerFlowlines,
+        controllable: false,
+        legend: false,
+        config: null,
+        subLayers: [
+            {
+                id: SubLayerId.RiverRunnerFlowlinesOutline,
+                controllable: false,
+                legend: false,
+                config: getLayerConfig(SubLayerId.RiverRunnerFlowlinesOutline),
+            },
+            {
+                id: SubLayerId.RiverRunnerFlowlinesMain,
+                controllable: false,
+                legend: false,
+                config: getLayerConfig(SubLayerId.RiverRunnerFlowlinesMain),
+            },
+            {
+                id: SubLayerId.RiverRunnerFlowlinesHighlight,
+                controllable: false,
+                legend: false,
+                config: getLayerConfig(
+                    SubLayerId.RiverRunnerFlowlinesHighlight
+                ),
             },
         ],
     },

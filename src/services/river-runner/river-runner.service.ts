@@ -120,7 +120,7 @@ export class RiverRunnerService {
         this.visibleLayers = this.deps.stateService.getLayerVisiblity();
         this.deps.stateService.setLayerVisiblity({
             [LayerId.MajorRivers]: false,
-            [LayerId.HUC2]: false,
+            [LayerId.HUC2Expl]: false,
             [LayerId.Mainstems]: false,
             [SubLayerId.HUC2Labels]: false,
             [LayerId.AssociatedData]: false,
@@ -419,28 +419,6 @@ export class RiverRunnerService {
         this.deps.stateService.setRunSettings(null);
         this.deps.stateService.setFrameSettings(null);
         this.clearFlowlineVisual();
-
-        for (const layerId of this.deps.stateService.getReferenceLayers()) {
-            const layerDefinition = getLayerDefinition(layerId);
-            if (this.map.getLayer(layerId)) {
-                this.map.setLayoutProperty(layerId, 'visibility', 'none');
-            }
-
-            if (
-                layerDefinition?.subLayers &&
-                layerDefinition.subLayers.length > 0
-            ) {
-                for (const subLayer of layerDefinition.subLayers) {
-                    if (this.map.getLayer(subLayer.id)) {
-                        this.map.setLayoutProperty(
-                            subLayer.id,
-                            'visibility',
-                            'none'
-                        );
-                    }
-                }
-            }
-        }
 
         this.deps.stateService.setReferenceSourceId(null);
         this.referenceFeatureGroups = null;
@@ -1347,7 +1325,7 @@ export class RiverRunnerService {
                 );
                 const currentLocation = featureCollection([point(alongTarget)]);
                 this.addCurrentPositionToMiniMap(currentLocation);
-                this.exposeReferenceFeatures(alongTarget);
+                this.queryReferenceFeatures(alongTarget);
 
                 lastStoreUpdate = time;
             }
@@ -1415,7 +1393,7 @@ export class RiverRunnerService {
         return referenceLayerMap;
     }
 
-    private exposeReferenceFeatures(position: Position) {
+    private queryReferenceFeatures(position: Position) {
         if (!this.hasMap()) {
             // TODO: handling
             console.error('No map provided');
@@ -1429,8 +1407,8 @@ export class RiverRunnerService {
             return;
         }
 
-        // Add 100px padding to not grab features near the edge of the screen
-        const padding = 100;
+        // Add 50px padding to not grab features near the edge of the screen
+        const padding = 50;
 
         const canvas = this.map.getCanvas();
 
@@ -1580,6 +1558,29 @@ export class RiverRunnerService {
         }
 
         this.deps.stateService.setFlag({ abort: false });
+
+        for (const layerId of this.deps.stateService.getReferenceLayers()) {
+            const layerDefinition = getLayerDefinition(layerId);
+
+            if (this.map.getLayer(layerId)) {
+                this.map.setLayoutProperty(layerId, 'visibility', 'none');
+            }
+
+            if (
+                layerDefinition?.subLayers &&
+                layerDefinition.subLayers.length > 0
+            ) {
+                for (const subLayer of layerDefinition.subLayers) {
+                    if (this.map.getLayer(subLayer.id)) {
+                        this.map.setLayoutProperty(
+                            subLayer.id,
+                            'visibility',
+                            'none'
+                        );
+                    }
+                }
+            }
+        }
 
         const bounds = getDataBounds(coordinatePath);
 

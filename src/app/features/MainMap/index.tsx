@@ -345,7 +345,7 @@ export const MainMap: React.FC<Props> = (props) => {
                 return;
             }
             const feature = map.queryRenderedFeatures(e.point, {
-                layers: [SubLayerId.HUC2Fill],
+                layers: [SubLayerId.HUC2ExplFill],
             })?.[0];
             if (feature) {
                 const bbox = turf.bbox(feature) as LngLatBoundsLike;
@@ -353,7 +353,7 @@ export const MainMap: React.FC<Props> = (props) => {
             }
         };
 
-        map.on('click', SubLayerId.HUC2Fill, HUC2BoundaryClickListener);
+        map.on('click', SubLayerId.HUC2ExplFill, HUC2BoundaryClickListener);
 
         map.on('moveend', debouncedHandleMapMove);
         map.on('zoomend', debouncedHandleMapMove);
@@ -408,7 +408,7 @@ export const MainMap: React.FC<Props> = (props) => {
             }
 
             const features = map.queryRenderedFeatures(e.point, {
-                layers: [SubLayerId.HUC2Fill],
+                layers: [SubLayerId.HUC2ExplFill],
             });
 
             if (features.length === 0) {

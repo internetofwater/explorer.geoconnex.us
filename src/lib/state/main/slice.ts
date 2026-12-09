@@ -29,7 +29,7 @@ const initialState: InitialState = {
     view: 'map',
     visibleLayers: {
         [LayerId.MajorRivers]: true,
-        [LayerId.HUC2]: true,
+        [LayerId.HUC2Expl]: true,
         [LayerId.Mainstems]: true,
         [SubLayerId.HUC2Labels]: true,
         [LayerId.AssociatedData]: true,

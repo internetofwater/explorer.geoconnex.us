@@ -60,7 +60,7 @@ export type InitialState = {
     view: 'map' | 'table' | 'about';
     visibleLayers: {
         [LayerId.MajorRivers]: boolean;
-        [LayerId.HUC2]: boolean;
+        [LayerId.HUC2Expl]: boolean;
         [LayerId.Mainstems]: boolean;
         [SubLayerId.HUC2Labels]: boolean;
         [LayerId.AssociatedData]: boolean;

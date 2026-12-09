@@ -205,6 +205,7 @@ export enum SourceId {
     SummaryPoints = `${APPLICATION_PREFIX}-summary-points-source`,
     GeocoderResult = `${APPLICATION_PREFIX}-geocoder-result-source`,
     HUC2GeoJSON = `${APPLICATION_PREFIX}-huc-02-geojson-source`, // HUC2 Center Points
+    HUC2Expl = `${APPLICATION_PREFIX}-hu02-expl-source`,
 
     // River Runner
     RiverRunnerFlowlines = `${APPLICATION_PREFIX}-river-runner-flowlines-source`,
@@ -249,6 +250,8 @@ export enum LayerId {
 
     RiverRunnerFlowlines = `${APPLICATION_PREFIX}-river-runner-flowlines-layer`,
 
+    HUC2Expl = `${APPLICATION_PREFIX}-hu02-expl-layer`,
+
     Mainstems = `${APPLICATION_PREFIX}-mainstems-layer`,
     Gages = `${APPLICATION_PREFIX}-gages-layer`,
     Dams = `${APPLICATION_PREFIX}-dams-layer`,
@@ -289,7 +292,9 @@ export enum SubLayerId {
 
     MainstemsGhost = LayerId.Mainstems + GHOST_SUFFIX,
 
-    HUC2Labels = `${APPLICATION_PREFIX}-hu02-labels-sub-layer`,
+    HUC2Labels = `${APPLICATION_PREFIX}-hu02-expl-labels-sub-layer`,
+    HUC2ExplFill = `${APPLICATION_PREFIX}-hu02-expl-fill-sub-layer`,
+
     HUC2Fill = `${APPLICATION_PREFIX}-hu02-fill-sub-layer`,
     HUC2Outline = `${APPLICATION_PREFIX}-hu02-outline-sub-layer`,
 
