@@ -1,6 +1,6 @@
 import { GeoJSONFeature } from 'mapbox-gl';
 import { Position } from 'geojson';
-import { featureDistance } from './featureDistance';
+import { featureDistance } from '@/services/river-runner/utils/featureDistance';
 
 export const findNearestFeature = (
     position: Position,

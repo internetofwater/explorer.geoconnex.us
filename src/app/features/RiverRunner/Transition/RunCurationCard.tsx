@@ -11,8 +11,8 @@ import { Typography } from '@/app/components/common/Typography';
 import CloseButton from '@/app/components/common/CloseButton';
 import { formatNumber } from '@/app/utils/formatNumber';
 import { setReferenceLayers } from '@/lib/state/river-runner/slice';
-import { LayerId } from '../../MainMap/consts';
-import { ReferenceLayersSelect } from './ReferenceLayersSelect';
+import { LayerId } from '@/app/features/MainMap/consts';
+import { ReferenceLayersSelect } from '@/app/features/RiverRunner/Transition/ReferenceLayersSelect';
 
 type Props = {
     runSettings: TRunSettings | null;

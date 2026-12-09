@@ -8,8 +8,8 @@ import { useEffect, useRef } from 'react';
 import {
     getLayerColor,
     getLayerDefinitionBySource,
-} from '../features/MainMap/config';
-import { SubLayerId } from '../features/MainMap/consts';
+} from '@/app/features/MainMap/config';
+import { SubLayerId } from '@/app/features/MainMap/consts';
 
 type TLastFeature = {
     layerId: string;

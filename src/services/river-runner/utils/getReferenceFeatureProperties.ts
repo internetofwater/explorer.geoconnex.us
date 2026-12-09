@@ -1,5 +1,5 @@
 import { LayerId, SubLayerId } from '@/app/features/MainMap/consts';
-import { TTypedFeature } from '../types';
+import { TTypedFeature } from '@/services/river-runner/types';
 
 export const getReferenceFeatureProperties = (
     feature: TTypedFeature

@@ -9,8 +9,8 @@ import { Typography } from '@/app/components/common/Typography';
 import { REFERENCE_LAYERS } from '@/services/river-runner/config';
 import { useMemo } from 'react';
 import { MultiValue, SingleValue } from 'react-select';
-import { getLayerName } from '../../MainMap/config';
-import { LayerId } from '../../MainMap/consts';
+import { getLayerName } from '@/app/features/MainMap/config';
+import { LayerId } from '@/app/features/MainMap/consts';
 
 type Props = {
     referenceLayers: LayerId[];

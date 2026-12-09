@@ -25,12 +25,12 @@ import {
     getLayerDefinition,
     getLayerName,
     layerDefinitions,
-} from '../MainMap/config';
+} from '@/app/features/MainMap/config';
 import { LayerSpecification } from 'mapbox-gl';
 import { useMemo } from 'react';
 import LegendIcon from '@/app/assets/icons/Legend';
 import { Legend } from '@/app/components/Map/tools/Legend';
-import { LayerId } from '../MainMap/consts';
+import { LayerId } from '@/app/features/MainMap/consts';
 
 const calculateFeatureWeightedProgress = (
     phase: number,

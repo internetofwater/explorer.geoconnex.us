@@ -69,8 +69,8 @@ import {
     getFeatureId,
     getLayerId,
     getReferenceFeatureGroups,
-} from './utils/getReferenceFeatureGroups';
-import { findNearestFeature } from './utils/findNearestFeature';
+} from '@/services/river-runner/utils/getReferenceFeatureGroups';
+import { findNearestFeature } from '@/services/river-runner/utils/findNearestFeature';
 import { Root } from 'react-dom/client';
 import { showRiverRunnerPopup } from '@/app/features/RiverRunner/Popups/FeatureInfoPopup/show';
 

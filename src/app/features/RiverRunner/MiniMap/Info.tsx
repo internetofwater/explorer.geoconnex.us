@@ -8,8 +8,8 @@ import {
     getLayerDefinitionBySource,
     getLayerName,
     getShortName,
-} from '../../MainMap/config';
-import { LayerId } from '../../MainMap/consts';
+} from '@/app/features/MainMap/config';
+import { LayerId } from '@/app/features/MainMap/consts';
 import { getFeatureId } from '@/services/river-runner/utils/getReferenceFeatureGroups';
 import Button from '@/app/components/common/Button';
 

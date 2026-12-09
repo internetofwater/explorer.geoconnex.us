@@ -9,8 +9,8 @@ import FeatureInfoPopup from '.';
 import { pointOnFeature } from '@turf/turf';
 import { getFeatureId } from '@/services/river-runner/utils/getReferenceFeatureGroups';
 import { Feature } from 'geojson';
-import { getLayerDefinitionBySource } from '../../../MainMap/config';
-import { LayerId } from '../../../MainMap/consts';
+import { getLayerDefinitionBySource } from '@/app/features/MainMap/config';
+import { LayerId } from '@/app/features/MainMap/consts';
 
 export const REFERENCE_FEATURE_IDENTIFIER = 'data-reference-feature-id';
 

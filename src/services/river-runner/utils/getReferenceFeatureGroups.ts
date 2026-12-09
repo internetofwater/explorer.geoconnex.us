@@ -1,5 +1,8 @@
 import { GeoJSONFeature, LayerSpecification } from 'mapbox-gl';
-import { TFeaturePair, TReferenceFeatureGroups } from '../types';
+import {
+    TFeaturePair,
+    TReferenceFeatureGroups,
+} from '@/services/river-runner/types';
 import { Feature } from 'geojson';
 import { feature } from '@turf/turf';
 

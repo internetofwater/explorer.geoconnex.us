@@ -1,6 +1,6 @@
 import { Position } from 'geojson';
 import { GeoJSONFeature } from 'mapbox-gl';
-import { featureDistance } from './featureDistance';
+import { featureDistance } from '@/services/river-runner/utils/featureDistance';
 
 export const sortFeaturesByDistance = (
     position: Position,
