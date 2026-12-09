@@ -574,6 +574,77 @@ export const getLayerName = (layerId: LayerId | SubLayerId): string => {
     }
 };
 
+export const getShortName = (layerId: LayerId | SubLayerId) => {
+    switch (layerId) {
+        case LayerId.HUC2:
+        case SubLayerId.HUC2Fill:
+        case SubLayerId.HUC2Outline:
+            return 'HU02';
+
+        case LayerId.HUC4:
+        case SubLayerId.HUC4Fill:
+        case SubLayerId.HUC4Outline:
+            return 'HU04';
+
+        case LayerId.HUC6:
+        case SubLayerId.HUC6Fill:
+        case SubLayerId.HUC6Outline:
+            return 'HU06';
+
+        case LayerId.HUC8:
+        case SubLayerId.HUC8Fill:
+        case SubLayerId.HUC8Outline:
+            return 'HU08';
+
+        case LayerId.HUC10:
+        case SubLayerId.HUC10Fill:
+        case SubLayerId.HUC10Outline:
+            return 'HU10';
+
+        case LayerId.HUC12:
+        case SubLayerId.HUC12Fill:
+        case SubLayerId.HUC12Outline:
+            return 'HU12';
+
+        case LayerId.USGSNationalAquifers:
+        case SubLayerId.USGSNationalAquifersFill:
+        case SubLayerId.USGSNationalAquifersOutline:
+            return 'National Aquifers';
+
+        case LayerId.USGSPrincipalAquifers:
+        case SubLayerId.USGSPrincipalAquiferFill:
+        case SubLayerId.USGSPrincipalAquiferOutline:
+            return 'Principal Aquifers';
+
+        case LayerId.USGSSecondaryHydrogeologicRegions:
+        case SubLayerId.USGSSecondaryHydrogeologicRegionsFill:
+        case SubLayerId.USGSSecondaryHydrogeologicRegionsOutline:
+            return 'Secondary Hydrogeologic Regions';
+
+        case LayerId.PublicWaterSystems:
+        case SubLayerId.PublicWaterSystemsFill:
+        case SubLayerId.PublicWaterSystemsOutline:
+            return 'Public Water Systems';
+
+        case LayerId.States:
+        case SubLayerId.StateFill:
+        case SubLayerId.StateOutline:
+            return 'States';
+
+        case LayerId.Counties:
+        case SubLayerId.CountiesFill:
+        case SubLayerId.CountiesOutline:
+            return 'Counties';
+
+        case LayerId.AIANNH:
+        case SubLayerId.AIANNHFill:
+        case SubLayerId.AIANNHOutline:
+            return 'AIANNH';
+        default:
+            return getLayerName(layerId);
+    }
+};
+
 export const MAINSTEMS_SEARCH_COLOR = '#FAC60F';
 export const MAINSTEMS_SELECTED_COLOR = '#F500FF';
 

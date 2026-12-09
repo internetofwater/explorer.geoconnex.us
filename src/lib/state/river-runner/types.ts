@@ -23,6 +23,8 @@ type TFlags = {
     // NOTE: this functionality continues to execute animation frames and create function contexts while paused
     paused: boolean; // Block animation frames
     error: boolean; // Something went wrong
+    hasMoreThanOneFeature: boolean; // Include controls for reference feature navigation
+    hasMoreThanOneFeatureGroup: boolean; // Include controls for reference feature group navigation
 };
 
 export const SCALE_TYPE = {
@@ -86,6 +88,8 @@ export const initialState: TInitialState = {
         abort: false,
         paused: false,
         error: false,
+        hasMoreThanOneFeature: false,
+        hasMoreThanOneFeatureGroup: false,
     },
     segment: {
         stop: null,

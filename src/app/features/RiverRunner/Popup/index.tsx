@@ -24,7 +24,7 @@ const RiverRunnerPopup: React.FC<Props> = (props) => {
     return (
         <div className="flex flex-col gap-4">
             <div className="flex justify-between items-center p-2">
-                <Typography variant="body-large" className="text-xl">
+                <Typography variant="body-large">
                     <strong>{getLayerName(layerId)}</strong> —{' '}
                     {Boolean(position) && (
                         <>
