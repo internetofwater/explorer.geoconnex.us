@@ -207,7 +207,7 @@ export const Guide: React.FC = () => {
 
                 {frameSettings && (
                     <>
-                        <div className="absolute top-0 -right-6 h-full w-fit pt-8 pb-12 flex flex-col justify-between gap-1">
+                        <div className="absolute top-0 -right-6 h-full max-h-72 w-fit pt-8 pb-12 flex flex-col justify-between gap-1">
                             <IconButton
                                 variant="alternative"
                                 onClick={handleToggle}

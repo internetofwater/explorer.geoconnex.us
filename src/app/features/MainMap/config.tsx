@@ -763,10 +763,10 @@ export const getReferencePointLayerConfig = (
             visibility: 'none',
         },
         paint: {
-            'circle-radius': 4,
+            'circle-radius': 16,
             'circle-color': getLayerColor(id),
             'circle-opacity': 1,
-            'circle-stroke-width': 1,
+            'circle-stroke-width': 4,
             'circle-stroke-color': '#fff',
         },
     };
@@ -803,11 +803,15 @@ export const getReferenceOutlineLayerConfig = (
             'line-cap': 'round',
             'line-join': 'round',
             visibility: 'none',
+            'line-z-offset': 15,
+            // https://docs.mapbox.com/style-spec/reference/layers/#layout-line-line-elevation-reference
+            'line-elevation-reference': 'hd-road-markup',
         },
         paint: {
             'line-opacity': 1,
             'line-color': getLayerColor(id),
-            'line-width': 1.5,
+            'line-width': 6,
+            'line-blur': 2,
         },
     };
 };

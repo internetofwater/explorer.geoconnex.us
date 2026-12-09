@@ -5,12 +5,12 @@
 
 import { Map, GeoJSONFeature, Popup } from 'mapbox-gl';
 import { Root } from 'react-dom/client';
-import RiverRunnerPopup from '.';
+import FeatureInfoPopup from '.';
 import { pointOnFeature } from '@turf/turf';
 import { getFeatureId } from '@/services/river-runner/utils/getReferenceFeatureGroups';
 import { Feature } from 'geojson';
-import { getLayerDefinitionBySource } from '../../MainMap/config';
-import { LayerId } from '../../MainMap/consts';
+import { getLayerDefinitionBySource } from '../../../MainMap/config';
+import { LayerId } from '../../../MainMap/consts';
 
 export const REFERENCE_FEATURE_IDENTIFIER = 'data-reference-feature-id';
 
@@ -44,7 +44,7 @@ export const showRiverRunnerPopup = (
         }
 
         root.render(
-            <RiverRunnerPopup
+            <FeatureInfoPopup
                 close={close}
                 layerId={layerDefinition.id as LayerId}
                 feature={feature}

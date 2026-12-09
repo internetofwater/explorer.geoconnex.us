@@ -49,7 +49,7 @@ export const RunCurationCard: React.FC<Props> = (props) => {
     };
 
     return (
-        <Card className="m-auto">
+        <Card className="m-auto max-w-[40.25rem]">
             <div className="flex flex-col items-start">
                 <div className="w-full flex justify-between items-start">
                     <Title mode={MODE.RiverRunner} />
@@ -93,7 +93,7 @@ export const RunCurationCard: React.FC<Props> = (props) => {
                         </Typography>
                     </div>
                 </div>
-                <div className="flex justify-between items-center">
+                <div className="w-1/2 flex justify-between items-center">
                     <ReferenceLayersSelect
                         referenceLayers={referenceLayers}
                         onReferenceLayersChange={handleReferenceLayersChange}

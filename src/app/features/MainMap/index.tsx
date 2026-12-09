@@ -43,7 +43,7 @@ import { setBBox, setTarget } from '@/lib/state/mainstem/slice';
 import { useDatasetFit } from '@/app/hooks/useDatasetFit';
 import { Feature, Point } from 'geojson';
 import { useRiverRunnerLoader } from '@/app/hooks/useRiverRunnerLoader';
-import { showPopup } from '@/app/features/MainMap/Popup/showPopup';
+import { showPopup } from '@/app/features/RiverRunner/Popups/InitializationPopup/showPopup';
 import {
     CLUSTER_TRANSITION_ZOOM,
     MAINSTEM_COLOR_EXPRESSION,

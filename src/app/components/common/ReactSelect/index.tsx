@@ -155,6 +155,9 @@ const ReactSelect = <T extends OptionBase>(props: Props<T>) => {
         menuPortalTarget,
         menuPosition = 'fixed',
         menuPlacement,
+        closeMenuOnSelect,
+        hideSelectedOptions,
+        blurInputOnSelect,
     } = props;
 
     const _options = useMemo(
@@ -264,6 +267,8 @@ const ReactSelect = <T extends OptionBase>(props: Props<T>) => {
                 indicatorSeparator: () =>
                     `${customClassnames?.indicatorSeparator}`,
             }}
+            closeMenuOnSelect={closeMenuOnSelect}
+            blurInputOnSelect={blurInputOnSelect}
         />
     );
 };

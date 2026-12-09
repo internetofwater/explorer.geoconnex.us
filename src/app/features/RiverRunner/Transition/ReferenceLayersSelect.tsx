@@ -90,7 +90,7 @@ export const ReferenceLayersSelect: React.FC<Props> = (props) => {
     );
 
     return (
-        <div>
+        <div className="w-full max-w-full pl-4 mt-4">
             <label htmlFor="river-runner-ref-layers-select">
                 <Typography variant="body" as="span">
                     Reference Collections
@@ -101,10 +101,15 @@ export const ReferenceLayersSelect: React.FC<Props> = (props) => {
                 options={options}
                 value={selectedOptions}
                 onChange={handleChange}
-                customClassnames={{ control: '!min-h-[8.125rem]' }}
+                customClassnames={{
+                    control: '!w-full !min-h-[8.125rem]',
+                    container: 'max-w-full',
+                }}
                 isMulti
                 isAllSelectable
                 isDisabled={disabled}
+                closeMenuOnSelect={false}
+                blurInputOnSelect={false}
             />
         </div>
     );

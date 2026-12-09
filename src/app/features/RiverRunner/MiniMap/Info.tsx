@@ -50,7 +50,7 @@ export const Info: React.FC = () => {
         <Collapsible
             className="relative !bg-transparent"
             open // Default open
-            buttonClassname="min-w-0 border-b !py-[0.6rem] !border-x-0 !border-t-0 border-solid border-[var(--border)]"
+            buttonClassname="min-w-0 border-b !py-[0.6rem] !border-0"
             title={
                 <Typography variant="h6" as="h4" className="mr-2">
                     {layerNames && <>{layerNames.short} — </>}
@@ -58,7 +58,7 @@ export const Info: React.FC = () => {
                 </Typography>
             }
         >
-            <div className=" p-2 flex flex-col gap-4 border border-solid border-[var(--border)]">
+            <div className=" p-2 flex flex-col gap-4 border border-solid border-gray-500">
                 {layerNames && (
                     <div className="flex items-end gap-1">
                         <Typography variant="body-small">

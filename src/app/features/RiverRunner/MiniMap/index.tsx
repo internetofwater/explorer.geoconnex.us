@@ -46,7 +46,7 @@ const MiniMap: React.FC<Props> = (props) => {
 
     return (
         <Card
-            className="!absolute !p-2 right-4 bottom-8 z-[99999]"
+            className="!absolute !p-2 right-4 bottom-8 z-[99999] !bg-[#ffffffbf]"
             style={{
                 visibility: status !== STATUS_TYPE.Running ? 'hidden' : 'unset',
             }}

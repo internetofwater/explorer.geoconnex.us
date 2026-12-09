@@ -72,7 +72,7 @@ import {
 } from './utils/getReferenceFeatureGroups';
 import { findNearestFeature } from './utils/findNearestFeature';
 import { Root } from 'react-dom/client';
-import { showRiverRunnerPopup } from '@/app/features/RiverRunner/Popup/show';
+import { showRiverRunnerPopup } from '@/app/features/RiverRunner/Popups/FeatureInfoPopup/show';
 
 export type TRiverRunnerDependencies = {
     loadingManager: LoadingManager;
