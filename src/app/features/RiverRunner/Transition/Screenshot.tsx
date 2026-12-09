@@ -120,7 +120,7 @@ export const Screenshot: React.FC<Props> = (props) => {
                 'visible'
             );
             screenshotMap.current!.setLayoutProperty(
-                SubLayerId.StateOutlines,
+                SubLayerId.StateOutline,
                 'visibility',
                 'visible'
             );

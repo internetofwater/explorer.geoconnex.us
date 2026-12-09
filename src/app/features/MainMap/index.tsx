@@ -43,7 +43,7 @@ import { setBBox, setTarget } from '@/lib/state/mainstem/slice';
 import { useDatasetFit } from '@/app/hooks/useDatasetFit';
 import { Feature, Point } from 'geojson';
 import { useRiverRunnerLoader } from '@/app/hooks/useRiverRunnerLoader';
-import { showPopup } from '@/app/features/MainMap/Popup/showPopup';
+import { showPopup } from '@/app/features/RiverRunner/Popups/InitializationPopup/showPopup';
 import {
     CLUSTER_TRANSITION_ZOOM,
     MAINSTEM_COLOR_EXPRESSION,
@@ -54,6 +54,7 @@ import {
 } from '@/app/features/MainMap/consts';
 import { STATUS_TYPE } from '@/lib/state/river-runner/types';
 import { NOTIFICATION_TYPE } from '@/lib/state/notifications/types';
+import { useReferenceFeatureHighlight } from '@/app/hooks/useReferenceFeatureHighlight';
 
 type Props = {
     accessToken: string;
@@ -91,7 +92,8 @@ export const MainMap: React.FC<Props> = (props) => {
     const datasets = useSelector(getFilteredDatasets);
 
     useDatasetFit(map);
-    useRiverRunnerLoader(map, accessToken);
+    useRiverRunnerLoader(map, persistentPopup, root, container, accessToken);
+    useReferenceFeatureHighlight(map);
 
     const previousClusterIds = useRef('');
     const isMounted = useRef(true);
@@ -343,7 +345,7 @@ export const MainMap: React.FC<Props> = (props) => {
                 return;
             }
             const feature = map.queryRenderedFeatures(e.point, {
-                layers: [SubLayerId.HUC2BoundaryFill],
+                layers: [SubLayerId.HUC2ExplFill],
             })?.[0];
             if (feature) {
                 const bbox = turf.bbox(feature) as LngLatBoundsLike;
@@ -351,7 +353,7 @@ export const MainMap: React.FC<Props> = (props) => {
             }
         };
 
-        map.on('click', SubLayerId.HUC2BoundaryFill, HUC2BoundaryClickListener);
+        map.on('click', SubLayerId.HUC2ExplFill, HUC2BoundaryClickListener);
 
         map.on('moveend', debouncedHandleMapMove);
         map.on('zoomend', debouncedHandleMapMove);
@@ -406,7 +408,7 @@ export const MainMap: React.FC<Props> = (props) => {
             }
 
             const features = map.queryRenderedFeatures(e.point, {
-                layers: [SubLayerId.HUC2BoundaryFill],
+                layers: [SubLayerId.HUC2ExplFill],
             });
 
             if (features.length === 0) {

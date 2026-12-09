@@ -1,11 +1,19 @@
 'use client';
 
-import type { GeoJSONSource, LngLat, LngLatBoundsLike, Map } from 'mapbox-gl';
+import type {
+    GeoJSONSource,
+    LngLat,
+    LngLatBoundsLike,
+    Map,
+    Popup,
+} from 'mapbox-gl';
 import {
     TMapInteraction,
     TRunSettings,
     TFrameSettings,
     TRiverProperties,
+    TReferenceLayerMap,
+    TReferenceFeatureGroups,
 } from '@/services/river-runner/types';
 import { RiverRunnerStateService } from '@/services/river-runner/river-runner.state';
 import LoadingManager from '@/managers/loading.manager';
@@ -21,7 +29,9 @@ import {
 import {
     along,
     bbox,
+    centroid,
     distance,
+    feature,
     featureCollection,
     lineString,
     point,
@@ -39,7 +49,7 @@ import { positionCamera } from '@/services/river-runner/utils/positionCamera';
 import { getDataBounds } from '@/services/river-runner/utils/getDataBounds';
 import { LOADING_TYPE } from '@/lib/state/loading/types';
 import type { InitialState as TMainInitialState } from '@/lib/state/main/types';
-import { MAP_ID } from '@/app/features/MainMap/config';
+import { getLayerDefinition, MAP_ID } from '@/app/features/MainMap/config';
 import {
     SourceId,
     LayerId,
@@ -55,6 +65,14 @@ import { NOTIFICATION_TYPE } from '@/lib/state/notifications/types';
 import { MainstemData } from '@/app/types';
 import { clipLine } from '@/services/river-runner/utils/clipLine';
 import { findClosestFeatureToPoint } from '@/services/river-runner/utils/findClosestFeatureToPoint';
+import {
+    getFeatureId,
+    getLayerId,
+    getReferenceFeatureGroups,
+} from '@/services/river-runner/utils/getReferenceFeatureGroups';
+import { findNearestFeature } from '@/services/river-runner/utils/findNearestFeature';
+import { Root } from 'react-dom/client';
+import { showRiverRunnerPopup } from '@/app/features/RiverRunner/Popups/FeatureInfoPopup/show';
 
 export type TRiverRunnerDependencies = {
     loadingManager: LoadingManager;
@@ -74,9 +92,13 @@ export class RiverRunnerService {
     private deps: TRiverRunnerDependencies;
     protected map: Map | null = null;
     protected miniMap: Map | null = null;
+    protected popup: Popup | null = null;
+    protected root: Root | null = null;
+    protected container: HTMLDivElement | null = null;
     private advanced: boolean;
     private visibleLayers: TMainInitialState['visibleLayers'] | null = null;
     private originalStyle: BasemapStyles | null = null;
+    private referenceFeatureGroups: TReferenceFeatureGroups | null = null;
 
     constructor(
         deps: TRiverRunnerDependencies,
@@ -98,9 +120,9 @@ export class RiverRunnerService {
         this.visibleLayers = this.deps.stateService.getLayerVisiblity();
         this.deps.stateService.setLayerVisiblity({
             [LayerId.MajorRivers]: false,
-            [LayerId.HUC2Boundaries]: false,
+            [LayerId.HUC2Expl]: false,
             [LayerId.Mainstems]: false,
-            [SubLayerId.HUC2BoundaryLabels]: false,
+            [SubLayerId.HUC2Labels]: false,
             [LayerId.AssociatedData]: false,
             [SubLayerId.AssociatedDataClusterCount]: false,
             [SubLayerId.AssociatedDataClusters]: false,
@@ -157,6 +179,159 @@ export class RiverRunnerService {
         }
     }
 
+    private getGroupIds(): string[] {
+        return Object.keys(this.referenceFeatureGroups ?? {});
+    }
+
+    private navigateGroup(direction: 1 | -1) {
+        const referenceSourceId = this.deps.stateService.getReferenceSourceId();
+
+        if (!referenceSourceId || !this.referenceFeatureGroups) {
+            console.error('Missing active group or feature Id.');
+            return;
+        }
+
+        const groupIds = this.getGroupIds();
+
+        if (groupIds.length === 0) {
+            return;
+        }
+
+        const currentIndex = groupIds.indexOf(referenceSourceId);
+
+        if (currentIndex === -1) {
+            console.error('Unable to find active popup group.');
+            return;
+        }
+
+        const nextIndex =
+            (currentIndex + direction + groupIds.length) % groupIds.length;
+
+        const nextGroupId = groupIds[nextIndex];
+
+        this.deps.stateService.setReferenceSourceId(nextGroupId);
+
+        const features = this.referenceFeatureGroups[nextGroupId];
+
+        if (features.length > 0) {
+            const firstFeature = features[0];
+
+            this.deps.stateService.setReferenceFeature(
+                feature(firstFeature.geometry, firstFeature.properties)
+            );
+        } else {
+            this.deps.stateService.setReferenceFeature(null);
+        }
+
+        this.showPopup();
+    }
+
+    getNextGroup() {
+        this.navigateGroup(1);
+    }
+
+    getPreviousGroup() {
+        this.navigateGroup(-1);
+    }
+
+    private nextReferenceFeature(direction: 1 | -1) {
+        const referenceSourceId = this.deps.stateService.getReferenceSourceId();
+
+        if (!referenceSourceId || !this.referenceFeatureGroups) {
+            console.error('Missing active group or feature Id.');
+            return;
+        }
+
+        const referenceFeature = this.deps.stateService.getReferenceFeature();
+
+        const features = this.referenceFeatureGroups[referenceSourceId];
+
+        if (features && features.length === 0) {
+            return;
+        }
+
+        if (!referenceFeature) {
+            const firstFeature = features[0];
+
+            this.deps.stateService.setReferenceFeature(
+                feature(firstFeature.geometry, firstFeature.properties)
+            );
+
+            this.showPopup();
+            return;
+        }
+
+        const currentIndex = features.findIndex(
+            (f) => getFeatureId(f) === getFeatureId(referenceFeature)
+        );
+
+        if (currentIndex === -1) {
+            console.error('Unable to find popup feature index.');
+            return;
+        }
+
+        const nextIndex =
+            (currentIndex + direction + features.length) % features.length;
+
+        const nextFeature = features[nextIndex];
+
+        this.deps.stateService.setReferenceFeature(
+            feature(nextFeature.geometry, nextFeature.properties)
+        );
+
+        this.showPopup();
+    }
+
+    getNextPopup() {
+        this.nextReferenceFeature(1);
+    }
+
+    getPreviousPopup() {
+        this.nextReferenceFeature(-1);
+    }
+
+    showPopup() {
+        const referenceSourceId = this.deps.stateService.getReferenceSourceId();
+
+        if (!referenceSourceId || !this.referenceFeatureGroups) {
+            console.error('Missing active group or feature Id.');
+            return;
+        }
+
+        if (!this.hasMap()) {
+            return;
+        }
+
+        if (!this.hasPopup()) {
+            return;
+        }
+
+        if (!this.hasRoot()) {
+            return;
+        }
+
+        if (!this.hasContainer()) {
+            return;
+        }
+
+        const feature = this.deps.stateService.getReferenceFeature();
+
+        if (!feature) {
+            console.error('Unable to locate feature for popup.');
+            return;
+        }
+
+        showRiverRunnerPopup(
+            this.map,
+            feature,
+            referenceSourceId,
+            this.root,
+            this.container,
+            this.popup,
+            true
+        );
+    }
+
     setMap(map: Map) {
         this.map = map;
 
@@ -173,6 +348,40 @@ export class RiverRunnerService {
         return Boolean(this.miniMap);
     }
 
+    private hasMiniMap(): this is this & { miniMap: Map } {
+        return this.miniMap !== null;
+    }
+
+    setPopup(popup: Popup) {
+        this.popup = popup;
+
+        return Boolean(this.popup);
+    }
+
+    private hasPopup(): this is this & { popup: Popup } {
+        return this.popup !== null;
+    }
+
+    setRoot(root: Root) {
+        this.root = root;
+
+        return Boolean(this.root);
+    }
+
+    private hasRoot(): this is this & { root: Root } {
+        return this.root !== null;
+    }
+
+    setContainer(container: HTMLDivElement) {
+        this.container = container;
+
+        return Boolean(this.container);
+    }
+
+    private hasContainer(): this is this & { container: HTMLDivElement } {
+        return this.container !== null;
+    }
+
     private async manage<T>(fetcher: () => Promise<T>): Promise<T | undefined> {
         try {
             return await fetcher();
@@ -187,15 +396,19 @@ export class RiverRunnerService {
         }
     }
 
-    private hasMiniMap(): this is this & { miniMap: Map } {
-        return this.miniMap !== null;
-    }
-
     setDriver(driver: Partial<TDriver>) {
         this.deps.stateService.setDriver(driver);
     }
 
     reset() {
+        if (!this.hasMap()) {
+            return;
+        }
+
+        if (!this.hasPopup()) {
+            return;
+        }
+
         this.deps.stateService.setStatus('external');
         this.deps.stateService.setFlag({
             abort: false,
@@ -206,6 +419,11 @@ export class RiverRunnerService {
         this.deps.stateService.setRunSettings(null);
         this.deps.stateService.setFrameSettings(null);
         this.clearFlowlineVisual();
+
+        this.deps.stateService.setReferenceSourceId(null);
+        this.referenceFeatureGroups = null;
+        this.popup.remove();
+        this.deps.stateService.setReferenceFeature(null);
         this.enableMapInteractions();
         this.enableLayers();
         this.undoRiverRunnerStyle();
@@ -803,6 +1021,31 @@ export class RiverRunnerService {
         this.map.once('moveend', () => {
             this.map._interactive = true;
 
+            for (const layerId of this.deps.stateService.getReferenceLayers()) {
+                const layerDefinition = getLayerDefinition(layerId);
+                if (this.map.getLayer(layerId)) {
+                    this.map.setLayoutProperty(
+                        layerId,
+                        'visibility',
+                        'visible'
+                    );
+                }
+
+                if (
+                    layerDefinition?.subLayers &&
+                    layerDefinition.subLayers.length > 0
+                ) {
+                    for (const subLayer of layerDefinition.subLayers) {
+                        if (this.map.getLayer(subLayer.id)) {
+                            this.map.setLayoutProperty(
+                                subLayer.id,
+                                'visibility',
+                                'visible'
+                            );
+                        }
+                    }
+                }
+            }
             // SL: When "raindrop" animation (flyto) is finished, begin the river run
             this.runRiver(settings);
         });
@@ -1082,6 +1325,8 @@ export class RiverRunnerService {
                 );
                 const currentLocation = featureCollection([point(alongTarget)]);
                 this.addCurrentPositionToMiniMap(currentLocation);
+                this.queryReferenceFeatures(alongTarget);
+
                 lastStoreUpdate = time;
             }
             frameSettings.tick = frameSettings.tick + 1;
@@ -1090,6 +1335,209 @@ export class RiverRunnerService {
         };
 
         window?.requestAnimationFrame(frame);
+    }
+
+    // export type TReferenceLayerMap = {
+    //     renderedFeaturesList: Array<LayerId | SubLayerId>;
+    //     layerDefinitions: MainLayerDefinition[];
+    // };
+    private createLayerMap(): TReferenceLayerMap | undefined {
+        if (!this.hasMap()) {
+            // TODO: handling
+            console.error('No map provided');
+            return;
+        }
+
+        const referenceLayers = this.deps.stateService.getReferenceLayers();
+
+        const referenceLayerMap: TReferenceLayerMap = {
+            renderedFeaturesList: [],
+            layerDefinitions: [],
+        };
+
+        for (const layerId of referenceLayers) {
+            const layerDefinition = getLayerDefinition(layerId);
+
+            if (layerDefinition) {
+                let existInMap = false;
+                if (this.map?.getLayer(layerId)) {
+                    referenceLayerMap.renderedFeaturesList.push(layerId);
+                    existInMap = true;
+                }
+
+                for (const { id } of layerDefinition?.subLayers ?? []) {
+                    if (this.map?.getLayer(id)) {
+                        referenceLayerMap.renderedFeaturesList.push(
+                            id as SubLayerId
+                        );
+                        existInMap = true;
+                    }
+                }
+
+                if (existInMap) {
+                    referenceLayerMap.layerDefinitions.push(layerDefinition);
+                } else {
+                    console.warn(
+                        'No layers or sub-layers found in map for reference layer: ',
+                        layerId
+                    );
+                }
+            } else {
+                console.warn(
+                    'Unable to locate layer definition for reference layer: ',
+                    layerId
+                );
+            }
+        }
+
+        return referenceLayerMap;
+    }
+
+    private queryReferenceFeatures(position: Position) {
+        if (!this.hasMap()) {
+            // TODO: handling
+            console.error('No map provided');
+            return;
+        }
+
+        const layerMap = this.createLayerMap();
+
+        if (!layerMap) {
+            console.error('Unable to create a layer map.');
+            return;
+        }
+
+        // Add 50px padding to not grab features near the edge of the screen
+        const padding = 50;
+
+        const canvas = this.map.getCanvas();
+
+        const features = this.map.queryRenderedFeatures(
+            [
+                [padding, padding],
+                [canvas.width - padding, canvas.height - padding],
+            ],
+            {
+                layers: layerMap.renderedFeaturesList,
+            }
+        );
+
+        // No features visible, non-issue
+        if (features.length === 0) {
+            this.deps.stateService.setReferenceFeature(null);
+            return;
+        }
+
+        const closestFeature = findNearestFeature(position, features);
+        if (!closestFeature) {
+            console.error('Unable to locate closest feature');
+            return;
+        }
+
+        const referenceFeature = this.deps.stateService.getReferenceFeature();
+
+        const featureGroups = getReferenceFeatureGroups(features);
+
+        if (!featureGroups) {
+            return;
+        }
+
+        this.referenceFeatureGroups = featureGroups;
+        const hasMoreThanOneFeatureGroup =
+            Object.keys(this.referenceFeatureGroups).length > 1;
+
+        this.deps.stateService.setFlag({ hasMoreThanOneFeatureGroup });
+
+        const referenceSourceId = this.deps.stateService.getReferenceSourceId();
+
+        if (referenceSourceId) {
+            const hasMoreThanOneFeature =
+                this.referenceFeatureGroups[referenceSourceId].length > 1;
+            this.deps.stateService.setFlag({ hasMoreThanOneFeature });
+        }
+
+        // The popup for the current feature is still visible
+        // Returning at this point will allow the feature groups
+        // to update regardless
+
+        if (referenceFeature && referenceSourceId) {
+            // Move the reference feature
+            if (this.hasPopup()) {
+                // Is there another tiled feature we can replace the current with?
+                const onScreenFeatures = features.filter(
+                    (f) =>
+                        getLayerId(f.layer) === referenceSourceId &&
+                        getFeatureId(f) === getFeatureId(referenceFeature)
+                );
+
+                // Is our specific feature still on screen
+                const onScreenFeature = onScreenFeatures.find(
+                    (f) =>
+                        f?.properties?.fid === referenceFeature?.properties?.fid
+                );
+
+                // Is our popup still visible
+                if (
+                    onScreenFeature &&
+                    this.map.getBounds().contains(this.popup.getLngLat())
+                ) {
+                    return;
+                }
+
+                const closestFeature = findNearestFeature(
+                    position,
+                    onScreenFeatures
+                );
+                if (closestFeature) {
+                    this.popup.setLngLat(
+                        centroid(closestFeature).geometry.coordinates as [
+                            number,
+                            number,
+                        ]
+                    );
+                    this.deps.stateService.setReferenceFeature(
+                        feature(
+                            closestFeature.geometry,
+                            closestFeature.properties
+                        )
+                    );
+
+                    return;
+                }
+            }
+        }
+
+        const entries = Object.entries(this.referenceFeatureGroups);
+
+        const firstGroupId = entries.find(([, features]) =>
+            features.some(
+                (feature) =>
+                    getFeatureId(feature) === getFeatureId(closestFeature)
+            )
+        )?.[0];
+
+        if (!firstGroupId) {
+            console.error('Unable to locate first feature group.');
+            return;
+        }
+
+        this.deps.stateService.setReferenceSourceId(firstGroupId);
+        const newReferenceSourceId =
+            this.deps.stateService.getReferenceSourceId();
+
+        // Redundant but covers edge cases
+        if (newReferenceSourceId) {
+            const hasMoreThanOneFeature =
+                this.referenceFeatureGroups[newReferenceSourceId].length > 1;
+            this.deps.stateService.setFlag({ hasMoreThanOneFeature });
+        }
+
+        this.deps.stateService.setReferenceFeature(
+            feature(closestFeature.geometry, closestFeature.properties)
+        );
+
+        // Show first popup
+        this.showPopup();
     }
 
     private exitNavigation({ coordinatePath }: { coordinatePath: Position[] }) {
@@ -1110,6 +1558,29 @@ export class RiverRunnerService {
         }
 
         this.deps.stateService.setFlag({ abort: false });
+
+        for (const layerId of this.deps.stateService.getReferenceLayers()) {
+            const layerDefinition = getLayerDefinition(layerId);
+
+            if (this.map.getLayer(layerId)) {
+                this.map.setLayoutProperty(layerId, 'visibility', 'none');
+            }
+
+            if (
+                layerDefinition?.subLayers &&
+                layerDefinition.subLayers.length > 0
+            ) {
+                for (const subLayer of layerDefinition.subLayers) {
+                    if (this.map.getLayer(subLayer.id)) {
+                        this.map.setLayoutProperty(
+                            subLayer.id,
+                            'visibility',
+                            'none'
+                        );
+                    }
+                }
+            }
+        }
 
         const bounds = getDataBounds(coordinatePath);
 

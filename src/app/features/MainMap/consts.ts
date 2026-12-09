@@ -197,44 +197,154 @@ export const REGISTERED_PREFIXES = [APPLICATION_PREFIX] as const;
 export const TERRAIN_EXAGGERATION = 1;
 
 export enum SourceId {
-    Mainstems = `${APPLICATION_PREFIX}-mainstems_v3`,
+    // Shared
     MajorRivers = `${APPLICATION_PREFIX}-major-rivers-source`,
-    HUC2Boundaries = `${APPLICATION_PREFIX}-hu02`,
-    States = `${APPLICATION_PREFIX}-states`,
+
+    // Mainstem Explorer
     AssociatedData = `${APPLICATION_PREFIX}-associated-data-source`,
-    HUC2GeoJSON = `${APPLICATION_PREFIX}-huc-02-geojson`,
-    SummaryPoints = `${APPLICATION_PREFIX}-summary-points`,
+    SummaryPoints = `${APPLICATION_PREFIX}-summary-points-source`,
     GeocoderResult = `${APPLICATION_PREFIX}-geocoder-result-source`,
+    HUC2GeoJSON = `${APPLICATION_PREFIX}-huc-02-geojson-source`, // HUC2 Center Points
+    HUC2Expl = `${APPLICATION_PREFIX}-hu02-expl-source`,
+
+    // River Runner
     RiverRunnerFlowlines = `${APPLICATION_PREFIX}-river-runner-flowlines-source`,
-    Terrain = `${APPLICATION_PREFIX}-terrain`,
+    Terrain = `${APPLICATION_PREFIX}-terrain-source`,
+
+    // Reference Server Collections
+    Mainstems = `${APPLICATION_PREFIX}-mainstems_v3-source`, // Also core to Mainstem Explorer
+    Gages = `${APPLICATION_PREFIX}-gages-source`,
+    Dams = `${APPLICATION_PREFIX}-dams-source`,
+
+    HUC2 = `${APPLICATION_PREFIX}-hu02-source`,
+    HUC4 = `${APPLICATION_PREFIX}-hu04-source`,
+    HUC6 = `${APPLICATION_PREFIX}-hu06-source`,
+    HUC8 = `${APPLICATION_PREFIX}-hu08-source`,
+    HUC10 = `${APPLICATION_PREFIX}-hu10-source`,
+    HUC12 = `${APPLICATION_PREFIX}-hu12-source`,
+
+    USGSNationalAquifers = `${APPLICATION_PREFIX}-nat_aq-source`,
+    USGSPrincipalAquifers = `${APPLICATION_PREFIX}-principal_aq-source`,
+    USGSSecondaryHydrogeologicRegions = `${APPLICATION_PREFIX}-sec_hydrg_reg-source`,
+
+    PublicWaterSystems = `${APPLICATION_PREFIX}-pws-source`,
+    States = `${APPLICATION_PREFIX}-states-source`,
+    Counties = `${APPLICATION_PREFIX}-counties-source`,
+    //	Federally recognized American Indian/Alaska Native Areas/Hawaiian Home Lands (AIANNH)
+    AIANNH = `${APPLICATION_PREFIX}-aiannh-source`,
+    CoreBasedStatisticalAreas = `${APPLICATION_PREFIX}-cbsa-source`,
+    UrbanAreas = `${APPLICATION_PREFIX}-ua10-source`,
+    Places = `${APPLICATION_PREFIX}-places-source`,
+    Level3Ecoregions = `${APPLICATION_PREFIX}-ecoregions-level_3-source`, // Source layer: us_eco_l3
 }
 
 export enum LayerId {
+    MajorRivers = `${APPLICATION_PREFIX}-major-rivers-layer`,
+
+    AssociatedData = `${APPLICATION_PREFIX}-associated-data-layer`,
+    SummaryPoints = `${APPLICATION_PREFIX}-summary-points-layer`,
+    MainstemsHighlight = `${APPLICATION_PREFIX}-mainstems-highlight-layer`,
+
+    GeocoderResultLine = `${APPLICATION_PREFIX}-geocoder-result-line-layer`,
+    GeocoderResultCircle = `${APPLICATION_PREFIX}-geocoder-result-circle-layer`,
+
+    RiverRunnerFlowlines = `${APPLICATION_PREFIX}-river-runner-flowlines-layer`,
+
+    HUC2Expl = `${APPLICATION_PREFIX}-hu02-expl-layer`,
+
     Mainstems = `${APPLICATION_PREFIX}-mainstems-layer`,
-    HUC2Boundaries = `${APPLICATION_PREFIX}-huc-2-boundaries`,
-    MajorRivers = `${APPLICATION_PREFIX}-major-rivers`,
-    AssociatedData = `${APPLICATION_PREFIX}-associated-data`,
-    SummaryPoints = `${APPLICATION_PREFIX}-summary-points`,
+    Gages = `${APPLICATION_PREFIX}-gages-layer`,
+    Dams = `${APPLICATION_PREFIX}-dams-layer`,
+
+    HUC2 = `${APPLICATION_PREFIX}-hu02-layer`,
+    HUC4 = `${APPLICATION_PREFIX}-hu04-layer`,
+    HUC6 = `${APPLICATION_PREFIX}-hu06-layer`,
+    HUC8 = `${APPLICATION_PREFIX}-hu08-layer`,
+    HUC10 = `${APPLICATION_PREFIX}-hu10-layer`,
+    HUC12 = `${APPLICATION_PREFIX}-hu12-layer`,
+
+    USGSNationalAquifers = `${APPLICATION_PREFIX}-nat_aq-layer`,
+    USGSPrincipalAquifers = `${APPLICATION_PREFIX}-principal_aq-layer`,
+    USGSSecondaryHydrogeologicRegions = `${APPLICATION_PREFIX}-sec_hydrg_reg-layer`,
+
+    PublicWaterSystems = `${APPLICATION_PREFIX}-pws-layer`,
     States = `${APPLICATION_PREFIX}-states-layer`,
-    MainstemsHighlight = `${APPLICATION_PREFIX}-mainstems-highlight`,
-    GeocoderResultLine = `${APPLICATION_PREFIX}-geocoder-result-line`,
-    GeocoderResultCircle = `${APPLICATION_PREFIX}-geocoder-result-circle`,
-    RiverRunnerFlowlines = `${APPLICATION_PREFIX}-river-runner-flowlines`,
+    Counties = `${APPLICATION_PREFIX}-counties-layer`,
+
+    AIANNH = `${APPLICATION_PREFIX}-aiannh-layer`,
+    CoreBasedStatisticalAreas = `${APPLICATION_PREFIX}-cbsa-layer`,
+    UrbanAreas = `${APPLICATION_PREFIX}-ua10-layer`,
+    Places = `${APPLICATION_PREFIX}-places-layer`,
+    Level3Ecoregions = `${APPLICATION_PREFIX}-ecoregions-level_3-layer`,
 }
 
 export enum SubLayerId {
+    AssociatedDataClusters = `${APPLICATION_PREFIX}-associated-data-clusters-sub-layer`,
+    AssociatedDataClusterCount = `${APPLICATION_PREFIX}-associated-data-cluster-count-sub-layer`,
+    AssociatedDataUnclustered = `${APPLICATION_PREFIX}-associated-data-unclustered-point-sub-layer`,
+
+    SummaryPointsSiteName = `${APPLICATION_PREFIX}-summary-points-site-name-sub-layer`,
+    SummaryPointsTotal = `${APPLICATION_PREFIX}-summary-points-site-total-sub-layer`,
+
+    RiverRunnerFlowlinesMain = `${APPLICATION_PREFIX}-river-runner-flowlines-main-sub-layer`,
+    RiverRunnerFlowlinesOutline = `${APPLICATION_PREFIX}-river-runner-flowlines-outline-sub-layer`,
+    RiverRunnerFlowlinesHighlight = `${APPLICATION_PREFIX}-river-runner-flowlines-highlight-sub-layer`,
+
     MainstemsGhost = LayerId.Mainstems + GHOST_SUFFIX,
-    HUC2BoundaryLabels = `${APPLICATION_PREFIX}-huc-2-boundaries-labels`,
-    HUC2BoundaryFill = `${APPLICATION_PREFIX}-huc-2-boundaries-Fill`,
-    AssociatedDataClusters = `${APPLICATION_PREFIX}-associated-data-clusters`,
-    AssociatedDataClusterCount = `${APPLICATION_PREFIX}-associated-data-cluster-count`,
-    AssociatedDataUnclustered = `${APPLICATION_PREFIX}-associated-data-unclustered-point`,
-    SummaryPointsSiteName = `${APPLICATION_PREFIX}-summary-points-site-name`,
-    SummaryPointsTotal = `${APPLICATION_PREFIX}-summary-points-site-total`,
-    StateOutlines = `${APPLICATION_PREFIX}-states-outline`, // This layer is used as a reference in the river runner screenshot map
-    RiverRunnerFlowlinesMain = `${APPLICATION_PREFIX}-river-runner-flowlines-main`,
-    RiverRunnerFlowlinesOutline = `${APPLICATION_PREFIX}-river-runner-flowlines-outline`,
-    RiverRunnerFlowlinesHighlight = `${APPLICATION_PREFIX}-river-runner-flowlines-highlight`,
+
+    HUC2Labels = `${APPLICATION_PREFIX}-hu02-expl-labels-sub-layer`,
+    HUC2ExplFill = `${APPLICATION_PREFIX}-hu02-expl-fill-sub-layer`,
+
+    HUC2Fill = `${APPLICATION_PREFIX}-hu02-fill-sub-layer`,
+    HUC2Outline = `${APPLICATION_PREFIX}-hu02-outline-sub-layer`,
+
+    HUC4Fill = `${APPLICATION_PREFIX}-hu04-fill-sub-layer`,
+    HUC4Outline = `${APPLICATION_PREFIX}-hu04-outline-sub-layer`,
+
+    HUC6Fill = `${APPLICATION_PREFIX}-hu06-fill-sub-layer`,
+    HUC6Outline = `${APPLICATION_PREFIX}-hu06-outline-sub-layer`,
+
+    HUC8Fill = `${APPLICATION_PREFIX}-hu08-fill-sub-layer`,
+    HUC8Outline = `${APPLICATION_PREFIX}-hu08-outline-sub-layer`,
+
+    HUC10Fill = `${APPLICATION_PREFIX}-hu10-fill-sub-layer`,
+    HUC10Outline = `${APPLICATION_PREFIX}-hu10-outline-sub-layer`,
+
+    HUC12Fill = `${APPLICATION_PREFIX}-hu12-fill-sub-layer`,
+    HUC12Outline = `${APPLICATION_PREFIX}-hu12-outline-sub-layer`,
+
+    USGSNationalAquifersFill = `${APPLICATION_PREFIX}-nat_aq-fill-sub-layer`,
+    USGSNationalAquifersOutline = `${APPLICATION_PREFIX}-nat_aq-outline-sub-layer`,
+
+    USGSPrincipalAquiferFill = `${APPLICATION_PREFIX}-principal_aq-fill-sub-layer`,
+    USGSPrincipalAquiferOutline = `${APPLICATION_PREFIX}-principal_aq-outline-sub-layer`,
+
+    USGSSecondaryHydrogeologicRegionsFill = `${APPLICATION_PREFIX}-sec_hydrg_reg-fill-sub-layer`,
+    USGSSecondaryHydrogeologicRegionsOutline = `${APPLICATION_PREFIX}-sec_hydrg_reg-outline-sub-layer`,
+
+    PublicWaterSystemsFill = `${APPLICATION_PREFIX}-pws-fill-sub-layer`,
+    PublicWaterSystemsOutline = `${APPLICATION_PREFIX}-pws-outline-sub-layer`,
+
+    StateFill = `${APPLICATION_PREFIX}-states-fill-sub-layer`,
+    StateOutline = `${APPLICATION_PREFIX}-states-outline-sub-layer`, // This layer is used as a reference in the river runner screenshot map
+
+    CountiesFill = `${APPLICATION_PREFIX}-counties-fill-sub-layer`,
+    CountiesOutline = `${APPLICATION_PREFIX}-counties-outline-sub-layer`,
+
+    AIANNHFill = `${APPLICATION_PREFIX}-aiannh-fill-sub-layer`,
+    AIANNHOutline = `${APPLICATION_PREFIX}-aiannh-outline-sub-layer`,
+
+    CoreBasedStatisticalAreasFill = `${APPLICATION_PREFIX}-cbsa-fill-sub-layer`,
+    CoreBasedStatisticalAreasOutline = `${APPLICATION_PREFIX}-cbsa-outline-sub-layer`,
+
+    UrbanAreasFill = `${APPLICATION_PREFIX}-ua10-fill-sub-layer`,
+    UrbanAreasOutline = `${APPLICATION_PREFIX}-ua10-outline-sub-layer`,
+
+    PlacesFill = `${APPLICATION_PREFIX}-places-fill-sub-layer`,
+    PlacesOutline = `${APPLICATION_PREFIX}-places-outline-sub-layer`,
+
+    Level3EcoregionsFill = `${APPLICATION_PREFIX}-ecoregions-level_3-fill-sub-layer`,
+    Level3EcoregionsOutline = `${APPLICATION_PREFIX}-ecoregions-level_3-outline-sub-layer`,
 }
 
 export const allLayerIds = [

@@ -6,10 +6,13 @@ import { Screenshot } from '@/app/features/RiverRunner/Transition/Screenshot';
 import { checkRunSettings } from '@/app/features/RiverRunner/Transition/utils';
 import { Title } from '@/app/features/SidePanel/Title';
 import { MODE } from '@/lib/state/main/types';
-import { useAppSelector } from '@/lib/state/hooks';
+import { useAppDispatch, useAppSelector } from '@/lib/state/hooks';
 import { Typography } from '@/app/components/common/Typography';
 import CloseButton from '@/app/components/common/CloseButton';
 import { formatNumber } from '@/app/utils/formatNumber';
+import { setReferenceLayers } from '@/lib/state/river-runner/slice';
+import { LayerId } from '@/app/features/MainMap/consts';
+import { ReferenceLayersSelect } from '@/app/features/RiverRunner/Transition/ReferenceLayersSelect';
 
 type Props = {
     runSettings: TRunSettings | null;
@@ -20,6 +23,11 @@ export const RunCurationCard: React.FC<Props> = (props) => {
     const { runSettings, accessToken } = props;
 
     const riverFeatures = useAppSelector((s) => s.riverRunner.riverFeatures);
+    const referenceLayers = useAppSelector(
+        (s) => s.riverRunner.referenceLayers
+    );
+
+    const dispatch = useAppDispatch();
 
     const startRun = () => {
         if (!runSettings) {
@@ -36,8 +44,12 @@ export const RunCurationCard: React.FC<Props> = (props) => {
         0
     );
 
+    const handleReferenceLayersChange = (referenceLayers: LayerId[]) => {
+        dispatch(setReferenceLayers(referenceLayers));
+    };
+
     return (
-        <Card className="m-auto">
+        <Card className="m-auto max-w-[40.25rem]">
             <div className="flex flex-col items-start">
                 <div className="w-full flex justify-between items-start">
                     <Title mode={MODE.RiverRunner} />
@@ -57,7 +69,7 @@ export const RunCurationCard: React.FC<Props> = (props) => {
                         <ul className="pl-8">
                             {riverFeatures.map((r) => (
                                 <li
-                                    key={`river-feature-${r.name}`}
+                                    key={`river-feature-${r.feature_data_index}`}
                                     className="list-disc break-words whitespace-normal"
                                 >
                                     <a href={r.uri} target="_blank">
@@ -80,6 +92,12 @@ export const RunCurationCard: React.FC<Props> = (props) => {
                             km
                         </Typography>
                     </div>
+                </div>
+                <div className="w-1/2 flex justify-between items-center">
+                    <ReferenceLayersSelect
+                        referenceLayers={referenceLayers}
+                        onReferenceLayersChange={handleReferenceLayersChange}
+                    />
                 </div>
                 <div className="w-full flex justify-end items-center gap-2 mt-8">
                     <Button

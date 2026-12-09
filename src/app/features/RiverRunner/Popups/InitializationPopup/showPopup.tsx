@@ -6,7 +6,7 @@
 import { Map, MapMouseEvent, Popup as PopupType } from 'mapbox-gl';
 import { Root } from 'react-dom/client';
 import { MainstemData } from '@/app/types';
-import Popup from '@/app/features/MainMap/Popup';
+import InitializationPopup from '@/app/features/RiverRunner/Popups/InitializationPopup';
 import { LOCATION_IDENTIFIER } from '@/app/features/MainMap/consts';
 
 export const showPopup = (
@@ -30,7 +30,7 @@ export const showPopup = (
         };
 
         root.render(
-            <Popup
+            <InitializationPopup
                 e={e}
                 close={close}
                 name={featureProperties?.name_at_outlet}

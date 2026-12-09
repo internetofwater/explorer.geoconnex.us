@@ -70,6 +70,24 @@ export const riverRunner = createSlice({
         ) => {
             state.runSettings = action.payload;
         },
+        setReferenceLayers: (
+            state,
+            action: PayloadAction<TInitialState['referenceLayers']>
+        ) => {
+            state.referenceLayers = action.payload;
+        },
+        setReferenceFeature: (
+            state,
+            action: PayloadAction<TInitialState['referenceFeature']>
+        ) => {
+            state.referenceFeature = action.payload;
+        },
+        setReferenceSourceId: (
+            state,
+            action: PayloadAction<TInitialState['referenceSourceId']>
+        ) => {
+            state.referenceSourceId = action.payload;
+        },
         setDriver: (
             state,
             action: PayloadAction<Partial<TInitialState['driver']>>
@@ -94,6 +112,9 @@ export const {
     setRiverFeatures,
     setFrameSettings,
     setRunSettings,
+    setReferenceLayers,
+    setReferenceFeature,
+    setReferenceSourceId,
     setDriver,
 } = riverRunner.actions;
 

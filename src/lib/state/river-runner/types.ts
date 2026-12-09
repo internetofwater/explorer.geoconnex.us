@@ -1,9 +1,10 @@
+import { LayerId } from '@/app/features/MainMap/consts';
 import {
     TFrameSettings,
     TRiverStoreProperties,
     TRunSettings,
 } from '@/services/river-runner/types';
-import { Position } from 'geojson';
+import { Feature, Position } from 'geojson';
 import { LngLatBoundsLike } from 'mapbox-gl';
 
 export const STATUS_TYPE = {
@@ -22,6 +23,8 @@ type TFlags = {
     // NOTE: this functionality continues to execute animation frames and create function contexts while paused
     paused: boolean; // Block animation frames
     error: boolean; // Something went wrong
+    hasMoreThanOneFeature: boolean; // Include controls for reference feature navigation
+    hasMoreThanOneFeatureGroup: boolean; // Include controls for reference feature group navigation
 };
 
 export const SCALE_TYPE = {
@@ -74,6 +77,9 @@ export type TInitialState = {
     riverFeatures: TRiverStoreProperties[]; // Meta information that provides the stages of the run
     frameSettings: TFrameSettings | null;
     runSettings: TRunSettings | null;
+    referenceLayers: Array<LayerId>;
+    referenceFeature: Feature | null; // Differs from map type, no accessors
+    referenceSourceId: string | null;
     driver: TDriver;
 };
 
@@ -83,6 +89,8 @@ export const initialState: TInitialState = {
         abort: false,
         paused: false,
         error: false,
+        hasMoreThanOneFeature: false,
+        hasMoreThanOneFeatureGroup: false,
     },
     segment: {
         stop: null,
@@ -95,5 +103,8 @@ export const initialState: TInitialState = {
     riverFeatures: [],
     frameSettings: null,
     runSettings: null,
+    referenceLayers: [],
+    referenceFeature: null,
+    referenceSourceId: null,
     driver: DEFAULT_DRIVER,
 };
