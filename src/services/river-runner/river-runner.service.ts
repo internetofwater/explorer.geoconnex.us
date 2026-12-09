@@ -99,7 +99,6 @@ export class RiverRunnerService {
     private visibleLayers: TMainInitialState['visibleLayers'] | null = null;
     private originalStyle: BasemapStyles | null = null;
     private referenceFeatureGroups: TReferenceFeatureGroups | null = null;
-    private activePopupSourceId: string | null = null;
 
     constructor(
         deps: TRiverRunnerDependencies,
@@ -180,16 +179,14 @@ export class RiverRunnerService {
         }
     }
 
-    getActivePopupSourceId() {
-        return this.activePopupSourceId;
-    }
-
     private getGroupIds(): string[] {
         return Object.keys(this.referenceFeatureGroups ?? {});
     }
 
     private navigateGroup(direction: 1 | -1) {
-        if (!this.activePopupSourceId || !this.referenceFeatureGroups) {
+        const referenceSourceId = this.deps.stateService.getReferenceSourceId();
+
+        if (!referenceSourceId || !this.referenceFeatureGroups) {
             console.error('Missing active group or feature Id.');
             return;
         }
@@ -200,7 +197,7 @@ export class RiverRunnerService {
             return;
         }
 
-        const currentIndex = groupIds.indexOf(this.activePopupSourceId);
+        const currentIndex = groupIds.indexOf(referenceSourceId);
 
         if (currentIndex === -1) {
             console.error('Unable to find active popup group.');
@@ -212,7 +209,7 @@ export class RiverRunnerService {
 
         const nextGroupId = groupIds[nextIndex];
 
-        this.activePopupSourceId = nextGroupId;
+        this.deps.stateService.setReferenceSourceId(nextGroupId);
 
         const features = this.referenceFeatureGroups[nextGroupId];
 
@@ -238,14 +235,16 @@ export class RiverRunnerService {
     }
 
     private nextReferenceFeature(direction: 1 | -1) {
-        if (!this.activePopupSourceId || !this.referenceFeatureGroups) {
+        const referenceSourceId = this.deps.stateService.getReferenceSourceId();
+
+        if (!referenceSourceId || !this.referenceFeatureGroups) {
             console.error('Missing active group or feature Id.');
             return;
         }
 
         const referenceFeature = this.deps.stateService.getReferenceFeature();
 
-        const features = this.referenceFeatureGroups[this.activePopupSourceId];
+        const features = this.referenceFeatureGroups[referenceSourceId];
 
         if (features.length === 0) {
             return;
@@ -291,8 +290,10 @@ export class RiverRunnerService {
         this.nextReferenceFeature(-1);
     }
 
-    private showPopup() {
-        if (!this.activePopupSourceId || !this.referenceFeatureGroups) {
+    showPopup() {
+        const referenceSourceId = this.deps.stateService.getReferenceSourceId();
+
+        if (!referenceSourceId || !this.referenceFeatureGroups) {
             console.error('Missing active group or feature Id.');
             return;
         }
@@ -323,7 +324,7 @@ export class RiverRunnerService {
         showRiverRunnerPopup(
             this.map,
             feature,
-            this.activePopupSourceId as LayerId,
+            referenceSourceId,
             this.root,
             this.container,
             this.popup,
@@ -441,7 +442,7 @@ export class RiverRunnerService {
             }
         }
 
-        this.activePopupSourceId = null;
+        this.deps.stateService.setReferenceSourceId(null);
         this.referenceFeatureGroups = null;
         this.popup.remove();
         this.deps.stateService.setReferenceFeature(null);
@@ -1469,10 +1470,11 @@ export class RiverRunnerService {
 
         this.deps.stateService.setFlag({ hasMoreThanOneFeatureGroup });
 
-        if (this.activePopupSourceId) {
+        const referenceSourceId = this.deps.stateService.getReferenceSourceId();
+
+        if (referenceSourceId) {
             const hasMoreThanOneFeature =
-                this.referenceFeatureGroups[this.activePopupSourceId].length >
-                1;
+                this.referenceFeatureGroups[referenceSourceId].length > 1;
             this.deps.stateService.setFlag({ hasMoreThanOneFeature });
         }
 
@@ -1480,13 +1482,13 @@ export class RiverRunnerService {
         // Returning at this point will allow the feature groups
         // to update regardless
 
-        if (referenceFeature && this.activePopupSourceId) {
+        if (referenceFeature && referenceSourceId) {
             // Move the reference feature
             if (this.hasPopup()) {
                 // Is there another tiled feature we can replace the current with?
                 const onScreenFeatures = features.filter(
                     (f) =>
-                        getLayerId(f.layer) === this.activePopupSourceId &&
+                        getLayerId(f.layer) === referenceSourceId &&
                         getFeatureId(f) === getFeatureId(referenceFeature)
                 );
 
@@ -1541,12 +1543,14 @@ export class RiverRunnerService {
             return;
         }
 
-        this.activePopupSourceId = firstGroupId;
+        this.deps.stateService.setReferenceSourceId(firstGroupId);
+        const newReferenceSourceId =
+            this.deps.stateService.getReferenceSourceId();
+
         // Redundant but covers edge cases
-        if (this.activePopupSourceId) {
+        if (newReferenceSourceId) {
             const hasMoreThanOneFeature =
-                this.referenceFeatureGroups[this.activePopupSourceId].length >
-                1;
+                this.referenceFeatureGroups[newReferenceSourceId].length > 1;
             this.deps.stateService.setFlag({ hasMoreThanOneFeature });
         }
 

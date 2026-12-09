@@ -79,6 +79,7 @@ export type TInitialState = {
     runSettings: TRunSettings | null;
     referenceLayers: Array<LayerId>;
     referenceFeature: Feature | null; // Differs from map type, no accessors
+    referenceSourceId: string | null;
     driver: TDriver;
 };
 
@@ -104,5 +105,6 @@ export const initialState: TInitialState = {
     runSettings: null,
     referenceLayers: [],
     referenceFeature: null,
+    referenceSourceId: null,
     driver: DEFAULT_DRIVER,
 };

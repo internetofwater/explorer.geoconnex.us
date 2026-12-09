@@ -54,6 +54,7 @@ import {
 } from '@/app/features/MainMap/consts';
 import { STATUS_TYPE } from '@/lib/state/river-runner/types';
 import { NOTIFICATION_TYPE } from '@/lib/state/notifications/types';
+import { useReferenceFeatureHighlight } from '@/app/hooks/useReferenceFeatureHighlight';
 
 type Props = {
     accessToken: string;
@@ -92,6 +93,7 @@ export const MainMap: React.FC<Props> = (props) => {
 
     useDatasetFit(map);
     useRiverRunnerLoader(map, persistentPopup, root, container, accessToken);
+    useReferenceFeatureHighlight(map);
 
     const previousClusterIds = useRef('');
     const isMounted = useRef(true);

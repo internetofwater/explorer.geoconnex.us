@@ -19,9 +19,9 @@ export const getFeatureId = (feature: GeoJSONFeature | Feature) => {
 };
 export const getSpecificFeatureId = (feature: GeoJSONFeature | Feature) => {
     return String(
-        feature?.id ??
-            feature?.properties?.['id'] ??
-            feature?.properties?.['fid']
+        feature?.properties?.['fid'] ??
+            feature?.id ??
+            feature?.properties?.['id']
     );
 };
 
@@ -52,7 +52,9 @@ export const getReferenceFeatureGroups = (
 
         if (
             !featureGroups[layerId].some(
-                (existing) => getFeatureId(existing) === getFeatureId(f)
+                (existing) =>
+                    getFeatureId(existing) === getFeatureId(f) &&
+                    f.layer?.type === 'line'
             )
         ) {
             featureGroups[layerId].push(turfFeature);

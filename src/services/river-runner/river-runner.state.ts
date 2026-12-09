@@ -8,6 +8,7 @@ import {
     setPhaseJump,
     setReferenceFeature,
     setReferenceLayers,
+    setReferenceSourceId,
     setRiverFeatures,
     setRunSettings,
     setStart,
@@ -104,6 +105,12 @@ export class RiverRunnerStateService {
     }
     setReferenceFeature(payload: TInitialState['referenceFeature']) {
         this.store.dispatch(setReferenceFeature(payload));
+    }
+    getReferenceSourceId() {
+        return this.store.getState().riverRunner.referenceSourceId;
+    }
+    setReferenceSourceId(payload: TInitialState['referenceSourceId']) {
+        this.store.dispatch(setReferenceSourceId(payload));
     }
 
     getRiverFeatures() {

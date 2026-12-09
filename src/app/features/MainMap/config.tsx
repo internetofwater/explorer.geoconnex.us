@@ -15,6 +15,8 @@ import {
     LayerSpecification,
     LineLayerSpecification,
     Map,
+    MapMouseEvent,
+    MapTouchEvent,
     Popup,
 } from 'mapbox-gl';
 import { basemaps } from '@/app/components/Map/consts';
@@ -37,6 +39,13 @@ import {
 import { getDefaultGeojson } from '@/lib/state/utils';
 import store from '@/lib/state/store';
 import { MODE } from '@/lib/state/main/types';
+import {
+    setReferenceFeature,
+    setReferenceSourceId,
+} from '@/lib/state/river-runner/slice';
+import { getLayerId } from '@/services/river-runner/utils/getReferenceFeatureGroups';
+import { feature } from '@turf/turf';
+import { riverRunnerService } from '@/services/init/init';
 
 export const MAP_ID = 'main';
 
@@ -767,7 +776,7 @@ export const getReferencePointLayerConfig = (
             'circle-color': getLayerColor(id),
             'circle-opacity': 1,
             'circle-stroke-width': 4,
-            'circle-stroke-color': '#fff',
+            'circle-stroke-color': '#000',
         },
     };
 };
@@ -1708,6 +1717,34 @@ export const getLayerMouseMoveFunction = (
     };
 };
 
+const getReferenceLayerClickEvent = (
+    map: Map,
+    e: MapMouseEvent | MapTouchEvent,
+    layerId: LayerId | SubLayerId
+) => {
+    if (store.getState().main.mode !== MODE.RiverRunner) {
+        return;
+    }
+
+    const features = map.queryRenderedFeatures(e.point, { layers: [layerId] });
+
+    if (features.length > 0) {
+        const f = features[0];
+
+        const referenceSourceId =
+            store.getState().riverRunner.referenceSourceId;
+
+        store.dispatch(setReferenceFeature(feature(f.geometry, f.properties)));
+
+        const sourceId = getLayerId(f.layer);
+        if (referenceSourceId !== sourceId) {
+            store.dispatch(setReferenceSourceId(sourceId));
+        }
+
+        riverRunnerService.showPopup();
+    }
+};
+
 /**
  * Custom functionality for when the `click` event fires on this layer.
  *
@@ -1769,6 +1806,27 @@ export const getLayerClickFunction = (
                         );
                     }
                 };
+
+            case SubLayerId.StateFill:
+            case LayerId.Gages:
+            case LayerId.Dams:
+            case SubLayerId.HUC4Fill:
+            case SubLayerId.HUC6Fill:
+            case SubLayerId.HUC8Fill:
+            case SubLayerId.HUC10Fill:
+            case SubLayerId.HUC12Fill:
+            case SubLayerId.USGSNationalAquifersFill:
+            case SubLayerId.USGSPrincipalAquiferFill:
+            case SubLayerId.USGSSecondaryHydrogeologicRegionsFill:
+            case SubLayerId.PublicWaterSystemsFill:
+            case SubLayerId.CountiesFill:
+            case SubLayerId.AIANNHFill:
+            case SubLayerId.CoreBasedStatisticalAreasFill:
+            case SubLayerId.UrbanAreasFill:
+            case SubLayerId.PlacesFill:
+            case SubLayerId.Level3EcoregionsFill:
+                return (e) => getReferenceLayerClickEvent(map, e, id);
+
             default:
                 return (e) => {
                     console.log('Click Event Triggered: ', e);
@@ -1979,12 +2037,14 @@ export const layerDefinitions: MainLayerDefinition[] = [
         controllable: false,
         legend: true,
         config: getLayerConfig(LayerId.Gages),
+        clickFunction: getLayerClickFunction(LayerId.Gages),
     },
     {
         id: LayerId.Dams,
         controllable: false,
         legend: true,
         config: getLayerConfig(LayerId.Dams),
+        clickFunction: getLayerClickFunction(LayerId.Dams),
     },
 
     // {
@@ -2013,12 +2073,13 @@ export const layerDefinitions: MainLayerDefinition[] = [
         legend: false,
         config: getLayerConfig(LayerId.HUC4),
         subLayers: [
-            // {
-            // id: SubLayerId.HUC4Fill,
-            // controllable: false,
-            // legend: true,
-            // config: getLayerConfig(SubLayerId.HUC4Fill),
-            // },
+            {
+                id: SubLayerId.HUC4Fill,
+                controllable: false,
+                legend: true,
+                config: getLayerConfig(SubLayerId.HUC4Fill),
+                clickFunction: getLayerClickFunction(SubLayerId.HUC4Fill),
+            },
             {
                 id: SubLayerId.HUC4Outline,
                 controllable: false,
@@ -2033,12 +2094,13 @@ export const layerDefinitions: MainLayerDefinition[] = [
         legend: false,
         config: getLayerConfig(LayerId.HUC6),
         subLayers: [
-            // {
-            // id: SubLayerId.HUC6Fill,
-            // controllable: false,
-            // legend: true,
-            // config: getLayerConfig(SubLayerId.HUC6Fill),
-            // },
+            {
+                id: SubLayerId.HUC6Fill,
+                controllable: false,
+                legend: true,
+                config: getLayerConfig(SubLayerId.HUC6Fill),
+                clickFunction: getLayerClickFunction(SubLayerId.HUC6Fill),
+            },
             {
                 id: SubLayerId.HUC6Outline,
                 controllable: false,
@@ -2053,12 +2115,13 @@ export const layerDefinitions: MainLayerDefinition[] = [
         legend: false,
         config: getLayerConfig(LayerId.HUC8),
         subLayers: [
-            // {
-            // id: SubLayerId.HUC8Fill,
-            // controllable: false,
-            // legend: true,
-            // config: getLayerConfig(SubLayerId.HUC8Fill),
-            // },
+            {
+                id: SubLayerId.HUC8Fill,
+                controllable: false,
+                legend: true,
+                config: getLayerConfig(SubLayerId.HUC8Fill),
+                clickFunction: getLayerClickFunction(SubLayerId.HUC8Fill),
+            },
             {
                 id: SubLayerId.HUC8Outline,
                 controllable: false,
@@ -2073,17 +2136,19 @@ export const layerDefinitions: MainLayerDefinition[] = [
         legend: false,
         config: getLayerConfig(LayerId.HUC10),
         subLayers: [
-            // {
-            // id: SubLayerId.HUC10Fill,
-            // controllable: false,
-            // legend: true,
-            // config: getLayerConfig(SubLayerId.HUC10Fill),
-            // },
+            {
+                id: SubLayerId.HUC10Fill,
+                controllable: false,
+                legend: true,
+                config: getLayerConfig(SubLayerId.HUC10Fill),
+                clickFunction: getLayerClickFunction(SubLayerId.HUC10Fill),
+            },
             {
                 id: SubLayerId.HUC10Outline,
                 controllable: false,
                 legend: true,
                 config: getLayerConfig(SubLayerId.HUC10Outline),
+                clickFunction: getLayerClickFunction(SubLayerId.HUC10Outline),
             },
         ],
     },
@@ -2093,12 +2158,13 @@ export const layerDefinitions: MainLayerDefinition[] = [
         legend: false,
         config: getLayerConfig(LayerId.HUC12),
         subLayers: [
-            // {
-            // id: SubLayerId.HUC12Fill,
-            // controllable: false,
-            // legend: true,
-            // config: getLayerConfig(SubLayerId.HUC12Fill),
-            // },
+            {
+                id: SubLayerId.HUC12Fill,
+                controllable: false,
+                legend: true,
+                config: getLayerConfig(SubLayerId.HUC12Fill),
+                clickFunction: getLayerClickFunction(SubLayerId.HUC12Fill),
+            },
             {
                 id: SubLayerId.HUC12Outline,
                 controllable: false,
@@ -2113,12 +2179,15 @@ export const layerDefinitions: MainLayerDefinition[] = [
         legend: false,
         config: getLayerConfig(LayerId.USGSNationalAquifers),
         subLayers: [
-            // {
-            //     id: SubLayerId.USGSNationalAquifersFill,
-            //     controllable: false,
-            //     legend: true,
-            //     config: getLayerConfig(SubLayerId.USGSNationalAquifersFill),
-            // },
+            {
+                id: SubLayerId.USGSNationalAquifersFill,
+                controllable: false,
+                legend: true,
+                config: getLayerConfig(SubLayerId.USGSNationalAquifersFill),
+                clickFunction: getLayerClickFunction(
+                    SubLayerId.USGSNationalAquifersFill
+                ),
+            },
             {
                 id: SubLayerId.USGSNationalAquifersOutline,
                 controllable: false,
@@ -2133,12 +2202,15 @@ export const layerDefinitions: MainLayerDefinition[] = [
         legend: false,
         config: getLayerConfig(LayerId.USGSPrincipalAquifers),
         subLayers: [
-            // {
-            // id: SubLayerId.USGSPrincipalAquiferFill,
-            // controllable: false,
-            // legend: true,
-            // config: getLayerConfig(SubLayerId.USGSPrincipalAquiferFill),
-            // },
+            {
+                id: SubLayerId.USGSPrincipalAquiferFill,
+                controllable: false,
+                legend: true,
+                config: getLayerConfig(SubLayerId.USGSPrincipalAquiferFill),
+                clickFunction: getLayerClickFunction(
+                    SubLayerId.USGSPrincipalAquiferFill
+                ),
+            },
             {
                 id: SubLayerId.USGSPrincipalAquiferOutline,
                 controllable: false,
@@ -2153,14 +2225,17 @@ export const layerDefinitions: MainLayerDefinition[] = [
         legend: false,
         config: getLayerConfig(LayerId.USGSSecondaryHydrogeologicRegions),
         subLayers: [
-            // {
-            //     id: SubLayerId.USGSSecondaryHydrogeologicRegionsFill,
-            // controllable: false,
-            // legend: true,
-            // config: getLayerConfig(
-            // SubLayerId.USGSSecondaryHydrogeologicRegionsFill
-            // ),
-            // },
+            {
+                id: SubLayerId.USGSSecondaryHydrogeologicRegionsFill,
+                controllable: false,
+                legend: true,
+                config: getLayerConfig(
+                    SubLayerId.USGSSecondaryHydrogeologicRegionsFill
+                ),
+                clickFunction: getLayerClickFunction(
+                    SubLayerId.USGSSecondaryHydrogeologicRegionsFill
+                ),
+            },
             {
                 id: SubLayerId.USGSSecondaryHydrogeologicRegionsOutline,
                 controllable: false,
@@ -2177,12 +2252,15 @@ export const layerDefinitions: MainLayerDefinition[] = [
         legend: false,
         config: getLayerConfig(LayerId.PublicWaterSystems),
         subLayers: [
-            // {
-            // id: SubLayerId.PublicWaterSystemsFill,
-            // controllable: false,
-            // legend: true,
-            // config: getLayerConfig(SubLayerId.PublicWaterSystemsFill),
-            // },
+            {
+                id: SubLayerId.PublicWaterSystemsFill,
+                controllable: false,
+                legend: true,
+                config: getLayerConfig(SubLayerId.PublicWaterSystemsFill),
+                clickFunction: getLayerClickFunction(
+                    SubLayerId.PublicWaterSystemsFill
+                ),
+            },
             {
                 id: SubLayerId.PublicWaterSystemsOutline,
                 controllable: false,
@@ -2197,12 +2275,13 @@ export const layerDefinitions: MainLayerDefinition[] = [
         legend: false,
         config: getLayerConfig(LayerId.States),
         subLayers: [
-            // {
-            // id: SubLayerId.StateFill,
-            // controllable: false,
-            // legend: true,
-            // config: getLayerConfig(SubLayerId.StateFill),
-            // },
+            {
+                id: SubLayerId.StateFill,
+                controllable: false,
+                legend: true,
+                config: getLayerConfig(SubLayerId.StateFill),
+                clickFunction: getLayerClickFunction(SubLayerId.StateFill),
+            },
             {
                 id: SubLayerId.StateOutline,
                 controllable: false,
@@ -2217,12 +2296,13 @@ export const layerDefinitions: MainLayerDefinition[] = [
         legend: false,
         config: getLayerConfig(LayerId.Counties),
         subLayers: [
-            // {
-            // id: SubLayerId.CountiesFill,
-            // controllable: false,
-            // legend: true,
-            // config: getLayerConfig(SubLayerId.CountiesFill),
-            // },
+            {
+                id: SubLayerId.CountiesFill,
+                controllable: false,
+                legend: true,
+                config: getLayerConfig(SubLayerId.CountiesFill),
+                clickFunction: getLayerClickFunction(SubLayerId.CountiesFill),
+            },
             {
                 id: SubLayerId.CountiesOutline,
                 controllable: false,
@@ -2237,12 +2317,13 @@ export const layerDefinitions: MainLayerDefinition[] = [
         legend: false,
         config: getLayerConfig(LayerId.AIANNH),
         subLayers: [
-            // {
-            // id: SubLayerId.AIANNHFill,
-            // controllable: false,
-            // legend: true,
-            // config: getLayerConfig(SubLayerId.AIANNHFill),
-            // },
+            {
+                id: SubLayerId.AIANNHFill,
+                controllable: false,
+                legend: true,
+                config: getLayerConfig(SubLayerId.AIANNHFill),
+                clickFunction: getLayerClickFunction(SubLayerId.AIANNHFill),
+            },
             {
                 id: SubLayerId.AIANNHOutline,
                 controllable: false,
@@ -2257,14 +2338,17 @@ export const layerDefinitions: MainLayerDefinition[] = [
         legend: false,
         config: getLayerConfig(LayerId.CoreBasedStatisticalAreas),
         subLayers: [
-            // {
-            // id: SubLayerId.CoreBasedStatisticalAreasFill,
-            // controllable: false,
-            // legend: true,
-            // config: getLayerConfig(
-            // SubLayerId.CoreBasedStatisticalAreasFill
-            // ),
-            // },
+            {
+                id: SubLayerId.CoreBasedStatisticalAreasFill,
+                controllable: false,
+                legend: true,
+                config: getLayerConfig(
+                    SubLayerId.CoreBasedStatisticalAreasFill
+                ),
+                clickFunction: getLayerClickFunction(
+                    SubLayerId.CoreBasedStatisticalAreasFill
+                ),
+            },
             {
                 id: SubLayerId.CoreBasedStatisticalAreasOutline,
                 controllable: false,
@@ -2281,12 +2365,13 @@ export const layerDefinitions: MainLayerDefinition[] = [
         legend: false,
         config: getLayerConfig(LayerId.UrbanAreas),
         subLayers: [
-            // {
-            // id: SubLayerId.UrbanAreasFill,
-            // controllable: false,
-            // legend: true,
-            // config: getLayerConfig(SubLayerId.UrbanAreasFill),
-            // },
+            {
+                id: SubLayerId.UrbanAreasFill,
+                controllable: false,
+                legend: true,
+                config: getLayerConfig(SubLayerId.UrbanAreasFill),
+                clickFunction: getLayerClickFunction(SubLayerId.UrbanAreasFill),
+            },
             {
                 id: SubLayerId.UrbanAreasOutline,
                 controllable: false,
@@ -2301,12 +2386,13 @@ export const layerDefinitions: MainLayerDefinition[] = [
         legend: false,
         config: getLayerConfig(LayerId.Places),
         subLayers: [
-            // {
-            // id: SubLayerId.PlacesFill,
-            // controllable: false,
-            // legend: true,
-            // config: getLayerConfig(SubLayerId.PlacesFill),
-            // },
+            {
+                id: SubLayerId.PlacesFill,
+                controllable: false,
+                legend: true,
+                config: getLayerConfig(SubLayerId.PlacesFill),
+                clickFunction: getLayerClickFunction(SubLayerId.PlacesFill),
+            },
             {
                 id: SubLayerId.PlacesOutline,
                 controllable: false,
@@ -2321,12 +2407,15 @@ export const layerDefinitions: MainLayerDefinition[] = [
         legend: false,
         config: getLayerConfig(LayerId.Level3Ecoregions),
         subLayers: [
-            // {
-            // id: SubLayerId.Level3EcoregionsFill,
-            // controllable: false,
-            // legend: true,
-            // config: getLayerConfig(SubLayerId.Level3EcoregionsFill),
-            // },
+            {
+                id: SubLayerId.Level3EcoregionsFill,
+                controllable: false,
+                legend: true,
+                config: getLayerConfig(SubLayerId.Level3EcoregionsFill),
+                clickFunction: getLayerClickFunction(
+                    SubLayerId.Level3EcoregionsFill
+                ),
+            },
             {
                 id: SubLayerId.Level3EcoregionsOutline,
                 controllable: false,

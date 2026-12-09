@@ -15,6 +15,9 @@ import Button from '@/app/components/common/Button';
 
 export const Info: React.FC = () => {
     const feature = useAppSelector((s) => s.riverRunner.referenceFeature);
+    const referenceSourceId = useAppSelector(
+        (s) => s.riverRunner.referenceSourceId
+    );
     const hasMoreThanOneFeature = useAppSelector(
         (s) => s.riverRunner.flags.hasMoreThanOneFeature
     );
@@ -23,13 +26,11 @@ export const Info: React.FC = () => {
     );
 
     const layerNames = useMemo(() => {
-        if (!feature) {
+        if (!feature || !referenceSourceId) {
             return;
         }
 
-        const layerDefinition = getLayerDefinitionBySource(
-            riverRunnerService.getActivePopupSourceId() ?? ''
-        );
+        const layerDefinition = getLayerDefinitionBySource(referenceSourceId);
 
         if (layerDefinition) {
             return {
@@ -37,7 +38,7 @@ export const Info: React.FC = () => {
                 long: getLayerName(layerDefinition.id as LayerId),
             };
         }
-    }, [feature]);
+    }, [feature, referenceSourceId]);
 
     if (!feature) {
         return;
@@ -48,7 +49,7 @@ export const Info: React.FC = () => {
 
     return (
         <Collapsible
-            className="relative !bg-transparent"
+            className="relative !bg-transparent max-w-80"
             open // Default open
             buttonClassname="min-w-0 border-b !py-[0.6rem] !border-0"
             title={
@@ -60,7 +61,7 @@ export const Info: React.FC = () => {
         >
             <div className=" p-2 flex flex-col gap-4 border border-solid border-gray-500">
                 {layerNames && (
-                    <div className="flex items-end gap-1">
+                    <div className="flex items-start gap-1">
                         <Typography variant="body-small">
                             <strong>Collection:</strong>
                         </Typography>
@@ -107,7 +108,7 @@ export const Info: React.FC = () => {
                 {hasMoreThanOneFeatureGroup && (
                     <div className="flex flex-col gap-0">
                         <Typography variant="body-small">
-                            <strong>Group:</strong>
+                            <strong>Collection:</strong>
                         </Typography>
                         <div className="flex items-center gap-2">
                             <Button
