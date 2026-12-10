@@ -31,7 +31,7 @@ const Transition: React.FC<Props> = (props) => {
     return (
         <>
             <div
-                className=" absolute z-[99999] w-svw h-svh justify-center items-center"
+                className=" absolute z-[99999] h-auto w-auto justify-center items-center"
                 style={{
                     display:
                         !isLoadingRiverRunner && !isReady ? 'none' : 'flex',
@@ -39,7 +39,6 @@ const Transition: React.FC<Props> = (props) => {
             >
                 {isLoadingRiverRunner && <InterimCard status={status} />}
                 <div
-                    className="w-fit h-fit"
                     style={{
                         display: isReady ? 'block' : 'none', // Keep this component mounted
                     }}

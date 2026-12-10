@@ -258,6 +258,8 @@ export const MainMap: React.FC<Props> = (props) => {
             }
         };
 
+        map.resize();
+
         map.on('zoom', handleInitialZoom);
 
         map.on('zoom', debouncedCreateSummaryLayer);

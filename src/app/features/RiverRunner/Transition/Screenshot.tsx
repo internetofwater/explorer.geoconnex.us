@@ -32,6 +32,8 @@ export const Screenshot: React.FC<Props> = (props) => {
         }
 
         container.current = document.createElement('div');
+        container.current.setAttribute('tabindex', '-1');
+        container.current.setAttribute('inert', 'true');
         container.current.style.width = `${DIMENSION}px`;
         container.current.style.height = `${DIMENSION}px`;
         document.body.appendChild(container.current);

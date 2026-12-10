@@ -37,14 +37,26 @@ export const RunCurationCard: React.FC<Props> = (props) => {
     );
 
     return (
-        <Card className="m-auto">
-            <div className="flex flex-col items-start">
-                <div className="w-full flex justify-between items-start">
+        <Card className="mx-2 my-4 pt-0 sm:mx-auto max-h-[95svh]">
+            <div className="flex flex-col">
+                <div className="flex items-start justify-between gap-2 bg-primary-opaque pt-4 sticky top-0 shrink-0">
                     <Title mode={MODE.RiverRunner} />
-                    <CloseButton onClick={() => riverRunnerService.reset()} />
+                    <CloseButton
+                        closeIconClassName="w-10 h-auto"
+                        onClick={() => riverRunnerService.reset()}
+                    />
                 </div>
                 <div className="w-auto h-px self-stretch block bg-gray-300 my-4" />
-                <div className="flex justify-start items-start gap-2 px-4">
+                <div
+                    className="
+                    flex flex-col
+                    lg:flex-row
+                    items-center
+                    gap-6
+                    px-2 sm:px-4
+                    flex-1 min-h-0 overflow-y-auto
+                "
+                >
                     <Screenshot
                         runSettings={runSettings}
                         accessToken={accessToken}

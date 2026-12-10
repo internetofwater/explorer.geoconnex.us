@@ -99,8 +99,8 @@ const SidePanel: React.FC<Props> = (props) => {
         (!isResultsVisible && !isSummaryVisible && !isFiltersVisible);
 
     return (
-        <div className="w-full">
-            <div className="relative bg-primary-opaque z-[--z-side-panel]">
+        <div className="w-full h-full flex flex-col">
+            <div className="relative bg-primary-opaque z-[--z-side-panel] sticky top-0 shrink-0">
                 <Header
                     onHelpClick={handleHelpClick}
                     onViewChange={handleViewChange}
@@ -123,7 +123,10 @@ const SidePanel: React.FC<Props> = (props) => {
                     </div>
                 )}
             </div>
-            <div id="scrollable-side-panel" className="overflow-y-auto">
+            <div
+                id="scrollable-side-panel"
+                className="flex-1 min-h-0 overflow-y-auto"
+            >
                 {isIntroVisible && <Intro />}
                 {/* Results makes async call, ensure mounting */}
                 <div className={`${isResultsVisible ? 'block' : 'hidden'}`}>

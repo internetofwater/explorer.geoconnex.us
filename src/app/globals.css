@@ -30,15 +30,21 @@
     }
 }
 
+html,
+body,
+#root {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+}
+
 /* TODO: remove vw, vh styling */
 body {
     color: var(--foreground);
     background: black;
     font-family: Arial, Helvetica, sans-serif;
-    height: 100svh;
-    width: 100svw;
-    max-height: 100svh;
-    max-width: 100svw;
     overflow: hidden;
 }
 
@@ -78,9 +84,9 @@ div#tools {
     z-index: var(--z-loading-bar);
 }
 
-div#scrollable-side-panel {
+/* div#scrollable-side-panel {
     max-height: calc(100svh - 256px);
-}
+} */
 
 div#table-wrapper {
     max-height: calc(100svh - 166px);
@@ -142,10 +148,10 @@ a:active {
 
 /* lg width */
 @media (min-width: 1024px) {
-    div#scrollable-side-panel {
+    /* div#scrollable-side-panel {
         height: calc(100svh - 214px);
         max-height: calc(100svh - 214px);
-    }
+    } */
 
     div#table-wrapper {
         max-height: calc(100svh - 115px);

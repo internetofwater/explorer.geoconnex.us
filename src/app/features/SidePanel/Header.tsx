@@ -24,28 +24,52 @@ export const Header: React.FC<Props> = (props) => {
     return (
         <div className="pt-2 flex flex-col justify-between bg-primary">
             <div className="flex justify-between" id="attribution">
-                <Title mode={mode} />
-                <div className="flex justify-center items-center gap-4 mr-2 ">
-                    <button
-                        title="Show Help Modal"
-                        onClick={onHelpClick}
-                        className="w-10 text-gray-900 hover:text-gray-700 hover:scale-110 transition-transform text-lg"
-                    >
-                        <HelpIcon />
-                    </button>
-                    <div
-                        id="side-panel-close"
-                        className="block lg:hidden text-black"
-                    >
-                        <CloseButton
-                            onClick={onHideSidePanel}
-                            className="text-gray-900 hover:text-gray-700 text-md mt-1"
-                            closeIconClassName="w-10 h-auto"
-                        />
+                <div className="hidden lg:flex justify-between items-center ml-4">
+                    <Title mode={mode} />
+                    <div className="flex justify-center items-center gap-4 mr-2">
+                        <button
+                            title="Show Help Modal"
+                            onClick={onHelpClick}
+                            className="w-10 text-gray-900 hover:text-gray-700 hover:scale-110 transition-transform text-lg"
+                        >
+                            <HelpIcon />
+                        </button>
+                        <div
+                            id="side-panel-close"
+                            className="block lg:hidden text-black"
+                        >
+                            <CloseButton
+                                onClick={onHideSidePanel}
+                                className="text-gray-900 hover:text-gray-700 text-md mt-1"
+                                closeIconClassName="w-10 h-auto"
+                            />
+                        </div>
                     </div>
                 </div>
+                <div className="lg:hidden flex-col justify-end gap-4 mb-2 ml-3 mr-1">
+                    <div className="flex justify-end items-center gap-4 mr-2 ">
+                        <button
+                            title="Show Help Modal"
+                            onClick={onHelpClick}
+                            className="w-10 text-gray-900 hover:text-gray-700 hover:scale-110 transition-transform text-lg"
+                        >
+                            <HelpIcon />
+                        </button>
+                        <div
+                            id="side-panel-close"
+                            className="block lg:hidden text-black"
+                        >
+                            <CloseButton
+                                onClick={onHideSidePanel}
+                                className="text-gray-900 hover:text-gray-700 text-md mt-1"
+                                closeIconClassName="w-10 h-auto"
+                            />
+                        </div>
+                    </div>
+                    <Title mode={mode} />
+                </div>
             </div>
-            <div className={`flex justify-between my-2 mx-3`}>
+            <div className={`flex flex-wrap justify-between gap-2 my-2 mx-3`}>
                 <IconButton
                     onClick={toggleMode}
                     variant="alternative"

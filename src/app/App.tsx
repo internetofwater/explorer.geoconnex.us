@@ -90,12 +90,12 @@ export const App: React.FC<Props> = (props) => {
             <RiverRunner accessToken={accessToken} />
             <MainstemModal />
             <HelpModal />
-            <div className="flex">
+            <div className="flex h-svh">
                 <div
                     id="side-panel-control"
                     className="fixed left-2 top-3 lg:hidden"
                 >
-                    {!showSidePanel && (
+                    {!inActiveRun && !showSidePanel && (
                         <IconButton
                             onClick={() => handleSidePanelControlClick()}
                             className="text-black"

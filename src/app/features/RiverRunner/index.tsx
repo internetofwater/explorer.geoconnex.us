@@ -1,4 +1,4 @@
-import { Guide } from '@/app/features/RiverRunner/Guide';
+import { Guide } from '@/app/features/RiverRunner/Guide/Desktop';
 import Transition from '@/app/features/RiverRunner/Transition';
 import MiniMap from '@/app/features/RiverRunner/MiniMap';
 
