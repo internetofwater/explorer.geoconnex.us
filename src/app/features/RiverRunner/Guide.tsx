@@ -163,7 +163,7 @@ export const Guide: React.FC = () => {
     return (
         <div className="absolute z-[99999] top-4 left-2 ">
             <Card className="relative w-[22rem] max-w-[calc(100vw-4rem)] flex-col !items-start !bg-[#ffffffbf] !p-0">
-                <div className="h-full flex-col !items-start mt-2">
+                <div className="h-full min-h-44 flex-col !items-start mt-2">
                     <Title mode={MODE.RiverRunner} />
                     <div className="flex justify-start items-stretch gap-0 pl-8 pb-4 pt-3">
                         <div className="self-stretch">
