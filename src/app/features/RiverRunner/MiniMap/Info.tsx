@@ -5,7 +5,7 @@ import { riverRunnerService } from '@/services/init/init';
 import { TTypedFeature } from '@/services/river-runner/types';
 import { useMemo } from 'react';
 import {
-    getLayerDefinitionBySource,
+    getLayerDefinition,
     getLayerName,
     getShortName,
 } from '@/app/features/MainMap/config';
@@ -30,7 +30,9 @@ export const Info: React.FC = () => {
             return;
         }
 
-        const layerDefinition = getLayerDefinitionBySource(referenceSourceId);
+        const layerDefinition = getLayerDefinition(referenceSourceId);
+
+        console.log('HERE', layerDefinition, referenceSourceId);
 
         if (layerDefinition) {
             return {

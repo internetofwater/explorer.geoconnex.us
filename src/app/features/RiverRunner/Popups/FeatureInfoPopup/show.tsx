@@ -9,7 +9,7 @@ import FeatureInfoPopup from '.';
 import { pointOnFeature } from '@turf/turf';
 import { getFeatureId } from '@/services/river-runner/utils/getReferenceFeatureGroups';
 import { Feature } from 'geojson';
-import { getLayerDefinitionBySource } from '@/app/features/MainMap/config';
+import { getLayerDefinition } from '@/app/features/MainMap/config';
 import { LayerId } from '@/app/features/MainMap/consts';
 
 export const REFERENCE_FEATURE_IDENTIFIER = 'data-reference-feature-id';
@@ -36,7 +36,7 @@ export const showRiverRunnerPopup = (
         const close = () => {
             persistentPopup.remove();
         };
-        const layerDefinition = getLayerDefinitionBySource(source);
+        const layerDefinition = getLayerDefinition(source);
 
         if (!layerDefinition) {
             console.warn('Missing layer definition: ', source);

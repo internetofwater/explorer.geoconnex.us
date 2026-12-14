@@ -1,17 +1,7 @@
 import { GeoJSONFeature, LayerSpecification } from 'mapbox-gl';
-import {
-    TFeaturePair,
-    TReferenceFeatureGroups,
-} from '@/services/river-runner/types';
+import { TReferenceFeatureGroups } from '@/services/river-runner/types';
 import { Feature } from 'geojson';
 import { feature } from '@turf/turf';
-
-// TODO: find proper location for this function
-export const isTFeaturePair = (
-    feature: Feature | TFeaturePair
-): feature is TFeaturePair => {
-    return 'outline' in feature;
-};
 
 export const getFeatureId = (feature: GeoJSONFeature | Feature) => {
     return String(
@@ -29,7 +19,7 @@ export const getSpecificFeatureId = (feature: GeoJSONFeature | Feature) => {
 };
 
 export const getLayerId = (layer: LayerSpecification | undefined) => {
-    return layer ? String(layer.source) : '';
+    return layer ? String(layer.id) : '';
 };
 
 export const getReferenceFeatureGroups = (
@@ -53,6 +43,7 @@ export const getReferenceFeatureGroups = (
 
         featureGroups[layerId] ??= [];
 
+        // Only get line layers
         if (
             !featureGroups[layerId].some(
                 (existing) =>

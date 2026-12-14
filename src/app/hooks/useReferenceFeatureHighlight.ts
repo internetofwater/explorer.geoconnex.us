@@ -7,7 +7,7 @@ import { Map } from 'mapbox-gl';
 import { useEffect, useRef } from 'react';
 import {
     getLayerColor,
-    getLayerDefinitionBySource,
+    getLayerDefinition,
 } from '@/app/features/MainMap/config';
 import { SubLayerId } from '@/app/features/MainMap/consts';
 
@@ -52,7 +52,7 @@ export const useReferenceFeatureHighlight = (map: Map | null) => {
             lastFeature.current = null;
         }
 
-        const layerDefinition = getLayerDefinitionBySource(referenceSourceId);
+        const layerDefinition = getLayerDefinition(referenceSourceId);
 
         if (!layerDefinition) {
             return;

@@ -2584,7 +2584,13 @@ export const layerDefinitions: MainLayerDefinition[] = [
 export const getLayerDefinition = (
     layerId: LayerId
 ): MainLayerDefinition | undefined => {
-    return layerDefinitions.find(({ id }) => id === String(layerId));
+    return layerDefinitions.find(
+        ({ id, subLayers = [] }) =>
+            id === String(layerId) ||
+            subLayers.find(
+                ({ id: sublayerId }) => sublayerId === String(layerId)
+            )
+    );
 };
 
 export const getLayerDefinitionBySource = (
