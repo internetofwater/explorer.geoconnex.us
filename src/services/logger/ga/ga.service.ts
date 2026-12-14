@@ -10,7 +10,12 @@ export class GoogleAnalyticsProvider implements ILogProvider {
     private initialized = false;
 
     constructor() {
-        ReactGA.initialize(process.env.NEXT_PUBLIC_GA_ID!, {
+        if (!process.env.NEXT_PUBLIC_GA_ID) {
+            console.warn('No Google Analytics Measurement Id Provided.');
+            return;
+        }
+
+        ReactGA.initialize(process.env.NEXT_PUBLIC_GA_ID, {
             gaOptions: {
                 debug_mode: DEBUG,
             },
