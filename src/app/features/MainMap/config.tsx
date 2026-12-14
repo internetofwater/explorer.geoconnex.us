@@ -41,7 +41,7 @@ import store from '@/lib/state/store';
 import { MODE } from '@/lib/state/main/types';
 import {
     setReferenceFeature,
-    setReferenceSourceId,
+    setReferenceLayerId,
 } from '@/lib/state/river-runner/slice';
 import { getLayerId } from '@/services/river-runner/utils/getReferenceFeatureGroups';
 import { feature } from '@turf/turf';
@@ -1801,14 +1801,13 @@ const getReferenceLayerClickEvent = (
     if (features.length > 0) {
         const f = features[0];
 
-        const referenceSourceId =
-            store.getState().riverRunner.referenceSourceId;
+        const referenceLayerId = store.getState().riverRunner.referenceLayerId;
 
         store.dispatch(setReferenceFeature(feature(f.geometry, f.properties)));
 
-        const sourceId = getLayerId(f.layer);
-        if (referenceSourceId !== sourceId) {
-            store.dispatch(setReferenceSourceId(sourceId));
+        const layerId = getLayerId(f.layer);
+        if (String(referenceLayerId) !== layerId) {
+            store.dispatch(setReferenceLayerId(layerId as SubLayerId));
         }
 
         riverRunnerService.showPopup();
@@ -2582,7 +2581,7 @@ export const layerDefinitions: MainLayerDefinition[] = [
 ];
 
 export const getLayerDefinition = (
-    layerId: LayerId
+    layerId: LayerId | SubLayerId
 ): MainLayerDefinition | undefined => {
     return layerDefinitions.find(
         ({ id, subLayers = [] }) =>

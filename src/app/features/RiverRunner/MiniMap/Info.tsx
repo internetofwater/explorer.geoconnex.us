@@ -15,8 +15,8 @@ import Button from '@/app/components/common/Button';
 
 export const Info: React.FC = () => {
     const feature = useAppSelector((s) => s.riverRunner.referenceFeature);
-    const referenceSourceId = useAppSelector(
-        (s) => s.riverRunner.referenceSourceId
+    const referenceLayerId = useAppSelector(
+        (s) => s.riverRunner.referenceLayerId
     );
     const hasMoreThanOneFeature = useAppSelector(
         (s) => s.riverRunner.flags.hasMoreThanOneFeature
@@ -26,13 +26,13 @@ export const Info: React.FC = () => {
     );
 
     const layerNames = useMemo(() => {
-        if (!feature || !referenceSourceId) {
+        if (!feature || !referenceLayerId) {
             return;
         }
 
-        const layerDefinition = getLayerDefinition(referenceSourceId);
+        const layerDefinition = getLayerDefinition(referenceLayerId);
 
-        console.log('HERE', layerDefinition, referenceSourceId);
+        console.log('HERE', layerDefinition, referenceLayerId);
 
         if (layerDefinition) {
             return {
@@ -40,7 +40,7 @@ export const Info: React.FC = () => {
                 long: getLayerName(layerDefinition.id as LayerId),
             };
         }
-    }, [feature, referenceSourceId]);
+    }, [feature, referenceLayerId]);
 
     if (!feature) {
         return;

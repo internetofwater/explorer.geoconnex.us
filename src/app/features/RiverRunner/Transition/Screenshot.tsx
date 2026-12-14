@@ -125,7 +125,12 @@ export const Screenshot: React.FC<Props> = (props) => {
                 'visible'
             );
 
-            //
+            // Adjust styles
+            screenshotMap.current!.setPaintProperty(
+                SubLayerId.StateOutline,
+                'line-width',
+                2
+            );
             screenshotMap.current!.setPaintProperty(
                 SubLayerId.RiverRunnerFlowlinesMain,
                 'line-width',

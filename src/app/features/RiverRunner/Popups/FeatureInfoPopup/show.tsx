@@ -17,13 +17,13 @@ export const REFERENCE_FEATURE_IDENTIFIER = 'data-reference-feature-id';
 export const showRiverRunnerPopup = (
     map: Map,
     feature: GeoJSONFeature | Feature,
-    source: string,
+    layerId: LayerId,
     root: Root,
     container: HTMLDivElement,
     persistentPopup: Popup,
     checkIdentifier = false
 ) => {
-    const identifier = `${source}_${getFeatureId(feature)}`;
+    const identifier = `${layerId}_${getFeatureId(feature)}`;
     const currentIdentifier = container.getAttribute(
         REFERENCE_FEATURE_IDENTIFIER
     );
@@ -36,10 +36,12 @@ export const showRiverRunnerPopup = (
         const close = () => {
             persistentPopup.remove();
         };
-        const layerDefinition = getLayerDefinition(source);
+
+        // Can be a layer or sublayer, get full + parent definition
+        const layerDefinition = getLayerDefinition(layerId);
 
         if (!layerDefinition) {
-            console.warn('Missing layer definition: ', source);
+            console.warn('Missing layer definition: ', layerId);
             return;
         }
 

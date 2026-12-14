@@ -20,14 +20,14 @@ export const useReferenceFeatureHighlight = (map: Map | null) => {
     const referenceFeature = useAppSelector(
         (s) => s.riverRunner.referenceFeature
     );
-    const referenceSourceId = useAppSelector(
-        (s) => s.riverRunner.referenceSourceId
+    const referenceLayerId = useAppSelector(
+        (s) => s.riverRunner.referenceLayerId
     );
 
     const lastFeature = useRef<TLastFeature | null>(null);
 
     useEffect(() => {
-        if (!map || !referenceSourceId) {
+        if (!map || !referenceLayerId) {
             return;
         }
 
@@ -52,7 +52,7 @@ export const useReferenceFeatureHighlight = (map: Map | null) => {
             lastFeature.current = null;
         }
 
-        const layerDefinition = getLayerDefinition(referenceSourceId);
+        const layerDefinition = getLayerDefinition(referenceLayerId);
 
         if (!layerDefinition) {
             return;
@@ -113,5 +113,5 @@ export const useReferenceFeatureHighlight = (map: Map | null) => {
                 '#000',
             ]);
         }
-    }, [map, referenceFeature, referenceSourceId]);
+    }, [map, referenceFeature, referenceLayerId]);
 };

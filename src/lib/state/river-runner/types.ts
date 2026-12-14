@@ -1,4 +1,4 @@
-import { LayerId } from '@/app/features/MainMap/consts';
+import { LayerId, SubLayerId } from '@/app/features/MainMap/consts';
 import {
     TFrameSettings,
     TRiverStoreProperties,
@@ -79,7 +79,7 @@ export type TInitialState = {
     runSettings: TRunSettings | null;
     referenceLayers: Array<LayerId>;
     referenceFeature: Feature | null; // Differs from map type, no accessors
-    referenceSourceId: string | null;
+    referenceLayerId: (LayerId | SubLayerId) | null;
     driver: TDriver;
 };
 
@@ -105,6 +105,6 @@ export const initialState: TInitialState = {
     runSettings: null,
     referenceLayers: [],
     referenceFeature: null,
-    referenceSourceId: null,
+    referenceLayerId: null,
     driver: DEFAULT_DRIVER,
 };

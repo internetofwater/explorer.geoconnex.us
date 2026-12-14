@@ -184,9 +184,9 @@ export class RiverRunnerService {
     }
 
     private navigateGroup(direction: 1 | -1) {
-        const referenceSourceId = this.deps.stateService.getReferenceSourceId();
+        const referenceLayerId = this.deps.stateService.getReferenceLayerId();
 
-        if (!referenceSourceId || !this.referenceFeatureGroups) {
+        if (!referenceLayerId || !this.referenceFeatureGroups) {
             console.error('Missing active group or feature Id.');
             return;
         }
@@ -197,7 +197,7 @@ export class RiverRunnerService {
             return;
         }
 
-        const currentIndex = groupIds.indexOf(referenceSourceId);
+        const currentIndex = groupIds.indexOf(referenceLayerId);
 
         if (currentIndex === -1) {
             console.error('Unable to find active popup group.');
@@ -209,7 +209,7 @@ export class RiverRunnerService {
 
         const nextGroupId = groupIds[nextIndex];
 
-        this.deps.stateService.setReferenceSourceId(nextGroupId);
+        this.deps.stateService.setReferenceLayerId(nextGroupId as SubLayerId);
 
         const features = this.referenceFeatureGroups[nextGroupId];
 
@@ -235,16 +235,16 @@ export class RiverRunnerService {
     }
 
     private nextReferenceFeature(direction: 1 | -1) {
-        const referenceSourceId = this.deps.stateService.getReferenceSourceId();
+        const referenceLayerId = this.deps.stateService.getReferenceLayerId();
 
-        if (!referenceSourceId || !this.referenceFeatureGroups) {
+        if (!referenceLayerId || !this.referenceFeatureGroups) {
             console.error('Missing active group or feature Id.');
             return;
         }
 
         const referenceFeature = this.deps.stateService.getReferenceFeature();
 
-        const features = this.referenceFeatureGroups[referenceSourceId];
+        const features = this.referenceFeatureGroups[referenceLayerId];
 
         if (features && features.length === 0) {
             return;
@@ -291,9 +291,9 @@ export class RiverRunnerService {
     }
 
     showPopup() {
-        const referenceSourceId = this.deps.stateService.getReferenceSourceId();
+        const referenceLayerId = this.deps.stateService.getReferenceLayerId();
 
-        if (!referenceSourceId || !this.referenceFeatureGroups) {
+        if (!referenceLayerId || !this.referenceFeatureGroups) {
             console.error('Missing active group or feature Id.');
             return;
         }
@@ -324,7 +324,7 @@ export class RiverRunnerService {
         showRiverRunnerPopup(
             this.map,
             feature,
-            referenceSourceId,
+            referenceLayerId as LayerId,
             this.root,
             this.container,
             this.popup,
@@ -420,7 +420,7 @@ export class RiverRunnerService {
         this.deps.stateService.setFrameSettings(null);
         this.clearFlowlineVisual();
 
-        this.deps.stateService.setReferenceSourceId(null);
+        this.deps.stateService.setReferenceLayerId(null);
         this.referenceFeatureGroups = null;
         this.popup.remove();
         this.deps.stateService.setReferenceFeature(null);
@@ -1448,11 +1448,11 @@ export class RiverRunnerService {
 
         this.deps.stateService.setFlag({ hasMoreThanOneFeatureGroup });
 
-        const referenceSourceId = this.deps.stateService.getReferenceSourceId();
+        const referenceLayerId = this.deps.stateService.getReferenceLayerId();
 
-        if (referenceSourceId) {
+        if (referenceLayerId) {
             const hasMoreThanOneFeature =
-                this.referenceFeatureGroups[referenceSourceId].length > 1;
+                this.referenceFeatureGroups[referenceLayerId].length > 1;
             this.deps.stateService.setFlag({ hasMoreThanOneFeature });
         }
 
@@ -1460,13 +1460,13 @@ export class RiverRunnerService {
         // Returning at this point will allow the feature groups
         // to update regardless
 
-        if (referenceFeature && referenceSourceId) {
+        if (referenceFeature && referenceLayerId) {
             // Move the reference feature
             if (this.hasPopup()) {
                 // Is there another tiled feature we can replace the current with?
                 const onScreenFeatures = features.filter(
                     (f) =>
-                        getLayerId(f.layer) === referenceSourceId &&
+                        getLayerId(f.layer) === String(referenceLayerId) &&
                         getFeatureId(f) === getFeatureId(referenceFeature)
                 );
 
@@ -1521,14 +1521,14 @@ export class RiverRunnerService {
             return;
         }
 
-        this.deps.stateService.setReferenceSourceId(firstGroupId);
-        const newReferenceSourceId =
-            this.deps.stateService.getReferenceSourceId();
+        this.deps.stateService.setReferenceLayerId(firstGroupId as SubLayerId);
+        const newreferenceLayerId =
+            this.deps.stateService.getReferenceLayerId();
 
         // Redundant but covers edge cases
-        if (newReferenceSourceId) {
+        if (newreferenceLayerId) {
             const hasMoreThanOneFeature =
-                this.referenceFeatureGroups[newReferenceSourceId].length > 1;
+                this.referenceFeatureGroups[newreferenceLayerId].length > 1;
             this.deps.stateService.setFlag({ hasMoreThanOneFeature });
         }
 
