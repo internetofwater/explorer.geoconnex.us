@@ -48,7 +48,7 @@ export const getReferenceFeatureGroups = (
             !featureGroups[layerId].some(
                 (existing) =>
                     getFeatureId(existing) === getFeatureId(f) &&
-                    f.layer?.type === 'line'
+                    f.layer?.type !== 'fill'
             )
         ) {
             featureGroups[layerId].push(turfFeature);
