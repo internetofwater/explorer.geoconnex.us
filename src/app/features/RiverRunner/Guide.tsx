@@ -31,6 +31,7 @@ import { useMemo } from 'react';
 import LegendIcon from '@/app/assets/icons/Legend';
 import { Legend } from '@/app/components/Map/tools/Legend';
 import { LayerId } from '@/app/features/MainMap/consts';
+import { Info } from './Info';
 
 const calculateFeatureWeightedProgress = (
     phase: number,
@@ -161,179 +162,172 @@ export const Guide: React.FC = () => {
     };
 
     return (
-        <div className="absolute z-[99999] top-4 left-2 ">
-            <Card className="relative w-[22rem] max-w-[calc(100vw-4rem)] flex-col !items-start !bg-[#ffffffbf] !p-0">
-                <div className="h-full min-h-44 flex-col !items-start mt-2">
-                    <Title mode={MODE.RiverRunner} />
-                    <div className="flex justify-start items-stretch gap-0 pl-8 pb-4 pt-3">
-                        <div className="self-stretch">
-                            <ProgressBar
-                                background="#707070"
-                                orientation="vertical"
-                                percentage={
-                                    frameSettings ? weightedProgress / 100 : 0
-                                }
-                            />
-                        </div>
-                        <div className="flex flex-col justify-between items-start -ml-[0.65rem] z-20 flex-1">
-                            {riverFeatures.map((r, i) => (
-                                <div
-                                    className="flex items-center gap-3 min-h-9"
-                                    key={r.feature_data_index}
+        <Card className="relative w-[22rem] max-w-[calc(100vw-4rem)] flex-col !items-start !bg-[#ffffffbf] !p-0">
+            <div className="h-full min-h-44 flex-col !items-start mt-2">
+                <Title mode={MODE.RiverRunner} />
+                <div className="flex justify-start items-stretch gap-0 pl-8 pb-4 pt-3">
+                    <div className="self-stretch">
+                        <ProgressBar
+                            background="#707070"
+                            orientation="vertical"
+                            percentage={
+                                frameSettings ? weightedProgress / 100 : 0
+                            }
+                        />
+                    </div>
+                    <div className="flex flex-col justify-between items-start -ml-[0.65rem] z-20 flex-1">
+                        {riverFeatures.map((r, i) => (
+                            <div
+                                className="flex items-center gap-3 min-h-9"
+                                key={r.feature_data_index}
+                            >
+                                <Indicator
+                                    hasBeenSelected={
+                                        typeof r.progress === 'number'
+                                            ? (frameSettings?.phase ?? -1) >
+                                              r.progress
+                                            : false
+                                    }
+                                />
+                                <Typography
+                                    variant="body-small"
+                                    className={
+                                        i === currentFeatureIndex
+                                            ? 'font-semibold text-[var(--tertiary)]'
+                                            : ''
+                                    }
                                 >
-                                    <Indicator
-                                        hasBeenSelected={
-                                            typeof r.progress === 'number'
-                                                ? (frameSettings?.phase ?? -1) >
-                                                  r.progress
-                                                : false
-                                        }
-                                    />
-                                    <Typography
-                                        variant="body-small"
-                                        className={
-                                            i === currentFeatureIndex
-                                                ? 'font-semibold text-[var(--tertiary)]'
-                                                : ''
-                                        }
-                                    >
-                                        {r.name ?? 'Unknown'}
-                                    </Typography>
-                                </div>
-                            ))}
-                        </div>
+                                    {r.name ?? 'Unknown'}
+                                </Typography>
+                            </div>
+                        ))}
                     </div>
                 </div>
+            </div>
 
-                {frameSettings && (
-                    <>
-                        <div className="absolute top-0 -right-6 h-full max-h-72 w-fit pt-8 pb-12 flex flex-col justify-between gap-1">
-                            <IconButton
-                                variant="alternative"
-                                onClick={handleToggle}
-                                className="!rounded-full"
-                            >
-                                {isPaused ? <Play /> : <Pause />}
-                            </IconButton>
-                            <IconButton
-                                variant="alternative"
-                                onClick={() => null}
-                                className="!rounded-full"
-                                disabled
-                            >
-                                <Link />
-                            </IconButton>
-                            <IconButton
-                                variant="alternative"
-                                onClick={handleAbort}
-                                className="!rounded-full"
-                            >
-                                <CloseIcon className="w-8 h-8" />
-                            </IconButton>
-                        </div>
-                        <div className="mt-auto flex-1 flex items-stretch w-full border-t border-solid border-gray-500">
-                            <IconButton
-                                className="rounded-none rounded-bl-lg"
-                                onClick={handlePrevious}
-                                disabled={featureIndex === 0}
-                            >
-                                <Previous />
-                            </IconButton>
-                            <IconButton
-                                className="rounded-none"
-                                onClick={handleNext}
-                                disabled={
-                                    featureIndex === riverFeatures.length - 1
-                                }
-                            >
-                                <Next />
-                            </IconButton>
-                            <Collapsible
-                                className="flex-1 relative !bg-transparent"
-                                buttonClassname="min-w-0 border-l !py-[0.6rem] !border-y-0 border-solid enabled:hover:scale-105 border-gray-500"
-                                title={
-                                    <div className=" text-left mr-2">
-                                        <Typography variant="body">
-                                            Detail / Speed
-                                        </Typography>
-                                    </div>
-                                }
-                            >
-                                <div className="absolute top-[2.7rem] pb-2 pl-2 pt-2  bg-primary w-full min-h-48 h-full max-h-52 border-l border-t border-solid border-gray-500">
-                                    <Slider
-                                        orientation="vertical"
-                                        invert
-                                        className="w-full"
-                                        value={altitudeMultiplier}
-                                        min={ALITITUDE_MULTIPLIER_RANGE.min}
-                                        max={ALITITUDE_MULTIPLIER_RANGE.max}
-                                        step={0.01}
-                                        onChange={handleAltitudeChange}
-                                        labels={
-                                            [
-                                                {
-                                                    value: ALITITUDE_MULTIPLIER_RANGE.min,
-                                                    label: (
-                                                        <>
-                                                            Low Detail /<br />
-                                                            High Speed
-                                                        </>
-                                                    ),
-                                                },
-                                                {
-                                                    value: ALITITUDE_MULTIPLIER_RANGE.max,
-                                                    label: (
-                                                        <>
-                                                            High Detail /<br />
-                                                            Low Speed
-                                                        </>
-                                                    ),
-                                                },
-                                            ] as const
-                                        }
-                                    />
+            {frameSettings && (
+                <>
+                    <div className="absolute top-0 -right-6 h-full max-h-72 w-fit pt-8 pb-12 flex flex-col justify-between gap-1">
+                        <IconButton
+                            variant="alternative"
+                            onClick={handleToggle}
+                            className="!rounded-full"
+                        >
+                            {isPaused ? <Play /> : <Pause />}
+                        </IconButton>
+                        <IconButton
+                            variant="alternative"
+                            onClick={() => null}
+                            className="!rounded-full"
+                            disabled
+                        >
+                            <Link />
+                        </IconButton>
+                        <IconButton
+                            variant="alternative"
+                            onClick={handleAbort}
+                            className="!rounded-full"
+                        >
+                            <CloseIcon className="w-8 h-8" />
+                        </IconButton>
+                    </div>
+                    <Info />
+                    <div className="mt-auto flex-1 flex items-stretch w-full border-t border-solid border-gray-500">
+                        <IconButton
+                            className="rounded-none rounded-bl-lg"
+                            onClick={handlePrevious}
+                            disabled={featureIndex === 0}
+                        >
+                            <Previous />
+                        </IconButton>
+                        <IconButton
+                            className="rounded-none"
+                            onClick={handleNext}
+                            disabled={featureIndex === riverFeatures.length - 1}
+                        >
+                            <Next />
+                        </IconButton>
+                        <Collapsible
+                            className="flex-1 relative !bg-transparent"
+                            buttonClassname="min-w-0 border-l !py-[0.6rem] !border-y-0 border-solid enabled:hover:scale-105 border-gray-500"
+                            title={
+                                <div className=" text-left mr-2">
+                                    <Typography variant="body">
+                                        Detail / Speed
+                                    </Typography>
                                 </div>
-                            </Collapsible>
-                            <Collapsible
-                                className="relative !bg-transparent"
-                                buttonClassname="rounded-br-lg  min-w-0 border-l !py-[0.6rem] !border-y-0 border-solid enabled:hover:scale-105 border-gray-500"
-                                title={
-                                    <div className="w-6 h-6 mr-2">
-                                        <LegendIcon />
-                                    </div>
-                                }
-                            >
-                                <div className="absolute top-[2.7rem] p-2 w-44 bg-primary min-h-fit h-full max-h-52 border-l border-t border-solid border-gray-500">
-                                    <Legend
-                                        visibleLayers={psuedoVisibleLayers}
-                                        layerDefinitions={layerDefinitions.filter(
-                                            ({ id }) =>
-                                                referenceLayers.includes(
-                                                    id as LayerId
-                                                )
-                                        )}
-                                        getLayerColor={
-                                            getLayerColor as (
-                                                id: string
-                                            ) => string
-                                        }
-                                        getLayerName={
-                                            getLayerName as (
-                                                id: string
-                                            ) => string
-                                        }
-                                        getLayerConfig={
-                                            getLayerConfig as (
-                                                id: string
-                                            ) => null | LayerSpecification
-                                        }
-                                    />
+                            }
+                        >
+                            <div className="absolute top-[2.7rem] pb-2 pl-2 pt-2  bg-primary w-full min-h-48 h-full max-h-52 border-l border-t border-solid border-gray-500">
+                                <Slider
+                                    orientation="vertical"
+                                    invert
+                                    className="w-full"
+                                    value={altitudeMultiplier}
+                                    min={ALITITUDE_MULTIPLIER_RANGE.min}
+                                    max={ALITITUDE_MULTIPLIER_RANGE.max}
+                                    step={0.01}
+                                    onChange={handleAltitudeChange}
+                                    labels={
+                                        [
+                                            {
+                                                value: ALITITUDE_MULTIPLIER_RANGE.min,
+                                                label: (
+                                                    <>
+                                                        Low Detail /<br />
+                                                        High Speed
+                                                    </>
+                                                ),
+                                            },
+                                            {
+                                                value: ALITITUDE_MULTIPLIER_RANGE.max,
+                                                label: (
+                                                    <>
+                                                        High Detail /<br />
+                                                        Low Speed
+                                                    </>
+                                                ),
+                                            },
+                                        ] as const
+                                    }
+                                />
+                            </div>
+                        </Collapsible>
+                        <Collapsible
+                            className="relative !bg-transparent"
+                            buttonClassname="rounded-br-lg  min-w-0 border-l !py-[0.6rem] !border-y-0 border-solid enabled:hover:scale-105 border-gray-500"
+                            title={
+                                <div className="w-6 h-6 mr-2">
+                                    <LegendIcon />
                                 </div>
-                            </Collapsible>
-                        </div>
-                    </>
-                )}
-            </Card>
-        </div>
+                            }
+                        >
+                            <div className="absolute top-[2.7rem] p-2 w-44 bg-primary min-h-fit h-full max-h-52 border-l border-t border-solid border-gray-500">
+                                <Legend
+                                    visibleLayers={psuedoVisibleLayers}
+                                    layerDefinitions={layerDefinitions.filter(
+                                        ({ id }) =>
+                                            referenceLayers.includes(
+                                                id as LayerId
+                                            )
+                                    )}
+                                    getLayerColor={
+                                        getLayerColor as (id: string) => string
+                                    }
+                                    getLayerName={
+                                        getLayerName as (id: string) => string
+                                    }
+                                    getLayerConfig={
+                                        getLayerConfig as (
+                                            id: string
+                                        ) => null | LayerSpecification
+                                    }
+                                />
+                            </div>
+                        </Collapsible>
+                    </div>
+                </>
+            )}
+        </Card>
     );
 };

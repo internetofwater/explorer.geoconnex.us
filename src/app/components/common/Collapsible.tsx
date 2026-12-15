@@ -44,7 +44,7 @@ const Collapsible: React.FC<Props> = (props) => {
 
     return (
         <div className={`bg-primary text-black ${className}`}>
-            <div className="flex flex-row">
+            <div className="flex flex-row w-full">
                 <button
                     title={`${isOpen ? 'Hide' : 'Show'} ${typeof title === 'string' ? title : ''}`}
                     className={`sticky top-0 w-full flex-grow-0 h-fit
@@ -68,7 +68,7 @@ const Collapsible: React.FC<Props> = (props) => {
                     )}
                     <span
                         data-testid="arrow-icon-wrapper"
-                        className={`transform ${
+                        className={`transform ml-auto ${
                             isOpen ? '-rotate-90' : 'rotate-90'
                         }`}
                     >

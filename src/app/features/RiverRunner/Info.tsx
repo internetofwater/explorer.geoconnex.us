@@ -5,6 +5,7 @@ import { riverRunnerService } from '@/services/init/init';
 import { TTypedFeature } from '@/services/river-runner/types';
 import { useMemo } from 'react';
 import {
+    getLayerColor,
     getLayerDefinition,
     getLayerName,
     getShortName,
@@ -25,19 +26,20 @@ export const Info: React.FC = () => {
         (s) => s.riverRunner.flags.hasMoreThanOneFeatureGroup
     );
 
-    const layerNames = useMemo(() => {
+    const layerInfo = useMemo(() => {
         if (!feature || !referenceLayerId) {
             return;
         }
 
         const layerDefinition = getLayerDefinition(referenceLayerId);
 
-        console.log('HERE', layerDefinition, referenceLayerId);
-
         if (layerDefinition) {
+            const color = getLayerColor(referenceLayerId);
+
             return {
                 short: getShortName(layerDefinition.id as LayerId),
                 long: getLayerName(layerDefinition.id as LayerId),
+                color: typeof color === 'string' ? color : undefined,
             };
         }
     }, [feature, referenceLayerId]);
@@ -51,40 +53,55 @@ export const Info: React.FC = () => {
 
     return (
         <Collapsible
-            className="relative !bg-transparent max-w-80"
+            className="relative !bg-transparent w-full self-stretch"
             open // Default open
-            buttonClassname="min-w-0 border-b !py-[0.6rem] !border-0"
+            buttonClassname="min-w-0 w-full !py-[0.6rem] !border-0 !justify-start gap-3"
             title={
-                <Typography variant="h6" as="h4" className="mr-2">
-                    {layerNames && <>{layerNames.short} — </>}
-                    {getFeatureId(typedFeature)}
-                </Typography>
+                <>
+                    {layerInfo?.color && (
+                        <div
+                            className="w-2 h-auto self-stretch block rounded-full border border-solid border-black"
+                            style={{ backgroundColor: layerInfo.color }}
+                        />
+                    )}
+                    <Typography variant="h6" as="h4" className="mr-2">
+                        {layerInfo && <>{layerInfo.short} —</>}
+                        {getFeatureId(typedFeature)}
+                    </Typography>
+                </>
             }
         >
-            <div className=" p-2 flex flex-col gap-4 border border-solid border-gray-500">
-                {layerNames && (
+            <div className=" p-2 flex flex-col gap-2 border-t border-solid border-gray-500">
+                {layerInfo && (
                     <div className="flex items-start gap-1">
                         <Typography variant="body-small">
                             <strong>Collection:</strong>
                         </Typography>
                         <Typography variant="body-small">
-                            {layerNames.long}
+                            {layerInfo.long}
                         </Typography>
                     </div>
                 )}
-                <a
-                    href={typedFeature.properties.uri}
-                    target="_blank"
-                    className="text-sm"
-                >
-                    {getFeatureId(typedFeature)}
-                </a>
-
-                <div className="flex flex-col gap-0">
+                <div className="flex items-start gap-1">
                     <Typography variant="body-small">
-                        <strong>Feature:</strong>
+                        <strong>Feature Id:</strong>
                     </Typography>
-                    <div className="flex items-center gap-2">
+                    <a
+                        href={typedFeature.properties.uri}
+                        target="_blank"
+                        className="text-sm"
+                    >
+                        {getFeatureId(typedFeature)}
+                    </a>
+                </div>
+                <div className="w-auto h-px self-stretch block bg-gray-400 my-1" />
+                <div className="flex items-center gap-4">
+                    <Typography variant="body-small">
+                        <strong>Go to Feature:</strong>
+                    </Typography>
+                    <div
+                        className={`flex items-center gap-2 ${hasMoreThanOneFeatureGroup ? 'ml-4' : ''}`}
+                    >
                         <Button
                             title="Go to previous feature"
                             variant="tertiary"
@@ -108,7 +125,7 @@ export const Info: React.FC = () => {
                     </div>
                 </div>
                 {hasMoreThanOneFeatureGroup && (
-                    <div className="flex flex-col gap-0">
+                    <div className="flex items-center gap-4">
                         <Typography variant="body-small">
                             <strong>Collection:</strong>
                         </Typography>
