@@ -1477,9 +1477,11 @@ export class RiverRunnerService {
                 );
 
                 // Is our popup still visible
+                const bounds = this.map.getBounds();
                 if (
                     onScreenFeature &&
-                    this.map.getBounds().contains(this.popup.getLngLat())
+                    bounds &&
+                    bounds.contains(this.popup.getLngLat())
                 ) {
                     return;
                 }

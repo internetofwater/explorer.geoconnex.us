@@ -11,7 +11,6 @@ import { useAppSelector } from '@/lib/state/hooks';
 import { STATUS_TYPE } from '@/lib/state/river-runner/types';
 import Card from '@/app/components/common/Card';
 import { riverRunnerService } from '@/services/init/init';
-import { Info } from '@/app/features/RiverRunner/Info';
 
 const INITIAL_CENTER: [number, number] = [-98.5795, 39.8282];
 const INITIAL_ZOOM = 4;
