@@ -2,7 +2,7 @@ import ReactGA from 'react-ga4';
 import { ILogProvider, TTelemetryContext } from '@/services/logger/types';
 import { flattenProperties } from '@/services/logger/ga/utils/flattenProperties';
 
-const DEBUG = process.env?.NEXT_PUBLIC_APP_ENV === 'production';
+const DEBUG = process?.env?.NEXT_PUBLIC_APP_ENV === 'production';
 
 export class GoogleAnalyticsProvider implements ILogProvider {
     private context: Partial<TTelemetryContext> = {};
@@ -10,7 +10,7 @@ export class GoogleAnalyticsProvider implements ILogProvider {
     private initialized = false;
 
     constructor() {
-        if (!process.env.NEXT_PUBLIC_GA_ID) {
+        if (!process?.env?.NEXT_PUBLIC_GA_ID) {
             console.warn('No Google Analytics Measurement Id Provided.');
             return;
         }
