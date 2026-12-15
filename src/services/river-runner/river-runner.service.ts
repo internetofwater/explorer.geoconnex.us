@@ -1524,13 +1524,13 @@ export class RiverRunnerService {
         }
 
         this.deps.stateService.setReferenceLayerId(firstGroupId as SubLayerId);
-        const newreferenceLayerId =
+        const newReferenceLayerId =
             this.deps.stateService.getReferenceLayerId();
 
         // Redundant but covers edge cases
-        if (newreferenceLayerId) {
+        if (newReferenceLayerId) {
             const hasMoreThanOneFeature =
-                this.referenceFeatureGroups[newreferenceLayerId].length > 1;
+                this.referenceFeatureGroups[newReferenceLayerId].length > 1;
             this.deps.stateService.setFlag({ hasMoreThanOneFeature });
         }
 
