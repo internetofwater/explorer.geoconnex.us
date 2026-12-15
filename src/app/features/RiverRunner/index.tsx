@@ -11,7 +11,9 @@ const RiverRunner: React.FC<Props> = (props) => {
 
     return (
         <>
-            <Guide />
+            <div className="absolute z-[99999] top-4 left-2 ">
+                <Guide />
+            </div>
             <Transition accessToken={accessToken} />
             <MiniMap accessToken={accessToken} />
         </>

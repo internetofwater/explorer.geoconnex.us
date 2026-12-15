@@ -6,6 +6,9 @@ import {
     setFlag,
     setFrameSettings,
     setPhaseJump,
+    setReferenceFeature,
+    setReferenceLayers,
+    setReferenceLayerId,
     setRiverFeatures,
     setRunSettings,
     setStart,
@@ -88,6 +91,26 @@ export class RiverRunnerStateService {
     }
     setPhaseJump(payload: TInitialState['phaseJump']) {
         this.store.dispatch(setPhaseJump(payload));
+    }
+
+    // Reference Layers
+    getReferenceLayers() {
+        return this.store.getState().riverRunner.referenceLayers;
+    }
+    setReferenceLayers(payload: TInitialState['referenceLayers']) {
+        this.store.dispatch(setReferenceLayers(payload));
+    }
+    getReferenceFeature() {
+        return this.store.getState().riverRunner.referenceFeature;
+    }
+    setReferenceFeature(payload: TInitialState['referenceFeature']) {
+        this.store.dispatch(setReferenceFeature(payload));
+    }
+    getReferenceLayerId() {
+        return this.store.getState().riverRunner.referenceLayerId;
+    }
+    setReferenceLayerId(payload: TInitialState['referenceLayerId']) {
+        this.store.dispatch(setReferenceLayerId(payload));
     }
 
     getRiverFeatures() {

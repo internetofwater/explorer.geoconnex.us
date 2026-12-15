@@ -4,9 +4,9 @@ import HelpIcon from '@/app/assets/icons/Help';
 import { InitialState } from '@/lib/state/main/types';
 import IconButton from '@/app/components/common/IconButton';
 import DataSearchIcon from '@/app/assets/icons/DataSearch';
-import KayakIcon from '@/app/assets/icons/Kayak';
 import { Title } from '@/app/features/SidePanel/Title';
 import { useMode } from '@/app/hooks/useMode';
+import WaterDrop from '@/app/assets/icons/WaterDrop';
 
 type Props = {
     onHelpClick: () => void;
@@ -51,7 +51,7 @@ export const Header: React.FC<Props> = (props) => {
                     variant="alternative"
                     title={`Change application mode to ${inRiverRunnerMode ? 'mainstem search' : 'river runner.'}`}
                 >
-                    {inRiverRunnerMode ? <DataSearchIcon /> : <KayakIcon />}
+                    {inRiverRunnerMode ? <DataSearchIcon /> : <WaterDrop />}
                 </IconButton>
                 <div className="flex gap-x-2">
                     {inMainstemsMode && (

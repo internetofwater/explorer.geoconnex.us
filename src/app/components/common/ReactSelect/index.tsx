@@ -1,3 +1,5 @@
+'use client';
+
 import { CSSProperties, useMemo } from 'react';
 import Select, {
     ClearIndicatorProps,
@@ -153,6 +155,9 @@ const ReactSelect = <T extends OptionBase>(props: Props<T>) => {
         menuPortalTarget,
         menuPosition = 'fixed',
         menuPlacement,
+        closeMenuOnSelect,
+        hideSelectedOptions,
+        blurInputOnSelect,
     } = props;
 
     const _options = useMemo(
@@ -183,6 +188,8 @@ const ReactSelect = <T extends OptionBase>(props: Props<T>) => {
     // TODO: react-select appears to not like its own props, supply needed props individually
     return (
         <Select<T, boolean>
+            // Provide a stable instance id to resolve hydration error
+            instanceId={id}
             id={id}
             value={value}
             components={{
@@ -192,7 +199,7 @@ const ReactSelect = <T extends OptionBase>(props: Props<T>) => {
                 MultiValue,
                 MultiValueRemove,
             }}
-            hideSelectedOptions={false}
+            hideSelectedOptions={hideSelectedOptions}
             placeholder={placeholder}
             options={_options}
             isSearchable={isSearchable}
@@ -260,6 +267,8 @@ const ReactSelect = <T extends OptionBase>(props: Props<T>) => {
                 indicatorSeparator: () =>
                     `${customClassnames?.indicatorSeparator}`,
             }}
+            closeMenuOnSelect={closeMenuOnSelect}
+            blurInputOnSelect={blurInputOnSelect}
         />
     );
 };
