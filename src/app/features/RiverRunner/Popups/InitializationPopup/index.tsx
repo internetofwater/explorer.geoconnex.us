@@ -20,7 +20,7 @@ type TPlace = {
     country?: string;
 };
 
-const Popup: React.FC<Props> = (props) => {
+const InitializationPopup: React.FC<Props> = (props) => {
     const { e, close } = props;
 
     const [place, setPlace] = useState<TPlace | null>(null);
@@ -117,4 +117,4 @@ const Popup: React.FC<Props> = (props) => {
     );
 };
 
-export default Popup;
+export default InitializationPopup;

@@ -45,25 +45,27 @@ const MiniMap: React.FC<Props> = (props) => {
 
     return (
         <Card
-            className="!absolute !p-2 right-4 bottom-8 z-[99999]"
+            className="!absolute !p-2 right-4 bottom-8 z-[99999] !bg-[#ffffffbf]"
             style={{
                 visibility: status !== STATUS_TYPE.Running ? 'hidden' : 'unset',
             }}
         >
-            <div className="relative w-80 h-60 ">
-                <Map
-                    accessToken={accessToken}
-                    id={MINI_MAP_ID}
-                    sources={sourceConfigs}
-                    layers={layerDefinitions}
-                    options={{
-                        style: BASEMAP,
-                        projection: 'mercator',
-                        center: INITIAL_CENTER,
-                        zoom: INITIAL_ZOOM,
-                        maxZoom: 20,
-                    }}
-                />
+            <div className="flex flex-col gap-0">
+                <div className="relative w-80 h-60 ">
+                    <Map
+                        accessToken={accessToken}
+                        id={MINI_MAP_ID}
+                        sources={sourceConfigs}
+                        layers={layerDefinitions}
+                        options={{
+                            style: BASEMAP,
+                            projection: 'mercator',
+                            center: INITIAL_CENTER,
+                            zoom: INITIAL_ZOOM,
+                            maxZoom: 20,
+                        }}
+                    />
+                </div>
             </div>
         </Card>
     );

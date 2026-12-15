@@ -13,6 +13,7 @@ type Props = {
     layerDefinitions: MainLayerDefinition[];
     symbols?: { [key in string]: React.ReactNode };
     custom?: React.ReactNode;
+    includeSubLayers?: boolean;
 };
 
 /**
@@ -38,9 +39,10 @@ export const Legend: React.FC<Props> = (props) => {
         getLayerConfig,
         symbols = {},
         custom = <></>,
+        includeSubLayers = true,
     } = props;
 
-    const renderSubLayers = (layer: MainLayerDefinition) => {
+    const renderSubLayers = (layer: MainLayerDefinition, indent: boolean) => {
         return layer.subLayers
             ?.filter(
                 (sublayer) => sublayer.legend && visibleLayers[sublayer.id]
@@ -52,10 +54,10 @@ export const Legend: React.FC<Props> = (props) => {
                 return (
                     <li
                         key={`legend-entry-${layer.id}-${sublayer.id}`}
-                        className="ml-6 p-1 flex items-center"
+                        className={`${indent ? 'ml-1' : ''} p-1 flex items-center`}
                     >
                         {color && typeof color === 'string' && (
-                            <div className="mr-1">
+                            <div className="mr-2">
                                 {type === LayerType.Line && (
                                     <Line
                                         key={`legend-entry-${layer.id}-${sublayer.id}`}
@@ -110,7 +112,7 @@ export const Legend: React.FC<Props> = (props) => {
                     {layer.legend && (
                         <div className="flex items-center">
                             {color && typeof color === 'string' && (
-                                <div className="mr-1">
+                                <div className="mr-2">
                                     {type === LayerType.Line && (
                                         <Line
                                             key={`legend-entry-${layer.id}`}
@@ -146,7 +148,10 @@ export const Legend: React.FC<Props> = (props) => {
                             </span>
                         </div>
                     )}
-                    {layer.subLayers && <ul>{renderSubLayers(layer)}</ul>}
+                    {includeSubLayers &&
+                        (layer.subLayers ?? [])?.length > 0 && (
+                            <ul>{renderSubLayers(layer, layer.legend)}</ul>
+                        )}
                 </li>
             );
         });

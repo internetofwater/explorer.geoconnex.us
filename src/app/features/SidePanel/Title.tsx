@@ -48,9 +48,7 @@ export const Title: React.FC<Props> = (props) => {
             !text-[--text-secondary-color]
           "
                 >
-                    {mode === MODE.RiverRunner
-                        ? 'Reference Runner'
-                        : 'Mainstems'}
+                    {mode === MODE.RiverRunner ? 'River Runner' : 'Mainstems'}
                 </Typography>
             </div>
         </div>
