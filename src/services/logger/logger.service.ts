@@ -1,13 +1,13 @@
 import {
-    IAnalyticsProvider,
-    IErrorProvider,
-    ILogProvider,
+    IAnalyticsLogService,
+    IErrorLogService,
+    ILogService,
     TTelemetryContext,
 } from '@/services/logger/types';
 import { scrub } from '@/services/logger/utils/scrub';
 
 export class Logger {
-    constructor(private readonly providers: ILogProvider[]) {}
+    constructor(private readonly providers: ILogService[]) {}
 
     consent(options?: unknown) {
         for (const provider of this.providers) {
@@ -15,9 +15,9 @@ export class Logger {
         }
     }
 
-    private get errorProviders(): IErrorProvider[] {
+    private get errorProviders(): IErrorLogService[] {
         return this.providers.filter(
-            (provider: ILogProvider): provider is IErrorProvider =>
+            (provider: ILogService): provider is IErrorLogService =>
                 Boolean(
                     provider &&
                     typeof provider === 'object' &&
@@ -26,9 +26,9 @@ export class Logger {
         );
     }
 
-    private get analyticsProviders(): IAnalyticsProvider[] {
+    private get analyticsProviders(): IAnalyticsLogService[] {
         return this.providers.filter(
-            (provider: ILogProvider): provider is IAnalyticsProvider =>
+            (provider: ILogService): provider is IAnalyticsLogService =>
                 Boolean(
                     provider &&
                     typeof provider === 'object' &&

@@ -10,7 +10,9 @@ export const flattenProperties = (
             case 'boolean':
                 result[key] = value;
                 break;
-
+            case 'undefined':
+                result[key] = 'undefined';
+                break;
             default:
                 result[key] = JSON.stringify(value);
         }

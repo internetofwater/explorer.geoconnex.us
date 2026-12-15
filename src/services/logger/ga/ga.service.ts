@@ -1,10 +1,10 @@
 import ReactGA from 'react-ga4';
-import { ILogProvider, TTelemetryContext } from '@/services/logger/types';
+import { ILogService, TTelemetryContext } from '@/services/logger/types';
 import { flattenProperties } from '@/services/logger/ga/utils/flattenProperties';
 
 const DEBUG = process?.env?.NEXT_PUBLIC_APP_ENV === 'production';
 
-export class GoogleAnalyticsProvider implements ILogProvider {
+export class GoogleAnalyticsProvider implements ILogService {
     private context: Partial<TTelemetryContext> = {};
 
     private initialized = false;

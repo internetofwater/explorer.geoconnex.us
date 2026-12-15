@@ -8,7 +8,7 @@ export type TTelemetryContext = {
     [key: string]: unknown;
 };
 
-export interface ILogProvider {
+export interface ILogService {
     consent(options: unknown): void;
 
     setContext(context: TTelemetryContext): void;
@@ -20,11 +20,11 @@ export interface ILogProvider {
     clearUser(): void;
 }
 
-export interface IErrorProvider extends ILogProvider {
+export interface IErrorLogService extends ILogService {
     error(error: unknown, context?: TTelemetryContext): void;
 }
 
-export interface IAnalyticsProvider extends ILogProvider {
+export interface IAnalyticsLogService extends ILogService {
     event(name: string, properties?: Record<string, unknown>): void;
 
     pageView(path: string, title?: string): void;
