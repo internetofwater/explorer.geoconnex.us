@@ -28,6 +28,7 @@ import { setTarget } from '@/lib/state/mainstem/slice';
 import { loadingManager } from '@/managers/init';
 import { LoadingType } from '@/lib/state/loading/types';
 import { ZoomGuide } from '@/app/features/MapTools/ZoomGuide';
+import logger from '@/services/logger';
 
 type Props = {
     accessToken: string;
@@ -101,6 +102,12 @@ export const App: React.FC<Props> = (props) => {
         return () => {
             controller.abort('Component dismount');
         };
+    }, []);
+
+    useEffect(() => {
+        if (logger) {
+            console.log('Logging service active.');
+        }
     }, []);
 
     useEffect(() => {
