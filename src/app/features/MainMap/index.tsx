@@ -108,7 +108,11 @@ export const MainMap: React.FC<Props> = (props) => {
         store.getState().main.mode === MODE.RiverRunner;
 
     const createSummaryLayer = () => {
-        if (!map) {
+        if (
+            !map ||
+            !map.isStyleLoaded() ||
+            !map.isSourceLoaded(SourceId.AssociatedData)
+        ) {
             return;
         }
 
@@ -117,7 +121,8 @@ export const MainMap: React.FC<Props> = (props) => {
         }
 
         const zoom = map.getZoom();
-        if (zoom >= CLUSTER_TRANSITION_ZOOM) {
+        // Start the summarization process 1 zoom level before the transition
+        if (zoom >= CLUSTER_TRANSITION_ZOOM + 1) {
             const features = map.queryRenderedFeatures({
                 layers: [SubLayerId.AssociatedDataClusters],
             });
@@ -180,7 +185,12 @@ export const MainMap: React.FC<Props> = (props) => {
         });
 
     const loadDatasets = () => {
-        if (!map || !datasets) {
+        if (
+            !map ||
+            !datasets ||
+            !map.isStyleLoaded() ||
+            !map.isSourceLoaded(SourceId.AssociatedData)
+        ) {
             return;
         }
 
@@ -199,12 +209,14 @@ export const MainMap: React.FC<Props> = (props) => {
 
         if (clusterSource) {
             clusterSource.setData(datasets);
+
             void waitForClusters(map, SourceId.AssociatedData)
                 .then((features) => {
                     const loadingInstance = loadingManager.add(
                         'Creating summary points',
                         LOADING_TYPE.SummaryPoints
                     );
+
                     createSummaryPoints(
                         map,
                         clusterSource,
@@ -262,7 +274,7 @@ export const MainMap: React.FC<Props> = (props) => {
 
         map.on('zoom', handleInitialZoom);
 
-        map.on('zoom', debouncedCreateSummaryLayer);
+        map.on('zoomend', debouncedCreateSummaryLayer);
 
         map.on('drag', debouncedCreateSummaryLayer);
 
@@ -544,8 +556,19 @@ export const MainMap: React.FC<Props> = (props) => {
 
         // Copy over all existing layers and sources when changing basemaps
         map.once('styledata', () => {
+            for (const layer of customLayers) {
+                if (map.getLayer(layer.id)) {
+                    map.removeLayer(layer.id);
+                }
+            }
+
             for (const [id, source] of customSources) {
-                if (!map.getSource(id)) {
+                const currentSource = map.getSource(id);
+
+                if (!currentSource) {
+                    map.addSource(id, source);
+                } else {
+                    map.removeSource(id);
                     map.addSource(id, source);
                 }
             }
@@ -567,7 +590,17 @@ export const MainMap: React.FC<Props> = (props) => {
             }
         });
 
-        map.setStyle(selectedBasemap);
+        // This function does not respond to options as expected, diff
+        // has the same behavior when set to true or false. It also expects
+        // localFontFamily and localIdeographFontFamily to be included but not
+        // config, which is in the spec while localFontFamily is not.
+        // Opting to set diff to false to force a full update which aligns better
+        // with the logic above
+        map.setStyle(selectedBasemap, {
+            diff: false,
+            localFontFamily: undefined,
+            localIdeographFontFamily: undefined,
+        });
     }, [selectedBasemap]);
 
     useEffect(() => {
