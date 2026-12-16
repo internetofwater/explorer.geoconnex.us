@@ -46,7 +46,7 @@ export const Header: React.FC<Props> = (props) => {
                         </div>
                     </div>
                 </div>
-                <div className="lg:hidden flex-col justify-end gap-4 mb-2 ml-3 mr-1">
+                <div className="lg:hidden w-full flex-col justify-end gap-4 mb-2 ml-3 mr-1">
                     <div className="flex justify-end items-center gap-4 mr-2 ">
                         <button
                             title="Show Help Modal"

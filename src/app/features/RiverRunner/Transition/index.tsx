@@ -31,7 +31,7 @@ const Transition: React.FC<Props> = (props) => {
     return (
         <>
             <div
-                className=" absolute z-[99999] h-auto w-auto justify-center items-center"
+                className="absolute z-[99999] h-full w-full justify-center items-center"
                 style={{
                     display:
                         !isLoadingRiverRunner && !isReady ? 'none' : 'flex',

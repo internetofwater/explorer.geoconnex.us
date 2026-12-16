@@ -100,7 +100,7 @@ const SidePanel: React.FC<Props> = (props) => {
 
     return (
         <div className="w-full h-full flex flex-col">
-            <div className="relative bg-primary-opaque z-[--z-side-panel] sticky top-0 shrink-0">
+            <div className="self-stretch bg-primary-opaque z-[--z-side-panel] sticky top-0 shrink-0">
                 <Header
                     onHelpClick={handleHelpClick}
                     onViewChange={handleViewChange}
